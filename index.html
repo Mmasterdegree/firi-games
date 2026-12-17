@@ -2046,7 +2046,7 @@ function probe(code){
     let done=false,p=null;const fin=v=>{if(done)return;done=true;try{p&&p.destroy()}catch{}res(v)};
     try{p=new Peer({...SRV,debug:0})}catch{fin("net");return}
     p.on("open",()=>{const c=p.connect("oyungecesi-v1-"+code.toLowerCase(),{reliable:true});c.on("open",()=>fin("ok"))});
-    p.on("error",e=>fin(e&&e.type==="peer-unavailable"?"none":"net"));
+    p.on("error",e=>fin(e&&e.type==="peer-unavailable"?"none":e&&e.type==="browser-incompatible"?"browser":"net"));
     setTimeout(()=>fin("timeout"),12000);
   });
 }
@@ -2055,7 +2055,7 @@ function showJoinForm(code,msg){
   $("codeRow").hidden=false;$("newBtn").hidden=false;$("nbTitle").textContent="FİRİ GAMES";$("nbSub").textContent="Adını yaz. Sonra yeni oda kur ya da arkadaşının oda koduyla katıl.";$("goBtn").textContent="Odaya katıl";
   $("codeIn").value=code||"";$("nameBox").hidden=false;nbErr(msg);
 }
-const PROBE_MSG={none:"Böyle bir oda bulunamadı. Kodu kontrol et; odayı kuran kişinin sayfası açık olmalı.",net:"Bağlanılamadı. İnternetini kontrol edip tekrar dene.",timeout:"Oda yanıt vermedi. Biraz sonra tekrar dene.",lib:"Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile."};
+const PROBE_MSG={none:"Böyle bir oda bulunamadı. Kodu kontrol et; odayı kuran kişinin sayfası açık olmalı.",net:"Bağlanılamadı. İnternetini kontrol edip tekrar dene.",timeout:"Oda yanıt vermedi. Biraz sonra tekrar dene.",lib:"Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.",browser:"Bu tarayıcı çok oyunculu oyunları desteklemiyor. Linki telefonunda Chrome ya da Safari ile aç. Tek başına oyunlar burada da çalışır."};
 let joining=false;
 async function tryJoin(c){
   if(joining)return;joining=true;const b=$("goBtn"),old=b.textContent;b.disabled=true;b.textContent="Oda aranıyor…";nbErr("");
