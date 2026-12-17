@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FİRİ GAMES | Online parti oyunları: Vampir Köylü, Imposter, Bilgi Yarışması</title>
-<meta name="description" content="FİRİ GAMES: arkadaşlarınla aynı ortamda, herkes kendi telefonundan oynasın. Vampir Köylü, Imposter (yalancı kim?), bilgi yarışması, tahmin yarışması ve Kim daha çok? Ücretsiz, üyelik yok, link ya da QR kodla katıl. Tek başına: satranç, sudoku, 2048, kelime oyunları.">
+<title>FİRİ GAMES | Online parti oyunları: Meme Savaşı, Vampir Köylü, Imposter, Bilgi Yarışması</title>
+<meta name="description" content="FİRİ GAMES: arkadaşlarınla aynı ortamda, herkes kendi telefonundan oynasın. Meme savaşı, Vampir Köylü, Imposter (yalancı kim?), bilgi yarışması, tahmin yarışması ve Kim daha çok? Ücretsiz, üyelik yok, link ya da QR kodla katıl. Tek başına: satranç, sudoku, 2048, kelime oyunları.">
 <link rel="canonical" href="https://firi-games.netlify.app/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
@@ -123,6 +123,20 @@ ul.pl li:first-child{border-top:0}
 .banner.err{background:var(--pink);color:#fff;font-weight:700}
 .namebox{max-width:440px;margin:30px auto;padding:0 16px}
 @media (prefers-reduced-motion:no-preference){.secret,.opt{transition:transform .12s}.secret:active,.opt:active{transform:scale(.97)}}
+.sit{background:#fff;color:#111426;border-radius:20px;padding:16px 18px;margin:0 0 14px;font-size:clamp(20px,5.6vw,26px);font-weight:800;line-height:1.25;box-shadow:0 6px 0 var(--bg2)}
+.sit small{display:block;font-size:12px;letter-spacing:.08em;color:#ff4f81;margin-bottom:4px}
+.mmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px;align-items:stretch}
+@media(min-width:560px){.mmg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mmb{display:flex;flex-direction:column;align-self:stretch;padding:0;background:none;border-radius:16px;min-height:0;text-align:left;position:relative;border:3px solid transparent;transition:transform .12s;vertical-align:top}
+button.mmb:active{transform:scale(.97)}
+.mmb.on{border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f88;transform:translateY(-3px)}
+.mmb.win{border-color:#ffd23f;box-shadow:0 0 18px #ffd23f}
+.mmb.mine{opacity:.55}
+.mm{background:#fff;border-radius:13px;overflow:hidden;color:#111426;flex:1;display:flex;flex-direction:column}
+.mm svg{display:block;width:100%;height:auto}
+.mm p{margin:0;padding:8px 10px 10px;font-weight:800;font-size:15px;line-height:1.25;min-height:2.5em}
+.mmb .tag{position:absolute;left:6px;top:6px;background:#111426;color:#fff;font-weight:700;font-size:12px;padding:3px 8px;border-radius:99px}
+.mmg.res .tag{background:#ffd23f;color:#111426;font-size:13px}
 .share{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center}
 .share .code{font-size:40px;font-weight:800;letter-spacing:.12em;line-height:1}
 .share .qr{background:#fff;border-radius:12px;padding:6px}
@@ -153,7 +167,7 @@ ul.pl li:first-child{border-top:0}
   <section class="about" style="margin:18px 4px 0;color:#d9defc;font-size:15px;line-height:1.55">
     <h1 style="font-size:20px;margin:0 0 6px;color:#fff">FİRİ GAMES: arkadaşlarla telefondan parti oyunları</h1>
     <p style="margin:0 0 8px">Aynı ortamdaki arkadaşlarınla, herkes kendi telefonundan oynar. Biri oda kurar, diğerleri link ya da QR kodla katılır. Ücretsiz, üyelik gerekmez.</p>
-    <p style="margin:0"><b style="color:#ffd23f">Grup oyunları:</b> Vampir Köylü, Imposter (yalancı kim?), bilgi yarışması, tahmin yarışması, Kim daha çok?<br><b style="color:#ffd23f">Tek kişilik:</b> Başkan sensin!, satranç, kelime bul, kelime avı, renk sıralama, mayın tarlası, 2048, sudoku, hafıza kartları, yılan, ilginç bilgiler.</p>
+    <p style="margin:0"><b style="color:#ffd23f">Grup oyunları:</b> Meme savaşı, Vampir Köylü, Imposter (yalancı kim?), bilgi yarışması, tahmin yarışması, Kim daha çok?<br><b style="color:#ffd23f">Tek kişilik:</b> Başkan sensin!, blok patlat, satranç, kelime bul, kelime avı, renk sıralama, mayın tarlası, 2048, sudoku, hafıza kartları, yılan, ilginç bilgiler.</p>
   </section>
 </div>
 <main id="app" class="wrap"></main>
@@ -361,6 +375,33 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 @keyframes hurt{0%{box-shadow:inset 0 0 0 200px #ff4f8166}100%{box-shadow:none}}
 .wex{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd23f 30%,#ff8f2e 55%,#ff4f8100 72%);animation:wex .6s ease-out forwards;pointer-events:none}
 @keyframes wex{0%{transform:scale(.3);opacity:1}60%{opacity:1}100%{transform:scale(6);opacity:0}}
+.radbox{background:#1d3bb8;color:#fff;border-radius:16px;padding:12px;margin-top:12px}
+.radbox.on{background:linear-gradient(135deg,#1d3bb8,#8a4cff)}
+.radh{display:flex;gap:10px;align-items:center}.radh b{font-size:17px}.radh small{display:block;font-size:13px;opacity:.9}
+.radon,.radoff{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:12px;font-size:17px;font-weight:800;background:#ffd23f;color:#111426}
+.radoff{background:#ffffff26;color:#fff;font-size:14px;min-height:38px}
+.sndc .rlist button{background:#ffffff26;color:#fff}.sndc .rlist button.on{background:#3ddc97;color:#0b2a1c}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;vertical-align:middle}.eq i{display:block;width:3px;background:currentColor;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+#solo .snd button.rad{background:#3ddc97;color:#0b2a1c}
+.chips2.vol button{font-size:15px}
+.mg-track.hs{height:70px;background:linear-gradient(#eef1fb,#dfe4f5)}
+.hand{position:absolute;top:8px;width:54px;height:54px;margin-left:-27px;border-radius:50%;will-change:left;display:grid;place-items:center}
+.hand svg{width:100%;height:100%;display:block}
+.hand.me{background:#1d3bb8;color:#fff;font-size:14px;box-shadow:0 0 0 3px #fff}
+.mg-win{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#c97b4a;border-radius:16px;padding:10px}
+.mg-win button{aspect-ratio:1;min-height:0;padding:6px;border-radius:12px;background:#4a2a18;box-shadow:inset 0 0 0 4px #e8c9a0;position:relative;touch-action:none}
+.mg-win button.up{background:#9ee6ff}
+.mg-win svg{width:100%;height:100%;display:block;animation:popup .15s ease-out}
+.mg-win .sg{position:absolute;left:24%;right:24%;top:42%;height:14%;background:#111;border-radius:4px}
+@keyframes popup{from{transform:translateY(40%) scale(.6)}to{transform:none}}
+.simon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:300px;margin:6px auto;align-self:center}
+.simon button{aspect-ratio:1;min-height:0;border-radius:22px;opacity:.45;transition:opacity .1s,transform .1s}
+.simon button.lit{opacity:1;transform:scale(1.06);box-shadow:0 0 24px #fff}
+.mg-field.crowd{background:linear-gradient(#ffe0b0,#ffb3c7)}
+.mg-field .word{position:absolute;min-height:0;padding:8px 12px;border-radius:99px;font-weight:800;font-size:15px;white-space:nowrap;touch-action:none}
+.word.g{background:#3ddc97;color:#0b2a1c}.word.b{background:#ff4f81;color:#fff}
+.word.got{transform:scale(1.5);opacity:0;transition:.22s}
 </style>
 <div id="solo" hidden></div>
 <script>
@@ -374,7 +415,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let stop=null,isOpen=false;
 
 // ---------- ses: dosya yok, efektler ve müzik tarayıcıda üretilir ----------
-const VOLS=[.3,.6,1];
+const VOLS=[.1,.45,1.6],RVOLS=[.12,.5,1];
 const SND={ctx:null,out:null,mus:null,sfx:store.get("sfx",true),vol:Math.min(3,Math.max(1,store.get("vol",2)|0||2)),
   init(){
     try{
@@ -383,7 +424,7 @@ const SND={ctx:null,out:null,mus:null,sfx:store.get("sfx",true),vol:Math.min(3,M
       if(this.ctx.state==="suspended")this.ctx.resume();
     }catch{}
   },
-  setVol(l){this.vol=l;store.set("vol",l);try{if(this.out)this.out.gain.setTargetAtTime(VOLS[l-1],this.ctx.currentTime,.05)}catch{}RADIO.el&&(RADIO.el.volume=VOLS[l-1])},
+  setVol(l){this.vol=l;store.set("vol",l);try{if(this.out)this.out.gain.setTargetAtTime(VOLS[l-1],this.ctx.currentTime,.05)}catch{}RADIO.el&&(RADIO.el.volume=RVOLS[l-1])},
   tone(f,d=.1,type="sine",v=.15,t=0,to=null,dest=null,att=.006){
     const c=this.ctx;if(!c)return;const s=c.currentTime+t,o=c.createOscillator(),g=c.createGain();
     o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+Math.min(d,.12));
@@ -430,7 +471,7 @@ const SND={ctx:null,out:null,mus:null,sfx:store.get("sfx",true),vol:Math.min(3,M
   }
 };
 // arka plan müziği: üç parça + internet radyosu
-const TRACKS={off:"Kapalı",calm:"Sakin",happy:"Neşeli",night:"Gece",radio:"Radyo"};
+const TRACKS={radio:"Radyo",calm:"Sakin",happy:"Neşeli",night:"Gece",off:"Kapalı"};
 const MUS={t:null,next:0,step:0,track:TRACKS[store.get("track","calm")]?store.get("track","calm"):"calm",
   hz:m=>440*Math.pow(2,(m-69)/12),
   start(){
@@ -478,27 +519,31 @@ const RADIO={el:null,list:null,cur:store.get("radio-st",null),loading:false,
     if(!this.cur)return;
     try{if(!this.el){this.el=new Audio();this.el.preload="none"}
       if(this.el.src!==this.cur.url)this.el.src=this.cur.url;
-      this.el.volume=VOLS[SND.vol-1];const p=this.el.play();if(p&&p.catch)p.catch(()=>{});}catch{}
+      this.el.volume=RVOLS[SND.vol-1];const p=this.el.play();if(p&&p.catch)p.catch(()=>{});}catch{}
   },
   pause(){try{this.el&&this.el.pause()}catch{}}
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MUS.track!=="radio")MUS.stop()}else if(isOpen)MUS.start()});
-function sndBar(){return `<div class="snd"><button id="sMu" class="on">♪ Ses ve müzik</button></div>`}
+function sndBar(){const on=MUS.track==="radio"&&RADIO.cur;return `<div class="snd"><button id="sMu" class="on${on?" rad":""}">${on?`📻 <span class="eq"><i></i><i></i><i></i></span> ${esc2(RADIO.cur.name.slice(0,14))}`:"📻 Ses, müzik ve radyo"}</button></div>`}
 function wireSnd(){
   const m=S.querySelector("#sMu");if(!m)return;
   m.onclick=()=>{SND.init();SND.fx("tap");openSndPanel()};
 }
+function refreshBar(){const b=S.querySelector(".snd");if(b){b.outerHTML=sndBar();wireSnd()}}
 function openSndPanel(){
   let p=S.querySelector("#sndp");if(p)p.remove();
   p=document.createElement("div");p.id="sndp";p.className="sndp";S.appendChild(p);
   const chip=(grp,v,l,on)=>`<button data-g="${grp}" data-v="${v}" class="${on?"on":""}">${l}</button>`;
   const draw=()=>{
     const radio=MUS.track==="radio";
-    p.innerHTML=`<div class="sndc"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Ses ve müzik</h3><button class="btn ghost mini" data-g="close">Kapat</button></div>
-      <p class="lbl2">Arka plan müziği</p><div class="chips2" style="justify-content:flex-start">${Object.entries(TRACKS).map(([k,l])=>chip("tr",k,l,MUS.track===k)).join("")}</div>
-      ${radio?`<div id="rlist" class="rlist">${RADIO.list?(RADIO.list.length?RADIO.list.map((s,i)=>`<button data-g="st" data-v="${i}" class="${RADIO.cur&&RADIO.cur.url===s.url?"on":""}">${esc2(s.name)}</button>`).join(""):"<p class='mute2'>Radyo listesi alınamadı. İnternet bağlantını kontrol et.</p>"):"<p class='mute2'>Radyolar yükleniyor…</p>"}</div>${RADIO.cur?`<p class="mute2">Çalan: <b>${esc2(RADIO.cur.name)}</b></p>`:"<p class='mute2'>Dinlemek istediğin radyoya dokun.</p>"}`:""}
-      <p class="lbl2">Ses seviyesi</p><div class="chips2" style="justify-content:flex-start">${[1,2,3].map(l=>chip("vol",l,["Düşük","Orta","Yüksek"][l-1],SND.vol===l)).join("")}</div>
-      <p class="lbl2">Oyun efektleri</p><div class="chips2" style="justify-content:flex-start">${chip("sfx","1","Açık",SND.sfx)}${chip("sfx","0","Kapalı",!SND.sfx)}</div></div>`;
+    const list=RADIO.list?(RADIO.list.length?RADIO.list.map((s,i)=>`<button data-g="st" data-v="${i}" class="${radio&&RADIO.cur&&RADIO.cur.url===s.url?"on":""}">${radio&&RADIO.cur&&RADIO.cur.url===s.url?'<span class="eq"><i></i><i></i><i></i></span> ':"▶ "}${esc2(s.name)}</button>`).join(""):"<p class='mute2' style='color:#fff'>Radyo listesi alınamadı. İnternet bağlantını kontrol et.</p>"):"<p class='mute2' style='color:#fff'>Radyolar yükleniyor…</p>";
+    p.innerHTML=`<div class="sndc"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Ses, müzik ve radyo</h3><button class="btn ghost mini" data-g="close">Kapat</button></div>
+      <div class="radbox${radio?" on":""}"><div class="radh"><span style="font-size:30px">📻</span><div><b>İnternet radyosu</b><small>${radio&&RADIO.cur?`Şu an çalıyor: <b>${esc2(RADIO.cur.name)}</b>`:"Türkiye'deki radyoları dinlerken oyna"}</small></div></div>
+      ${radio?`<div class="rlist">${list}</div><button class="radoff" data-g="tr" data-v="calm">Radyoyu kapat</button>`:`<button class="radon" data-g="tr" data-v="radio">📻 Radyoyu aç</button>`}</div>
+      <p class="lbl2">🎵 Oyun müziği${radio?" (radyo açıkken kapalı)":""}</p><div class="chips2" style="justify-content:flex-start">${["calm","happy","night","off"].map(k=>chip("tr",k,TRACKS[k],MUS.track===k)).join("")}</div>
+      <p class="lbl2">🔊 Ses seviyesi</p><div class="chips2 vol" style="justify-content:flex-start">${[1,2,3].map(l=>chip("vol",l,["🔈 Kısık","🔉 Orta","🔊 Yüksek"][l-1],SND.vol===l)).join("")}</div>
+      <p class="lbl2">✨ Oyun efektleri</p><div class="chips2" style="justify-content:flex-start">${chip("sfx","1","Açık",SND.sfx)}${chip("sfx","0","Kapalı",!SND.sfx)}</div></div>`;
+    refreshBar();
   };
   draw();
   if(MUS.track==="radio"&&!RADIO.list)RADIO.load().then(draw);
@@ -506,8 +551,8 @@ function openSndPanel(){
     if(e.target===p){p.remove();return}
     const b=e.target.closest("[data-g]");if(!b)return;const g=b.dataset.g,v=b.dataset.v;
     if(g==="close"){p.remove();return}
-    if(g==="tr"){MUS.set(v);if(v==="radio"&&!RADIO.list)RADIO.load().then(()=>{draw();if(!RADIO.cur&&RADIO.list.length){RADIO.play(RADIO.list[0]);draw()}});else if(v==="radio"&&!RADIO.cur&&RADIO.list&&RADIO.list.length)RADIO.play(RADIO.list[0])}
-    if(g==="st"){const s=RADIO.list[+v];if(s){RADIO.play(s)}}
+    if(g==="tr"){MUS.set(v);if(v==="radio"&&!RADIO.list)RADIO.load().then(()=>{if(!RADIO.cur&&RADIO.list.length)RADIO.play(RADIO.list[0]);else if(RADIO.cur)RADIO.play();draw()});else if(v==="radio"&&!RADIO.cur&&RADIO.list&&RADIO.list.length)RADIO.play(RADIO.list[0])}
+    if(g==="st"){const s=RADIO.list[+v];if(s){if(MUS.track!=="radio")MUS.set("radio");RADIO.play(s)}}
     if(g==="vol")SND.setVol(+v);
     if(g==="sfx"){SND.sfx=v==="1";store.set("sfx",SND.sfx)}
     SND.fx("tap");draw();
@@ -1457,6 +1502,21 @@ const CARDS=[
  {w:"zey",g:s=>s.cep>=30,s:"Başkanım, cebinize giren paraların dosyası elimde. Yarın manşet olacak... ya da olmayacak. Size kalmış.",a:{l:"Dosyayı satın al",e:[6,0,0,0],c:-15,r:"Manşet 'Başkan çok çalışkan' oldu. Zeynep Hanım yeni arabasıyla haber peşinde."},b:{l:"Yaz, korkmuyorum",e:[-14,0,0,0],r:"Manşet patladı: 'Başkanın gizli kasası!' Ama paralar hâlâ cebinde."}},
  {w:"hus",g:s=>s.cep>=40,s:"Sayın Başkan, servetinizi soruyorum: Bu villa, bu yat, bu altın kaplı kedi maması kabı nereden?",a:{l:"Servetimi hastaneye bağışlıyorum",e:[14,0,0,0],c:-20,r:"Hastanenin adı 'Cömert Başkan' oldu. Hüsnü Bey'in ağzı açık kaldı."},b:{l:"Teyzemden miras",e:[-10,0,0,0],r:"Hüsnü Bey teyzenin aslında hiç olmadığını ispatladı. Teyze bile şaşırdı."}},
  {w:"bar",f:"war",s:"{R}, tartışmalı Turşu Tepesi'nin kendilerine ait olduğunu iddia ediyor. Baron haritayı masaya vurdu!",a:{l:"Tepe bizimdir!",e:[6,0,6,-14],r:"Baron kapıyı çarpıp çıktı. Sınırda tanklar hareketlendi…"},b:{l:"Alın sizin olsun",e:[-8,0,-6,10],f:"war",r:"Baron tepeye bayrak dikti. Ertesi gün haritayı yine açtı: \"Şu deniz kıyısı da güzelmiş…\""}},
+ {w:"pam",s:"(Pamuk saray bahçesinde Baron'un posta güvercinini yakaladı. Güvercin Baron'un en sevdiği güvercinmiş.)",a:{l:"Yeni güvercini cebimden alırım",e:[0,0,0,10],c:-8,r:"Baron yeni güvercine bayıldı. Pamuk ise ikinciyi gözüne kestirdi."},b:{l:"Doğanın kanunu",e:[0,0,0,-10],r:"Baron yas ilan etti. Sınırdaki bütün güvercinler artık Pamuk'u görünce kaçıyor."}},
+ {w:"cem",s:"Başkanım, resmî portreniz çekilecek. Fotoğrafçı 'Bilgisayarda 10 yaş gençleştiririm, ücreti 5 milyon, cebinizden' diyor.",a:{l:"Gençleştir beni",e:[8,0,0,0],c:-5,r:"Portrede 20 yaşında görünüyorsun. Halk 'bu kim?' diye soruyor ama posterler kapış kapış."},b:{l:"Olduğum gibi çeksin",e:[-6,0,0,0],r:"Portrede uykusuz bir baykuş gibi çıktın. Afişlerine bıyık çizildi."}},
+ {w:"suk",s:"Enişte, düğünüm var! Masrafı devlet karşılasın. Karşılamazsa senin cebinden 10 milyon lazım, aile ayıp etmez.",a:{l:"Cebimden veririm",e:[6,4,0,0],c:-10,r:"Düğünde Şükrü seni sahneye çıkarıp 'Eniştem!' diye 10 dakika ağladı."},b:{l:"Devlet ödesin",e:[-8,-10,0,0],r:"Düğün davetiyesinde 'Devletin katkılarıyla' yazıyordu. Halk davetiyeyi çerçeveletip protesto etti."}},
+ {w:"has",s:"Hasan Usta saray için 3 metrelik baklava yaptı. Faturası 6 milyon. 'Kendi cebinizden ödersiniz herhalde Başkanım?'",a:{l:"Öderim, baklava bu",e:[8,0,0,0],c:-6,r:"Baklava halka dağıtıldı. Mahallede şeker komasına giren olmadı, az kalsın."},b:{l:"Fatura hazineye gitsin",e:[-8,0,0,0],r:"Nuri Bey faturayı yedi. Gerçekten yedi, baklava kâğıdıymış."}},
+ {w:"den",s:"Başkanım, 'Başkanın Uykulu Yüzü' adında dijital resim koleksiyonu çıkaralım. Yarısı sizin cebe!",a:{l:"Çıkar, payımı unutma",e:[-8,0,0,-4],c:12,r:"Uykulu yüzün 1 milyona satıldı. Alan kişi Kral Lahana çıktı, her gün sana bakıp gülüyormuş."},b:{l:"Benim yüzüm satılık değil",e:[6,0,0,4],r:"Deniz koleksiyonu Pamuk'un yüzüyle çıkardı. O da tükendi."}},
+ {w:"kra",s:"Kral Lahana III sizi sofrasına davet etti. Menüde sadece lahana var: lahana çorbası, lahana pilavı, lahana tatlısı. Bitirmezseniz hakaret sayılıyor.",a:{l:"Hepsini yerim",e:[-4,0,0,12],r:"Üç gün boyunca odana kimse giremedi. Ama Kral seni kardeşi ilan etti."},b:{l:"Lahana alerjim var",e:[4,0,0,-10],r:"Kral 'Lahana alerjisi diye bir şey yok!' diye bağırıp sofrayı terk etti."}},
+ {w:"mar",s:"Mareşal Turşuyev bilek güreşi teklif ediyor. Kaybeden ülke diğerine bir yıl boyunca bedava turşu verecek.",a:{l:"Kabul! Kolumu sıvadım",e:[8,6,4,-8],r:"Kolun kopacak sandın ama kazandın! Mareşal küstü ama bir yıllık turşu bizim."},b:{l:"Bilek güreşi barbarca",e:[-6,-4,-4,6],r:"Mareşal 'Korktu!' diye bütün dünyaya duyurdu. Ama diplomatlar seni olgun buldu."}},
+ {w:"ali",s:"Ali Dayı'nın keçisi saray bahçesindeki bütün çiçekleri yedi. Ali Dayı: 'Keçi aç Başkanım, devlet baksın!'",a:{l:"Keçiye maaş bağla",e:[8,-6,0,0],r:"Keçi artık resmî 'Saray Çim Biçme Memuru'. Kartvizitini de yedi."},b:{l:"Keçiye ceza kes",e:[-8,4,0,0],r:"Keçi ceza kâğıdını da yedi. Ali Dayı seni köyde anlatıyor."}},
+ {w:"fat",s:"Fatma Teyze yeğenine iş istiyor: 'Bakan yapın oğlum, çok akıllı, telefondaki şeker oyununda 500. seviyede!'",a:{l:"Bakan olsun",e:[6,-6,0,0],r:"Yeğen 'Oyun ve Şeker Bakanı' oldu. İlk icraatı bakanlıkta wi-fi şifresini değiştirmek oldu."},b:{l:"Önce sınava girsin",e:[-6,4,0,0],r:"Yeğen sınavda bütün soruları şekerle eşleştirmeye çalıştı. Teyze sana küs."}},
+ {w:"tos",s:"Tosun Paşa: 'Başkanım, askerlerin morali bozuk. Kendi cebinizden herkese lahmacun ısmarlasanız düzelir.'",a:{l:"Cebimden ısmarlarım",e:[0,0,12,0],c:-10,r:"Kışlada lahmacun bayramı oldu. Askerler senin adına marş besteledi."},b:{l:"Moral bozukluğu geçer",e:[0,0,-10,0],r:"Askerler nöbette ağır ağır iç çekiyor. Tosun Paşa sana küskün bakıyor."}},
+ {w:"rec",s:"Millî takım hocası 'Başkan da maça çıksın, moral olur' diyor. Rakip: Kral Lahana'nın takımı.",a:{l:"Formayı giyerim",e:[10,0,0,-6],r:"Penaltıyı kaçırdın ama top Kral Lahana'nın tacını düşürdü. Halk bayıldı, Kral bayılmadı."},b:{l:"Tribünden izlerim",e:[-6,0,0,4],r:"Tribünde uyuyakaldın. Kameralar 90 dakika boyunca seni gösterdi."}},
+ {w:"cem",s:"Başkanım, sarayın bodrumunda gizli bir kasa bulundu! İçinde 15 milyon var. Kimsenin haberi yok…",a:{l:"Cebe at",e:[0,-10,0,0],c:15,r:"Kasadan bir de Pamuk'un kayıp oyuncak faresi çıktı. Onu da cebine koydun, alışkanlık."},b:{l:"Hazineye gitsin",e:[0,10,0,0],r:"Nuri Bey parayı sayarken sevinçten iki kez bayıldı."}},
+ {w:"bar",s:"Baron doğum gününüzü kutlamaya geldi, pırasa şeklinde altın saat getirdi. Şimdi de sizden bir hediye bekliyor.",a:{l:"Cebimden kıymetli bir hediye",e:[0,0,0,12],c:-12,r:"Baron hediyeye o kadar sevindi ki sana 'kardeşim' diye sarıldı. Pırasa kokusu üç gün çıkmadı."},b:{l:"Sarayın eski kovasını hediye et",e:[0,0,0,-8],r:"Baron kovayı başına geçirip çıktı. Herkes bunu bir tehdit olarak yorumladı."}},
+ {w:"zey",s:"Canlı yayında hapşırdınız ve masadaki bütün çaylar devrildi. Görüntü dünyada yayıldı. Ne diyeceksiniz?",a:{l:"Bu benim yeni dansım",e:[8,0,0,-6],r:"'Hapşırık Dansı' gençler arasında akım oldu. Komşu başkanlar ise seni ciddiye almıyor."},b:{l:"Resmî özür dilerim",e:[-4,0,0,6],r:"Çaycılar Derneği özrünü kabul etti. Gençler 'sıkıcı başkan' diyor."}},
+ {w:"hus",s:"Hüsnü Bey: 'Başkan halkın içinden biriyse bisikletle işe gelsin de görelim!'",a:{l:"Yarın bisikletle gelirim!",e:[10,4,0,0],r:"Yokuşta nefes nefese kaldın ama halk seni alkışladı. Makam arabası satıldı."},b:{l:"Makam arabam var",e:[-8,-4,0,0],r:"Hüsnü Bey bisikletle senin arabanın önünden geçip el salladı."}},
  {w:"tos",n:"war",war:1,s:"SAVAŞ! {R} ordusu sınırı geçti, Turşu Tepesi'ne doğru ilerliyor! Emirlerinizi bekliyorum Başkanım!",a:{l:"Savaşalım!"},b:{l:"Tazminat öde, barış imzala",e:[-10,-14,-6,8],r:"Barış imzalandı. Baron imza törenine altın kalemle geldi, kalemi de geri vermedi."}}
 ];
 // b seçeneği a'nın tersi olmalı: aynı göstergeler, ters yönde
@@ -1482,9 +1542,9 @@ function runStory(){
   function intro(){
     clearMt();
     const pool=COUNTRIES.filter(c=>!FOREIGN.includes(c.n));co=pool[rnd(pool.length)];rv=shuf(pool.filter(c=>c!==co))[0];
-    st=[50,50,50,50];setCep(0);day=0;term=1;flags=new Set();used=new Set();queue=[];deck=[];bag=[];sinceMini=0;warDone=false;lastWar=-99;
+    st=[50,50,50,50];setCep(10);day=0;term=1;flags=new Set();used=new Set();queue=[];deck=[];bag=[];sinceMini=0;warDone=false;lastWar=-99;
     ui.set("s1","-");
-    ui.area.innerHTML=`<div class="st-card">${flag(co)}<div style="text-align:center"><div style="color:#5a6084;font-weight:700;font-size:13px">YENİ BAŞKAN SEÇİLDİN!</div><h2 style="margin:4px 0 8px;font-size:26px">${co.n}</h2></div><div class="st-say"><b>Başkent:</b> ${co.c} · <b>Nüfus:</b> ${co.p}<br>${co.i}</div>${who(PPL.cem)}<div class="st-say">Hoş geldiniz Başkanım! Bir dönem ${TERM} gün sürüyor. Halkı, hazineyi, orduyu ve diplomasiyi dengede tutun: hiçbiri sıfıra düşmesin, hiçbiri de taşmasın. İki günde bir sizi küçük bir oyun bekliyor; ne kadar iyi oynarsanız o kadar puan. Komşumuz <b>${rv.n}</b> biraz huysuzdur, dikkat edin. Dönem sonunda seçim var: kazanırsanız ikinci dönem başlar. Bir de... diğer başkanlar zengin, cebinizi boş bırakmayın derim. 😉</div><div class="st-ch"><button id="go">Göreve başla</button></div></div>`;
+    ui.area.innerHTML=`<div class="st-card">${flag(co)}<div style="text-align:center"><div style="color:#5a6084;font-weight:700;font-size:13px">YENİ BAŞKAN SEÇİLDİN!</div><h2 style="margin:4px 0 8px;font-size:26px">${co.n}</h2></div><div class="st-say"><b>Başkent:</b> ${co.c} · <b>Nüfus:</b> ${co.p}<br>${co.i}</div>${who(PPL.cem)}<div class="st-say">Hoş geldiniz Başkanım! Bir dönem ${TERM} gün sürüyor. Halkı, hazineyi, orduyu ve diplomasiyi dengede tutun: hiçbiri sıfıra düşmesin, hiçbiri de taşmasın. Her kararın ardından sizi küçük bir oyun bekliyor; ne kadar iyi oynarsanız o kadar puan. Komşumuz <b>${rv.n}</b> biraz huysuzdur, dikkat edin. Dönem sonunda seçim var: kazanırsanız ikinci dönem başlar. Bir de... diğer başkanlar zengin, cebinizi boş bırakmayın derim. Başlangıç için cebinizde 10 milyon var. 😉</div><div class="st-ch"><button id="go">Göreve başla</button></div></div>`;
     ui.area.querySelector("#go").onclick=()=>{SND.fx("good");next()};
     ui.ctl.innerHTML="";
   }
@@ -1504,7 +1564,7 @@ function runStory(){
   }
   function next(){
     if(day>=TERM*term)return election();
-    if(sinceMini>=2){sinceMini=0;day++;ui.set("s1",`${day}/${TERM*term}`);return runMini(nextMini())}
+    if(sinceMini>=1){sinceMini=0;day++;ui.set("s1",`${day}/${TERM*term}`);return runMini(nextMini())}
     day++;sinceMini++;const i=pickCard();used.add(i);const c=CARDS[i],p=PPL[c.w];
     ui.set("s1",`${day}/${TERM*term}`);SND.fx("flip");
     const opt=(k,o)=>{const lack=o.c<0&&cep<-o.c;return `<button data-c="${k}" ${lack?"disabled":""}>${o.l}<small>${c.war&&k==="a"?`<em class="cp">Sonuç savaşa bağlı · Ordu gücün ${st[2]}</em>`:fx(o.e,o.c)}${lack?`<br>Cebinde yeterli para yok (${cep} milyon)`:""}</small></button>`};
@@ -1639,6 +1699,44 @@ function runStory(){
       let last=performance.now();
       const fr=t=>{const dt=Math.min(50,t-last)/1000;last=t;for(const it of items){if(it.dead)continue;it.y+=it.v*dt;it.el.style.top=it.y+"%";if(it.y>100){it.dead=true;it.el.remove()}}
         const l=1-(Date.now()-t0)/dur;zt.style.width=Math.max(0,l*100)+"%";if(l<=0&&!fin){fin=true;T(()=>done(env,cam),300);return}raf=requestAnimationFrame(fr)};
+      raf=requestAnimationFrame(fr);spawn();
+    }},
+    tokalasma:{w:"bar",t:"Zirve tokalaşması",stat:3,intro:"Baron'la tokalaşma zamanı! İki el sürekli hareket ediyor. Eller üst üste geldiği anda TOKALAŞ düğmesine bas. 3 deneme hakkın var.",win:"Mükemmel bir tokalaşma! Fotoğraf bütün dünyada 'yüzyılın dostluğu' başlığıyla çıktı.",lose:"Elini havada unuttun, Baron da kendi kendine tokalaştı. Gazeteler bayram etti.",run(box,done){
+      box.innerHTML=`<div class="mg-sub" id="hs">Deneme 1/3 · İsabet 0</div><div class="mg-track hs"><div class="hand me" id="h1"><b>SEN</b></div><div class="hand bar" id="h2">${face(PPL.bar.f)}</div></div><button class="btn big" id="hb">🤝 TOKALAŞ!</button>`;
+      const h1=box.querySelector("#h1"),h2=box.querySelector("#h2"),hs=box.querySelector("#hs");let tries=0,hits=0,t0=performance.now(),end=false,x1=0,x2=0;
+      const sp=day>TERM?1.35:1;
+      const fr=t=>{const k=(t-t0)/1000*sp;x1=50+40*Math.sin(k*2.1);x2=50+40*Math.sin(k*1.37+2);h1.style.left=x1+"%";h2.style.left=x2+"%";raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr);
+      box.querySelector("#hb").onclick=()=>{if(end)return;tries++;const hit=Math.abs(x1-x2)<7;if(hit){hits++;SND.fx("good")}else SND.fx("bad");hs.textContent=`Deneme ${Math.min(tries+1,3)}/3 · İsabet ${hits}`;if(tries===3){end=true;cancelAnimationFrame(raf);T(()=>done(hits/3),600)}};
+    }},
+    koste:{w:"nur",t:"Vergi kaçağı avı",stat:1,intro:"Vergi kaçakçıları pencerelerden kafasını çıkarıyor! 12 saniyede güneş gözlüklü kaçakçılara dokun. Fatma Teyze'ye dokunursan puan kaybedersin!",win:"Kaçakçıların hepsi yakalandı, hazine bayram etti. Nuri Bey sevinçten masaya çıkıp oynadı.",lose:"Kaçakçılar kaçtı, sen de yanlışlıkla Fatma Teyze'ye vergi cezası kestin. Teyze terliğini çıkardı.",run(box,done){
+      const thief={id:"thf",bg:"#ffe58a",hair:"short",hc:"#111",hat:"cap",hatc:"#222",glasses:1,must:"#111",cl:"#333",mood:"smug"};
+      box.innerHTML=`<div class="mg-sub" id="ks">Yakalanan: 0 · Hata: 0</div><div class="mg-win">${Array.from({length:9},(_,i)=>`<button data-w="${i}"></button>`).join("")}</div><div class="mg-timer"><i id="kt2"></i></div>`;
+      const W=[...box.querySelectorAll("[data-w]")],ks=box.querySelector("#ks"),kt=box.querySelector("#kt2");let hit=0,bad=0,fin=false;const t0=Date.now(),dur=12000,state=Array(9).fill(null);
+      const sh=(i,k)=>{state[i]=k;W[i].innerHTML=k?face(k==="t"?{...thief,glasses:0}:PPL.fat.f)+(k==="t"?'<i class="sg"></i>':""):"";W[i].className=k?"up":""};
+      const pop=()=>{if(fin)return;const free=state.map((v,i)=>v?null:i).filter(v=>v!==null);if(free.length){const i=free[rnd(free.length)],k=Math.random()<.72?"t":"f";sh(i,k);T(()=>{if(state[i]===k)sh(i,null)},day>TERM?750:950)}T(pop,day>TERM?380:480)};
+      W.forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();if(fin||!state[i])return;if(state[i]==="t"){hit++;SND.fx("found")}else{bad++;SND.fx("bad")}sh(i,null);ks.textContent=`Yakalanan: ${hit} · Hata: ${bad}`});
+      const iv=setInterval(()=>{const l=1-(Date.now()-t0)/dur;kt.style.width=Math.max(0,l*100)+"%";if(l<=0&&!fin){fin=true;clearInterval(iv);done(Math.max(0,Math.min(1,(hit-2*bad)/12)))}},100);mt.push(iv);pop();
+    }},
+    sifre:{w:"tos",t:"Gizli şifre",stat:2,intro:"Ordunun gizli şifresi değişiyor! Renkli düğmeler sırayla yanacak, sen de aynı sırayla bas. Her turda şifre bir adım uzar. 4 tur var.",win:"Şifreyi hiç şaşmadan girdin. Tosun Paşa 'Bu hafıza orduda yok!' dedi.",lose:"Şifreyi karıştırdın, ordunun bütün kapıları kilitlendi. Askerler sabaha kadar bahçede çay içti.",run(box,done){
+      const C=["#ff4f81","#ffd23f","#3ddc97","#29c7e0"],seq=[];let lvl=0,pos=0,listen=false;
+      box.innerHTML=`<div class="mg-sub" id="ss">Hazır ol…</div><div class="simon">${C.map((c,i)=>`<button data-s="${i}" style="background:${c}"></button>`).join("")}</div>`;
+      const B=[...box.querySelectorAll("[data-s]")],ss=box.querySelector("#ss");
+      const flash=i=>{B[i].classList.add("lit");SND.fx("pick",i*3);T(()=>B[i].classList.remove("lit"),320)};
+      const round=()=>{lvl++;while(seq.length<lvl+2)seq.push(rnd(4));pos=0;listen=false;ss.textContent=`Tur ${lvl}/4 · İzle`;seq.forEach((v,k)=>T(()=>flash(v),600+k*(day>TERM?480:600)));T(()=>{listen=true;ss.textContent=`Tur ${lvl}/4 · Şimdi sen bas`},600+seq.length*(day>TERM?480:600))};
+      B.forEach((b,i)=>b.onclick=()=>{if(!listen)return;flash(i);if(i!==seq[pos]){listen=false;SND.fx("bad");T(()=>done((lvl-1)/4),700);return}pos++;if(pos===seq.length){listen=false;SND.fx("good");if(lvl===4)T(()=>done(1),600);else T(round,800)}});
+      T(round,500);
+    }},
+    balkon:{w:"cem",t:"Balkon konuşması",stat:0,intro:"Balkondan halka sesleniyorsun! Ekranda sözler uçuşuyor. Halkın seveceği yeşil sözlere dokun, kırmızı sözlere dokunursan yuhalanırsın. 12 saniye!",win:"Meydan alkıştan inledi! Fatma Teyze balkona çiçek fırlattı.",lose:"Yanlış sözleri söyledin, meydandan domates uçtu. Neyse ki Pamuk hepsini yakaladı.",run(box,done){
+      const GOOD=["Ucuz ekmek!","Bedava çay!","Yeni park!","Zam yok!","Tatil!","Maaşlara artış!","Yeni okul!","Bedava internet!","Simit 1 lira!","Kedilere mama!"],BAD=["Vergi!","Zam!","Yasak!","Mesai!","Kuyruk!","Fatura!","Sınav!","Diyet!"];
+      box.innerHTML=`<div class="mg-sub" id="bs">Alkış: 0 · Yuha: 0</div><div class="mg-field crowd" id="bf"></div><div class="mg-timer"><i id="bt"></i></div>`;
+      const bf=box.querySelector("#bf"),bs=box.querySelector("#bs"),bt=box.querySelector("#bt");let good=0,bad=0,fin=false;const t0=Date.now(),dur=12000,items=[];
+      const spawn=()=>{if(fin)return;const ok=Math.random()<.62,b=document.createElement("button");b.className="word "+(ok?"g":"b");b.textContent=ok?GOOD[rnd(GOOD.length)]:BAD[rnd(BAD.length)];
+        const it={el:b,x:4+rnd(58),y:104,v:(26+rnd(12))*(day>TERM?1.25:1),ok};b.style.left=it.x+"%";bf.appendChild(b);items.push(it);
+        b.onpointerdown=e=>{e.preventDefault();if(fin||it.dead)return;it.dead=true;b.classList.add("got");T(()=>b.remove(),250);if(ok){good++;SND.fx("bubble")}else{bad++;SND.fx("bad")}bs.textContent=`Alkış: ${good} · Yuha: ${bad}`};
+        T(spawn,420+rnd(260))};
+      let last=performance.now();
+      const fr=t=>{const dt=Math.min(50,t-last)/1000;last=t;for(const it of items){if(it.dead)continue;it.y-=it.v*dt;it.el.style.top=it.y+"%";if(it.y<-12){it.dead=true;it.el.remove()}}
+        const l=1-(Date.now()-t0)/dur;bt.style.width=Math.max(0,l*100)+"%";if(l<=0&&!fin){fin=true;T(()=>done(Math.max(0,Math.min(1,(good-2*bad)/11))),300);return}raf=requestAnimationFrame(fr)};
       raf=requestAnimationFrame(fr);spawn();
     }},
     savas:{w:"tos",t:"SAVAŞ!",stat:2,intro:"",win:"",lose:"",run(box,done){
@@ -1806,12 +1904,38 @@ const NUMQ=[
 ];
 const MOST=["Kim en geç uyanır?","Kim yemekte en çok yer?","Kim telefonla en çok vakit geçirir?","Kim bir sırrı en çabuk ağzından kaçırır?","Kim zombi kıyametinde en uzun hayatta kalır?","Kim buluşmalara en çok geç kalır?","Kim bir gün ünlü olur?","Kim en iyi yalan söyler?","Kim maaşını en çabuk harcar?","Kim en kolay güler?","Kim en iyi yemek yapar?","Kim film izlerken ilk uyuyakalır?","Kim bir yarışma programını kazanır?","Kim en çabuk sinirlenir?","Kim düğünde en iyi halay çeker?","Kim tatile en çok bavulla gider?","Kim en kötü şakayı yapar?","Kim en çok \"5 dakikaya oradayım\" der?","Kim en iyi araba kullanır?","Kim en çok fotoğraf çeker?","Kim maç izlerken en çok bağırır?","Kim pazarlıkta en iyisidir?","Kim bir şeyi kırıp sessizce saklar?","Kim gece 3'te buzdolabını açar?","Kim milyoner olur?","Kim en iyi tavsiyeyi verir?","Kim ıssız adada en işe yarar?","Kim en çok dizi izler?","Kim kaybolsa ilk yolu bulur?","Kim en romantiktir?"];
 const GAMES={
+ meme:{t:"Meme savaşı",d:"Ortaya komik bir durum gelir, elindeki 5 tepki kartından en komiğini at. Oylama yapılır, 5 tur sonunda en komik kazanır."},
  imp:{t:"Imposter",d:"Herkese aynı gizli kelime, imposterlara sadece ipucu. Sırayla söz söyleyin, imposterı bulun."},
  quiz:{t:"Bilgi yarışması",d:"Herkes aynı soruyu aynı anda cevaplar, her soru için 20 saniye var. Sonunda kürsü."},
  most:{t:"Kim daha çok?",d:"\"Kim en geç uyanır?\" gibi sorular. Herkes gizlice birini seçer, sonuç ekrana gelir."},
  num:{t:"Tahmin yarışması",d:"\"Everest kaç metre?\" gibi sayısal sorular. Herkes tahminini yazar, en yakın olan puanı alır."},
  vamp:{t:"Vampir köylü",d:"Gece vampirler avlar, doktor korur, gözcü bakar, avcı vurur. Gündüz tartışıp vampiri asın."}
 };
+// ---------- Meme savaşı: özgün tepki kartları (çizimler bu sayfada üretilir) ----------
+const MEMEX={
+sok:["Ne? NE?!","Bunu gördüm ve artık eskisi gibi değilim","Az önce ne oldu?","Annem duymasın","Ciddi misin şu an?","Gözlerim yalan söylüyor olmalı","Bir dakika… BİR DAKİKA","Bu yaşta bunu da gördüm","Kalbim durdu, sonra geri geldi","Haberim yoktu, şimdi oldu","Hikâyede büyük ters köşe","Bunu kimse beklemiyordu","Yok artık!","Ben nereye geldim?"],
+gul:["Gülmekten karnım ağrıdı","Ağlıyorum şu an, gerçekten","Bu ne ya hahahaha","Bunu ömür boyu anlatacağım","Gülmemek için kendimi çimdikliyorum","Ekran görüntüsü aldım bile","Grupta paylaşmazsam olmaz","Nefes alamıyorum","Senin başına gelmesi daha da komik","Kahkahamı mahalle duydu","Bu sahneye bilet satılır","Sesli güldüm, otobüsteydim","Tamam bitti, ben bittim","Bu da mı olacaktı"],
+agla:["İçim parçalandı","Bunu hak edecek ne yaptım?","Hayat neden bu kadar zor","Ağlayarak uyuyacağım bu gece","Annemi istiyorum","Bana neden hep bunlar oluyor","Duygusal hasar: %100","Soğan doğramıyorum ama gözümden yaş geliyor","Kader buysa kader çok kötü","Yeter artık, yeter","Dünya bana karşı","Battaniyeye sarılıp kaybolmak istiyorum","Ben buna hazır değildim","Sabah kalktım ve bu oldu"],
+sinir:["Sabrım bitti, bitti","Şu an sakinim. Ama değilim.","Kim yaptı bunu? KİM?","Bir tane daha konuşan olursa…","Tansiyonum fırladı","Burnumdan soluyorum","Bunu affetmem","Kafamın tası attı","Üç kere söyledim, ÜÇ!","Klavye kırmaya çok yakınım","Bu son uyarım","Ben kibar insanım ama…","Hesaplaşacağız","Sinirden gülüyorum şu an"],
+havali:["Hiç umurumda değil","Planın bir parçasıydı","Ben hep böyleyim zaten","Sakin ol şampiyon","Kral geri döndü","Olay yerinden yürüyerek uzaklaşıyorum","Böyle şeyler bana olmaz","Stil sahibi olmak zor iş","Kazara efsane oldum","Rahat, her şey kontrol altında","Bana bırak","Arkama bakmadan gidiyorum","Ben buna tarz diyorum","Günü kurtardım, teşekküre gerek yok"],
+dusun:["Hmm… mantıklı ama değil","Bunu nasıl açıklayacağım?","Bir saniye, hesap yapıyorum","Acaba bunu kimse fark etti mi?","Zekâm bu durum için yetersiz","Beyin: yükleniyor…","Bir planım vardı, unuttum","Bunu nereden toparlasam","Teknik olarak haklıyım","Bir dahaki sefere ne yapacağımı biliyorum: kaçacağım","Ya şöyle mi yapsak… yok","Hayatımı sorguluyorum","Bu bir test mi?","Kafamda tilkiler dönüyor"],
+sus:["Seni gözüm tutmadı","Bu işte bir bit yeniği var","Çok şüpheli","Ben bir şey demiyorum ama…","Tamam da sen neden gülüyorsun?","Hikâyende boşluklar var","Yalan söylediğini biliyorum","Bunu kim yaptı acaba (ben)","Masum numarası yapma","Bu tesadüf olamaz","Sana güvenmiyorum, sevgiyle","Kamera kayıtlarını istiyorum","İfadeni alacağım","Gözüm üstünde"],
+olu:["Öldüm ve tekrar dirildim","Ben bittim, beni gömün","Sistem çöktü","Ruhum bedenimi terk etti","Bundan sonrası için bana ulaşmayın","Rezillik seviyesi: maksimum","Utançtan buharlaştım","Bitti, kapatın ışıkları","Teşekkürler, iyi geceler","Toprak ol, gir içine","Mezar taşıma 'denedi' yazın","Yeniden başlatılıyor…","Az önce 10 yaş yaşlandım","Şarjım bitti"],
+utan:["Hehe… şey… pardon","Kimse görmedi değil mi?","Yer yarılsa da içine girsem","Kızardım, biliyorum","Ben aslında öyle demek istemedim","Normal davran, normal davran","Çaktırmadan uzaklaşıyorum","Bunu hiç konuşmayalım","Ter döküyorum şu an","Rol yapıyorum, belli oluyor mu?","Gülümse ve el salla","Yanlış anlaşılma oldu","Ben buradan çıkayım","Sessizce kayboluyorum"],
+sirit:["Tam istediğim gibi","Hehehe, planım işledi","Ben demiştim","İçimdeki şeytan çok mutlu","Bunu çok iyi hatırlayacağım","İntikam soğuk yenir","Ah ne güzel bir gün","Bunun için para verirdim","Karma diye bir şey var","Kimse bana inanmamıştı","Bunu çerçeveletip asacağım","Çok güzel olur, çok","Sırada sen varsın","Çekirdeğimi aldım, izliyorum"],
+bitkin:["Daha sabahın 9'u","Bugün değil, lütfen bugün değil","Pil seviyesi: %1","Kahve. Hemen.","Ben sadece uyumak istiyorum","Uyandım ama ruhum hâlâ yatakta","Pazartesi sendromu","Hayatımın en uzun günü","İnsanlarla konuşma kotam doldu","Tatile ihtiyacım var, sonsuz tatile","Gözlerim açık ama ben yokum","Yaşlandım, belli","Bu hafta beni çok yordu","Bir hafta uyusam geçer mi?"],
+kalp:["Âşık oldum","Bu ne tatlılık","Kalbim eridi","Bunu çok sevdim, çok","Evlen benimle","Bu anı para ile ölçemezsin","İçim ısındı","Hayatımın anı","Gözlerimden kalp çıkıyor","Tam benlik","Sonsuza kadar bunu izleyebilirim","Bu bir rüya mı?","Mutluluktan uçuyorum","Bunu kim düşündüyse öpüyorum"],
+yuzpalm:["Neden? Neden böyle?","İnanamıyorum, gerçekten","Bunu ben yapmadım de bana","Utancımdan bakamıyorum","Her şey çok güzel gidiyordu","Bir kere de düzgün olsun","Of of of","Bu insanlarla mı yaşıyorum?","Yüzümü kapattım, yokum","Ben bunu nasıl unutabilirim?","Klasik ben","Tam da beklendiği kadar kötü","Bir şey diyemiyorum","Neyse ki kimse görmedi… gördü"],
+bos:["…","Peki.","Ve bunu neden bana anlatıyorsun?","Hiçbir şey hissetmiyorum","Beynim boş, tamamen boş","Ne diyeceğimi bilmiyorum","Donup kaldım","Bu konuşma burada bitti","Anladım. Anlamadım.","Kafam yerinde değil şu an","Duydum ama işlemedim","Tamam.","Yükleniyor…","Evet. Hayır. Bilmiyorum."],
+kus:["İğrenç, çok iğrenç","Midem bulandı","Bunu bir daha görmek istemiyorum","Gözlerimi yıkamam lazım","Bu koku nereden geliyor?","Ömrümden 5 yıl gitti","Yemekten önce bunu görmemeliydim","Kim buna izin verdi?","Bu gezegenden inmek istiyorum","Hayır, hayır, kesinlikle hayır","Bunu bilmek zorunda değildim","Çok fazla bilgi","İştahım kapandı","Iyyy"],
+dua:["Lütfen olsun, lütfen","Bu sefer şansım yaver gitsin","Bir mucize lazım","Kimse fark etmesin ne olur","Söz veriyorum bir daha yapmayacağım","Tek bir iyilik istiyorum","Hocam geçir beni","Umudum var hâlâ","Pazartesi gelmesin","Annem öğrenmesin","Kar yağsın da okul tatil olsun","Bu hafta zam gelmesin","Telefonum yere düşmesin","Biri beni kurtarsın"],
+parti:["Bugün bayram!","Oleyyy!","Bunu kutlamamız lazım","Davul zurna geliyor","Hayatımın en güzel günü","Kazandııım","Göbek atıyorum şu an","Herkese benden çay","Bu haber beni uçurdu","Halay başı benim","Mutluluktan zıplıyorum","Sonunda be!","Bugün diyet yok","Bu gece uyumak yok"],
+korku:["Arkamda biri mi var?","Işıkları kim kapattı?","Bu ses neydi?","Kaçmamız lazım, HEMEN","Bir daha oraya girmem","Tüylerim diken diken","Annemin terliği uçarak geliyor","Faturayı gördüm","Telefonda 37 cevapsız arama","Patron beni odasına çağırdı","Sınav sonuçları açıklandı","Kapıda biri var","Tartıya çıktım","Mesajı yanlış kişiye attım"]
+};
+const MEMES=[];for(const [e,l] of Object.entries(MEMEX))l.forEach(t=>MEMES.push([e,t]));
+const SITS=[
+"İnsanların içinde pantolonun yırtıldı.","Öğretmenine yanlışlıkla \"anne\" dedin.","Sevdiğin kişiye atacağın mesajı aile grubuna attın.","Toplantıda kameranın açık olduğunu fark ettin. Pijamalısın.","Markette kasaya geldin, cüzdanı evde unuttun.","Arkadaşın \"Bir şey söyleyeceğim ama kızma\" dedi.","Annen telefonunu karıştırıyor.","Patron \"Bir dakika odama gelir misin?\" dedi.","Asansörde eski sevgilinle baş başa kaldın.","Düğünde halay başı oldun ve mendili düşürdün.","Sınavda yan sıradaki senden kopya çekiyor, ikiniz de yanlışsınız.","Saç kestirdin, aynada gördün.","Bayramda akraban \"Ne zaman evleniyorsun?\" diye sordu.","Maaş yattı, 3 saat sonra bitti.","Arkadaşın sana sürpriz parti yaptı ama doğum günün değil.","Elektrikler kesildi, telefonun şarjı %2.","Komşunun kedisi senin balkonda doğum yaptı.","Fotoğrafta tek gözü kapalı çıkan sensin.","Herkes güldü, sen şakayı anlamadın.","Babana arabayı çizdiğini söylemen lazım.","Diyete başladın, annen mantı yaptı.","Otobüste uyuyakaldın, son durakta uyandın.","Biri \"Seni bir yerden tanıyorum\" dedi, sen de onu tanıyormuş gibi yaptın.","Yanlış kişiye el salladın, o da sana el salladı.","Çay ocağında son simidi biri kaptı.","Grup ödevinde herkes senin yapmanı bekliyor.","Spor salonundaki ilk günün.","Annen \"Odanı topla, misafir geliyor\" dedi.","Telefon yüzüne düştü.","Doktor \"Merak edecek bir şey yok\" dedi ama yüzü öyle demiyor.","Sevdiğin dizinin son bölümü bitti.","Kardeşin senin kıyafetini giyip çıkmış.","Eski sevgilin düğün davetiyesi yolladı.","Online alışveriş yaptın, ürün fotoğraftakinin yarısı kadar geldi.","Kuaför \"Biraz alayım mı?\" dedi ve çok aldı.","Tatil fotoğrafların: hepsi bulanık.","Okulda müdür seni sınıftan çağırdı.","Sabah alarmı çalmadı, saat 10.","Arkadaşının bebeği sadece sana gülümsüyor.","İlk randevuda dişine maydanoz takılmış.","Kayınvaliden \"Bu yemeği sen mi yaptın?\" dedi.","Wi-Fi şifresini kimse bilmiyor.","Dolapta son dondurma vardı. Şimdi yok.","Hocan \"Sözlü yapacağım\" dedi.","Komşu sabah 7'de matkapla duvar deliyor.","Sana yanlışlıkla 10.000 TL gönderdiler.","Annen arkadaşının yanında çocukluk fotoğraflarını gösteriyor.","Sevdiğin kişi \"Sana bir şey sorabilir miyim?\" yazdı… sonra hiçbir şey yazmadı.","Kahve yerine tuzlu su içtin.","Bindiğin taksi yolu uzattı, sayaç uçuyor.","Uçakta yanındaki 4 saat boyunca konuştu.","Bir kedi sana sadece 3 saniye baktı ve gitti.","Halı sahada kendi kalene gol attın.","Hesabı ödeme zamanı geldi, herkes tuvalete gitti.","Zam haberi geldi.","Fatura geldi, iki katı.","Ailene yalan söyledin, yakalandın.","Mesajına 'görüldü' attılar.","Bakkal seni veresiye defterine yazdı, defter herkesin önünde açık.","Ödevini köpek yedi. Gerçekten.","Sınavdan 100 aldın, hiç çalışmamıştın.","Kardeşin seni annene ispiyonladı.","Saatlerce yemek yaptın, kimse beğenmedi.","Sevgilin \"Bir konuşmamız lazım\" dedi.","Akrabaların seni yanlış isimle çağırıyor.","Okulda biri \"Öğretmen geliyor!\" diye bağırdı.","Annen \"Bir şey demeyeceğim\" dedi ve iki saat konuştu.","Yazdığın uzun mesaj silindi.","Arkadaşın sana spoiler verdi.","Yağmurda şemsiye ters döndü.","Telefonun tam önemli anda dondu.","Teyzen yanaklarını sıkıyor, 25 yaşındasın.","Bir köpek seni takip ediyor, hiç gitmiyor.","Herkes dans ediyor, sen dans bilmiyorsun.","Saklambaçta seni 2 saat aramadılar, unutmuşlar.","Bilgisayar kaydetmeden kapandı.","Kasadaki görevli \"Poşet ister misiniz?\" dedi, 8 poşet doldurdun.","Sana \"Çok değişmişsin\" dediler.","Ev sahibi kirayı ikiye katladı.","Karne günü geldi.","Ehliyet sınavında park ederken direği devirdin.","Dişçi \"Hiç acımayacak\" dedi.","Pazar sabahı kapı çaldı, misafir geldi.","Arkadaşın 'Az kaldı geliyorum' dedi, evden çıkmamış.","Babana teknoloji anlatıyorsun.","Sevdiğin şarkı radyoda çaldı, sesini sonuna kadar açtın, yolcular sana bakıyor.","Bir dilek tuttun ve gerçekleşti.","Yeni ayakkabının üstüne çay döküldü.","Sana yanlış sipariş geldi ama daha güzel.","Parkta kuşlar tam üstüne… neyse.","Başka bir ülkenin başkanı seni \"Fakir\" diye çağırdı.","Kendi kendine konuşurken birisi seni duydu.","Toplantıda yanlış ekranı paylaştın.","Bir bebek sana bakıp ağlamaya başladı.","Ev partisinde komşular polisi çağırdı.","Sınav kâğıdına adını yazmayı unuttun."
+];
 const ROLE={V:{n:"Vampir",d:"Her gece diğer vampirlerle birlikte bir kişiyi seç. Gündüz köylü gibi davran, yakalanma."},K:{n:"Köylü",d:"Gece görevin yok. Gündüz tartışmada vampiri bul ve as."},D:{n:"Doktor",d:"Her gece birini koru. Aynı kişiyi iki gece üst üste koruyamazsın. Kendini de koruyabilirsin."},A:{n:"Avcı",d:"Her gece birini avla. Vampirse ölür, değilse bir şey olmaz."},G:{n:"Gözcü",d:"Her gece bir kişinin vampir olup olmadığını öğren."}};
 const STEPN={V:"Vampirler",D:"Doktor",G:"Gözcü",A:"Avcı"};
 const STEPQ={V:"Kimi ısırıyorsunuz?",D:"Bu gece kimi koruyorsun?",G:"Kime bakmak istiyorsun?",A:"Bu gece kimi avlıyorsun?"};
@@ -1882,9 +2006,9 @@ function fresh(old){
   return {id:"lobby",game:GAMES[old?.game]?old.game:"imp",r:(Number(old?.r)|0)+1,
     set:{k:Math.max(1,Number(s.k)|0||1),cats:arr(s.cats).filter(c=>CATS.includes(c)),qn:[5,10].includes(s.qn)?s.qn:10,
       vc:(()=>{const v=obj(s.vc),o={};for(const c of"VDAG")o[c]=Number.isFinite(v[c])?Math.max(c==="V"?1:0,Math.min(6,v[c]|0)):1;return o})(),hp:!!s.hp},
-    uw:arr(old?.uw).slice(-30),uq:arr(old?.uq).slice(-45),un:arr(old?.un).slice(-30),um:arr(old?.um).slice(-25)};
+    uw:arr(old?.uw).slice(-30),uq:arr(old?.uq).slice(-45),un:arr(old?.un).slice(-30),um:arr(old?.um).slice(-25),us:arr(old?.us).slice(-60)};
 }
-const keep=g=>({game:g.game,set:g.set,uw:g.uw,uq:g.uq,un:arr(g.un),um:g.um,r:g.r});
+const keep=g=>({game:g.game,set:g.set,uw:g.uw,uq:g.uq,un:arr(g.un),um:g.um,us:arr(g.us),r:g.r});
 function save(){if(myH)ls.set("og-host",{h:myH,G,priv,t:Date.now(),code:CODE})}
 function push(){save();if(room)room.presence({h:myH,g:G}).catch(()=>{errMsg="Bağlantı hatası, tekrar dene.";render()});hostTick();render()}
 function claim(){
@@ -1907,6 +2031,10 @@ function hostTick(){
   } else if((G.id==="quiz"||G.id==="num")&&G.ph==="ans"){
     const key="a:"+vk(G),id=G.id;
     if(tmrKey!==key){clearTimeout(tmr);tmrKey=key;tmr=setTimeout(()=>{if(amHost()&&G&&G.id===id&&"a:"+vk(G)===key&&G.ph==="ans")quizNext()},id==="num"?7000:3500)}
+  } else if(G.id==="meme"&&G.ph==="pick"){
+    const a=answers(G);if(a.here.length&&!a.waiting.length&&a.done.length)memeToVote();
+  } else if(G.id==="meme"&&G.ph==="vote"){
+    const v=memeVoters(G);if(v.can.length&&!v.waiting.length)memeReveal();
   } else if(G.id==="most"&&G.ph==="vote"){
     const a=answers(G);
     if(a.here.length&&!a.waiting.length)mostReveal();
@@ -1995,6 +2123,33 @@ function mostReveal(){
   G={...G,ph:"res",t,nv:a.done.length};push();
 }
 
+// ---------- meme savaşı (yönetici) ----------
+const MEMERND=5,HAND=5;
+function memeDeal(base,ids){
+  const dk=shuffle(MEMES.map((_,i)=>i)),hands={};
+  ids.forEach(p=>{hands[p]=dk.splice(0,HAND)});
+  let fr=SITS.map((_,i)=>i).filter(i=>!arr(base.us).includes(i));if(fr.length<MEMERND){fr=SITS.map((_,i)=>i);base.us=[]}
+  const sits=shuffle(fr).slice(0,MEMERND);
+  return {dk,hands,sits};
+}
+function memeVoters(g){
+  const a=answers(g),subs=arr(g.subs);
+  const can=a.here.filter(p=>subs.some(s=>s.o!==p.pid));
+  return {a,can,done:can.filter(p=>p.v&&p.v.k===a.key),waiting:can.filter(p=>!(p.v&&p.v.k===a.key))};
+}
+function memeToVote(){
+  const a=answers(G),hands={...obj(G.hands)},dk=arr(G.dk).slice(),subs=[];
+  for(const p of a.done){const c=Number(p.v.x),h=arr(hands[p.pid]);if(!h.includes(c))continue;subs.push({c,o:p.pid});hands[p.pid]=h.filter(x=>x!==c);if(dk.length)hands[p.pid]=[...hands[p.pid],dk.shift()]}
+  if(!subs.length){errMsg="Kimse kart seçmedi.";render();return}
+  G={...G,ph:"vote",i:(G.i|0)+1,subs:shuffle(subs),hands,dk};push();
+}
+function memeReveal(){
+  const v=memeVoters(G),subs=arr(G.subs),t=subs.map(()=>0);
+  for(const p of v.done){const j=Number(p.v.x);if(subs[j]&&subs[j].o!==p.pid)t[j]++}
+  const sc={...obj(G.sc)};subs.forEach((s,j)=>{sc[s.o]=(sc[s.o]|0)+t[j]});
+  G={...G,ph:"res",t,sc};push();
+}
+
 // ---------- yönetici eylemleri ----------
 const A={
   claim(){claim()},
@@ -2056,6 +2211,9 @@ const A={
       for(const p of vids)a[p]=enc(roles[p]+(roles[p]==="V"?"|"+vs.join(","):""),p);
       priv={roles,last:{},night:{}};
       G={...base,id:"vamp",r:base.r+1,pl:vids,nm,a,vc:{...vc,K:vids.length-sum},hp:!!G.set.hp,steps:[..."VDGA"].filter(c=>vc[c]>0),ph:"roles",i:0,s:0,n:0,dead:[],mn:null,hg:null,sr:{},dl:{},win:null};
+    } else if(G.game==="meme"){
+      const dl=memeDeal(base,ids);
+      G={...base,id:"meme",r:base.r+1,us:[...arr(base.us),...dl.sits].slice(-60),pl:ids,nm,sits:dl.sits,hands:dl.hands,dk:dl.dk,i:0,ph:"pick",sc:{},subs:[],t:[]};
     } else {
       A.mostNext(ids,nm,base);return;
     }
@@ -2069,8 +2227,11 @@ const A={
     const q=pick(fr);
     G={...base,id:"most",r:base.r+1,um:[...base.um,q].slice(-25),pl:ids,nm,q,ph:"vote",t:{},i:0};push();
   },
+  memeNext(){if(!G||G.id!=="meme")return;const rd=(G.i|0)>>1;if(rd+1>=MEMERND){G={...G,ph:"end"};push();return}G={...G,ph:"pick",i:(rd+1)*2,subs:[],t:[]};push()},
+  mmPick(x){const g=curG();if(!g||g.id!=="meme"||g.ph!=="pick"||!arr(g.pl).includes(me.pid))return;const c=Number(x);if(!arr(obj(g.hands)[me.pid]).includes(c))return;vote(c)},
+  mmVote(x){const g=curG();if(!g||g.id!=="meme"||g.ph!=="vote"||!arr(g.pl).includes(me.pid))return;const j=Number(x),s=arr(g.subs)[j];if(!s||s.o===me.pid)return;vote(j)},
   reveal(){if(!priv.s){errMsg="Bu turun bilgisi bulunamadı.";render();return}G={...G,rev:{s:priv.s,w:priv.w,h:priv.h}};push()},
-  skip(){if(G.id==="quiz"&&G.ph==="q")quizReveal();else if(G.id==="num"&&G.ph==="q")numReveal();else if(G.id==="most"&&G.ph==="vote")mostReveal()},
+  skip(){if(G.id==="quiz"&&G.ph==="q")quizReveal();else if(G.id==="num"&&G.ph==="q")numReveal();else if(G.id==="most"&&G.ph==="vote")mostReveal();else if(G.id==="meme"&&G.ph==="pick")memeToVote();else if(G.id==="meme"&&G.ph==="vote")memeReveal()},
   lobby(){G={...fresh(G)};push()},
   give(pid){G={...G,to:pid};push()},
   toggle(){show=!show;render()},
@@ -2098,7 +2259,7 @@ function parseNum(v){
   return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN;
 }
 const fmt=n=>typeof n==="number"&&isFinite(n)?n.toLocaleString("tr-TR",{maximumFractionDigits:2}):"?";
-const OPEN=["copyLink","exitRoom","numSend","toggle","rename","claim","leaveHost","ans","mv","vpick","solo"];
+const OPEN=["copyLink","exitRoom","mmPick","mmVote","numSend","toggle","rename","claim","leaveHost","ans","mv","vpick","solo"];
 function myRole(g){
   const s=obj(g.a)[me.pid];if(typeof s!=="string")return {c:null,team:[],last:""};
   const t=dec(s,me.pid),[c,tm]=t.split("|");
@@ -2131,13 +2292,14 @@ const ICON={
  quiz:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffd23f"/><path d="M24 24a8 8 0 1 1 12 7c-3 2-4 3-4 7" stroke="#1d3bb8" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="32" cy="48" r="4" fill="#1d3bb8"/></svg>`,
  most:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#7fe0c4"/><path d="M38 14l-6 16h10L24 52l6-16H20z" fill="#1d3bb8"/></svg>`,
  num:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ff9fb8"/><circle cx="32" cy="32" r="18" fill="none" stroke="#1d3bb8" stroke-width="5"/><circle cx="32" cy="32" r="8" fill="none" stroke="#1d3bb8" stroke-width="5"/><circle cx="32" cy="32" r="2.5" fill="#1d3bb8"/></svg>`,
+ meme:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ff8f2e"/><rect x="12" y="14" width="26" height="34" rx="5" fill="#fff" transform="rotate(-10 25 31)"/><rect x="26" y="16" width="26" height="34" rx="5" fill="#fff" transform="rotate(8 39 33)"/><circle cx="39" cy="29" r="8" fill="#ffd23f"/><circle cx="36" cy="28" r="1.5" fill="#222"/><circle cx="42" cy="28" r="1.5" fill="#222"/><path d="M35 32q4 4 8 0" stroke="#222" stroke-width="1.6" fill="none"/><rect x="31" y="40" width="16" height="3" rx="1.5" fill="#1d3bb8" transform="rotate(8 39 41)"/></svg>`,
  vamp:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#111426"/><path d="M40 12a20 20 0 1 0 12 32A17 17 0 0 1 40 12z" fill="#ffd23f"/><path d="M14 40q8-5 16 0l-3 9-3-6-3 6z" fill="#ff4f81"/></svg>`
 };
 const heroArt=`<svg viewBox="0 0 64 64" role="img" aria-label="Elinde dört yapraklı yonca tutan sincap"><path d="M27 50C14 53 3 45 4 32C5 21 13 16 11 9C10 5 14 2 18 4C27 8 31 18 28 27C26 33 29 37 33 40Z" fill="#c9661f"/><path d="M25 46C15 48 8 42 8 33C9 25 15 21 15 14C15 11 17 9 19 10C25 14 27 21 25 28C23 34 26 38 30 41Z" fill="#f08a3c"/><ellipse cx="37" cy="45" rx="12" ry="14" fill="#e07a2e"/><ellipse cx="40" cy="47" rx="7" ry="9.5" fill="#fbd9b0"/><path d="M34 16L36 6L41 14Z" fill="#c9661f"/><path d="M35.6 14.5L36.6 9.5L39 13.6Z" fill="#f6b98a"/><circle cx="42" cy="24" r="10.5" fill="#e07a2e"/><ellipse cx="50" cy="27.5" rx="6" ry="4.6" fill="#fbd9b0"/><circle cx="55.3" cy="26.4" r="1.9" fill="#3b1d0c"/><circle cx="45.5" cy="21.5" r="2.4" fill="#1a0f08"/><circle cx="46.3" cy="20.7" r=".8" fill="#fff"/><path d="M49 31Q51 32.5 53 31" stroke="#3b1d0c" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M50 46Q54 42 56 37" stroke="#1f8a3a" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="#2fbf5a" stroke="#1f8a3a" stroke-width=".8"><circle cx="53.4" cy="34.3" r="3.1"/><circle cx="58.8" cy="34.3" r="3.1"/><circle cx="53.4" cy="39.7" r="3.1"/><circle cx="58.8" cy="39.7" r="3.1"/></g><circle cx="56.1" cy="37" r="1.2" fill="#1f8a3a"/><ellipse cx="49.5" cy="43.5" rx="3.2" ry="2.4" fill="#c9661f"/><ellipse cx="45" cy="57.5" rx="4.5" ry="2.2" fill="#c9661f"/></svg>`;
 
 function playersCard(host,g){
   const pl=players(),hp=hostPeer(),hpid=amHost()?me.pid:hp?.presence?.p;
-  const live=g&&(g.id==="quiz"&&g.ph==="q"||g.id==="most"&&g.ph==="vote")?answers(g):null;
+  const live=g&&(g.id==="quiz"&&g.ph==="q"||g.id==="most"&&g.ph==="vote"||g.id==="meme"&&(g.ph==="pick"||g.ph==="vote"))?answers(g):null;
   const li=pl.map(p=>`<li><span class="av" style="background:${colorOf(p.pid)}">${esc((p.name[0]||"?").toUpperCase())}</span><span class="nm">${esc(p.name)}</span>${live&&live.done.some(d=>d.pid===p.pid)?'<span class="badge ok">cevapladı</span>':""}${p.pid===me.pid?'<span class="badge">sen</span>':""}${p.pid===hpid?'<span class="badge h">yönetici</span>':""}${host&&p.pid!==me.pid?`<button class="btn ghost mini" data-a="give" data-x="${esc(p.pid)}">Yönetici yap</button>`:""}</li>`).join("");
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Oyuncular (${pl.length})</h2></div><ul class="pl" style="margin-top:8px">${li}</ul></div>`;
 }
@@ -2167,6 +2329,9 @@ function viewLobby(g,host){
       <div class="row" style="margin-top:10px"><button class="chip${set.hp?" on":""}" ${host?'data-a="hpT"':"disabled"}>Yönetici de oynasın</button></div>
       <p class="mute" style="margin:8px 0 0">${set.hp?"Yönetici de rol alır, kimsenin rolünü göremez.":"Yönetici anlatıcıdır: rol almaz, herkesin rolünü ve gece seçimlerini görür."} Oynayan: ${Math.max(0,n)} kişi.</p></div>`;
     h+=`<div class="info"><b>Nasıl oynanır?</b> Herkes gizlice rolüne bakar. Gece herkes gözünü kapatır; yönetici sırayla "Vampirler uyansın", "Doktor uyansın", "Gözcü uyansın", "Avcı uyansın" der ve o kişiler telefonlarından seçim yapar. Sabah ölenler açıklanır: vampirse <b>vampir</b>, değilse <b>köylü</b> görünür. Sonra tartışıp oy verirsiniz, en çok oy alan asılır. Vampirler biterse köylüler, vampirler köylülere eşitlenirse vampirler kazanır.</div>`;
+  } else if(g.game==="meme"){
+    h+=`<div class="card"><h2>Örnek kartlar</h2><div class="mmg">${[MEMES.findIndex(m=>m[1]==="Ne? NE?!"),MEMES.findIndex(m=>m[1]==="Sakin ol şampiyon")].map(c=>`<div class="mmb">${memeCard(c)}</div>`).join("")}</div></div>`;
+    h+=`<div class="info"><b>Nasıl oynanır?</b> Herkese rastgele <b>5 tepki kartı</b> gelir. Ortaya "İnsanların içinde pantolonun yırtıldı" gibi komik bir durum çıkar. Herkes elindeki en komik kartı seçer. Sonra kartlar isimsiz olarak ortaya gelir ve herkes en komiğine oy verir (kendi kartına oy yok). Her oy 1 puan. Oynanan kartın yerine yenisi gelir. <b>5 tur</b> sonunda kazananlar tablosu çıkar. Toplam ${MEMES.length} kart, ${SITS.length} durum var.</div>`;
   } else {
     h+=`<div class="info"><b>Nasıl oynanır?</b> Ekrana "Kim en geç uyanır?" gibi bir soru gelir. Herkes gizlice bir kişiyi seçer (kendini de seçebilir). Herkes oy verince sonuç çıkar, kimin kimi seçtiği görünmez. Sonra konuşun, savunun, gülün.</div>`;
   }
@@ -2251,6 +2416,77 @@ function numWait(g,a,mine,out,inGame){
   if(!inGame)return `Bu yarışmaya sonradan katıldın, izliyorsun.<b>${a.done.length}/${a.here.length} tahmin geldi</b>`;
   if(out&&mine===null)return `Süre doldu!<b>Sonuç geliyor…</b>`;
   return `${mine!==null?"Diğer oyuncular bekleniyor…":"Tahminini yaz ve gönder."}<b>${a.done.length}/${a.here.length} tahmin geldi</b>${mine!==null&&a.waiting.length?`<div style="margin-top:6px;font-size:14px;color:#c9cff5">Düşünenler: ${a.waiting.map(p=>esc(p.name)).join(", ")}</div>`:""}`;
+}
+const MMSKIN=["#f1c27d","#e0ac69","#c68642","#ffdbac","#8d5524","#f5d0a9"],MMBG=["#ffd23f","#ff9fb8","#7fe0c4","#a9c4ff","#d7b8ff","#ffb86b","#9ee6ff","#c8f08f"],MMHC=["#2b1a10","#111","#7a3b10","#c9a227","#888","#b5462a"];
+function memeArt(id){
+  const m=MEMES[id];if(!m)return "";const e=m[0];let h=(id+1)*2654435761>>>0;const r=n=>{h=(h*1103515245+12345)>>>0;return (h>>>8)%n};
+  const bg=MMBG[r(8)],cat=r(9)===0,sk=cat?["#ff9f43","#9e9e9e","#f5f5f5","#3a3a3a"][r(4)]:MMSKIN[r(6)],hair=r(6),hc=MMHC[r(6)],dk="#2a1a12";
+  let s=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><circle cx="50" cy="50" r="46" fill="#fff" opacity=".25"/>`;
+  // gövde
+  s+=`<path d="M14 104q2-24 36-26q34 2 36 26z" fill="${["#1d3bb8","#e8243c","#3ddc97","#8a4cff","#ff8f2e","#222"][r(6)]}"/>`;
+  if(cat)s+=`<path d="M24 38L26 12 44 28ZM76 38L74 12 56 28Z" fill="${sk}" stroke="#0002"/><path d="M28 32L29 18 39 28ZM72 32L71 18 61 28Z" fill="#ffb3c7"/>`;
+  else if(hair===1)s+=`<path d="M20 58q0-40 30-40t30 40v24H20z" fill="${hc}"/>`;
+  s+=`<circle cx="50" cy="54" r="30" fill="${sk}"/>`;
+  if(!cat){s+=`<circle cx="20" cy="56" r="5" fill="${sk}"/><circle cx="80" cy="56" r="5" fill="${sk}"/>`;
+    if(hair===0||hair===1)s+=`<path d="M20 50q0-28 30-28t30 28q-8-14-30-14t-30 14z" fill="${hc}"/>`;
+    if(hair===2)s+=`<g fill="${hc}"><circle cx="30" cy="32" r="9"/><circle cx="42" cy="26" r="9"/><circle cx="56" cy="25" r="9"/><circle cx="69" cy="31" r="9"/><circle cx="24" cy="42" r="7"/><circle cx="76" cy="42" r="7"/></g>`;
+    if(hair===3)s+=`<path d="M30 30l6 8 4-12 6 10 4-12 4 12 6-10 4 12 6-8 2 14H28z" fill="${hc}"/>`;
+    if(hair===4)s+=`<path d="M22 48q0-26 28-26t28 26q-10-10-28-8t-28 8z" fill="${hc}"/><circle cx="50" cy="20" r="8" fill="${hc}"/>`;
+    // 5: kel
+  } else s+=`<path d="M18 62h16M18 68h16M66 62h16M66 68h16" stroke="#0005" stroke-width="1.2"/><path d="M47 62h6l-3 3z" fill="#ff7fa0"/>`;
+  const E=(x,y,rr=3.4)=>`<circle cx="${x}" cy="${y}" r="${rr}" fill="${dk}"/>`,P=(d,w=2.6,c=dk,f="none")=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const tint=c=>`<circle cx="50" cy="54" r="30" fill="${c}"/>`;
+  const F={
+    sok:()=>`<ellipse cx="39" cy="50" rx="7" ry="8.5" fill="#fff" stroke="${dk}" stroke-width="1.5"/><ellipse cx="61" cy="50" rx="7" ry="8.5" fill="#fff" stroke="${dk}" stroke-width="1.5"/>${E(39,51,2.2)}${E(61,51,2.2)}${P("M30 36q8-6 16-1")}${P("M54 35q8-5 16 1")}<ellipse cx="50" cy="71" rx="6" ry="8" fill="#5a1a1a"/><text x="84" y="30" font-size="22" font-weight="900" fill="#e8243c" font-family="Rubik,Arial,sans-serif">!</text>`,
+    gul:()=>`${P("M32 51q6-7 13 0",3)}${P("M55 51q6-7 13 0",3)}<path d="M34 62h32q-2 16-16 16t-16-16z" fill="#5a1a1a"/><path d="M42 72q8-5 16 0q-3 5-8 5t-8-5z" fill="#ff7fa0"/><path d="M34 62h32v3H34z" fill="#fff"/><path d="M28 54q-5 9 0 12q5-3 0-12zM72 54q-5 9 0 12q5-3 0-12z" fill="#5ec8ff"/>`,
+    agla:()=>`${P("M31 43l12 4")}${P("M69 43l-12 4")}${P("M33 50q6 5 12 0",3)}${P("M55 50q6 5 12 0",3)}<path d="M36 54h5v28h-5zM59 54h5v28h-5z" fill="#5ec8ff" opacity=".85"/><path d="M39 75q11-11 22 0q-11-3-22 0z" fill="#5a1a1a"/>`,
+    sinir:()=>`${tint("#ff3b3b55")}${P("M30 40l15 7",3.6)}${P("M70 40l-15 7",3.6)}${E(39,51,2.8)}${E(61,51,2.8)}<rect x="37" y="64" width="26" height="10" rx="2" fill="#fff" stroke="${dk}" stroke-width="1.6"/>${P("M43 64v10M50 64v10M57 64v10M37 69h26",1.2)}<g fill="#fff" opacity=".9"><circle cx="16" cy="22" r="5"/><circle cx="22" cy="16" r="4"/><circle cx="84" cy="22" r="5"/><circle cx="78" cy="16" r="4"/></g>`,
+    havali:()=>`<path d="M26 44h48v3l-4 9H58l-4-8h-8l-4 8H30l-4-9z" fill="#111"/><path d="M31 46l5 0-3 5zM60 46l5 0-3 5z" fill="#fff" opacity=".6"/>${P("M41 69q9 4 17-3",3)}`,
+    dusun:()=>`${P("M31 42h13")}${P("M55 38q7-5 14 0")}${E(40,48,3)}${E(62,47,3)}${P("M44 70h11")}<circle cx="66" cy="83" r="9" fill="${sk}" stroke="#0002"/>${P("M60 78q6-4 12 0",1.6,"#0003")}<text x="80" y="30" font-size="22" font-weight="900" fill="#1d3bb8" font-family="Rubik,Arial,sans-serif">?</text>`,
+    sus:()=>`<ellipse cx="39" cy="51" rx="7" ry="5" fill="#fff"/><ellipse cx="61" cy="51" rx="7" ry="5" fill="#fff"/>${E(43,52,2.6)}${E(65,52,2.6)}${P("M31 47h16",3.2)}${P("M53 47h16",3.2)}${P("M42 70l16-3")}`,
+    olu:()=>`${P("M34 45l10 10M44 45l-10 10",3)}${P("M56 45l10 10M66 45l-10 10",3)}${P("M40 68h20")}<path d="M50 68h9v6a4.5 4.5 0 0 1-9 0z" fill="#ff7fa0" stroke="${dk}" stroke-width="1.2"/>`,
+    utan:()=>`<ellipse cx="34" cy="62" rx="6" ry="3.5" fill="#ff6b8a" opacity=".6"/><ellipse cx="66" cy="62" rx="6" ry="3.5" fill="#ff6b8a" opacity=".6"/>${E(41,51,3)}${E(63,51,3)}${P("M32 43q6-4 12 1")}${P("M56 44q6-5 12-1")}${P("M40 70q3-3 5 0t5 0t5 0t5 0",2.4)}<path d="M74 30q-5 8 0 10q5-2 0-10z" fill="#5ec8ff"/>`,
+    sirit:()=>`${P("M31 41q7-5 14 0")}${P("M55 39q7-6 14 0")}${P("M34 51q5-3 10 0",3)}${P("M56 51q5-3 10 0",3)}<path d="M33 62q17 18 34 0z" fill="#5a1a1a"/><path d="M35 63h30l-2 4H37z" fill="#fff"/>`,
+    bitkin:()=>`${P("M33 49h12",3)}${P("M55 49h12",3)}${E(39,52,2.6)}${E(61,52,2.6)}${P("M33 57q6 4 12 0",1.6,"#7a4c8a")}${P("M55 57q6 4 12 0",1.6,"#7a4c8a")}${P("M43 71q7-2 14 0")}<text x="74" y="28" font-size="14" font-weight="800" fill="#1d3bb8" font-family="Rubik,Arial,sans-serif">z</text><text x="82" y="20" font-size="10" font-weight="800" fill="#1d3bb8" font-family="Rubik,Arial,sans-serif">z</text>`,
+    kalp:()=>`<path d="M39 58l-8-8a4.6 4.6 0 0 1 8-6a4.6 4.6 0 0 1 8 6z" fill="#e8243c"/><path d="M61 58l-8-8a4.6 4.6 0 0 1 8-6a4.6 4.6 0 0 1 8 6z" fill="#e8243c"/><path d="M37 64q13 14 26 0z" fill="#5a1a1a"/><path d="M14 22l-3-3a2 2 0 0 1 3-2a2 2 0 0 1 3 2z" fill="#e8243c"/><path d="M86 30l-3-3a2 2 0 0 1 3-2a2 2 0 0 1 3 2z" fill="#e8243c"/>`,
+    yuzpalm:()=>`${P("M40 74q10-7 20 0")}<path d="M26 40q24-10 46 2l2 14q-22-8-46 2z" fill="${sk}" stroke="#0003" stroke-width="1.5"/>${P("M34 42l0 12M44 40l0 13M54 40l0 13M64 42l0 12",1.2,"#0003")}<path d="M72 44q10 2 12 16l-8 4z" fill="${sk}" stroke="#0003" stroke-width="1.5"/>`,
+    bos:()=>`${E(40,51,2.2)}${E(60,51,2.2)}${P("M43 70h14",2.2)}<rect x="62" y="10" width="30" height="16" rx="8" fill="#fff"/><g fill="${dk}"><circle cx="70" cy="18" r="2"/><circle cx="77" cy="18" r="2"/><circle cx="84" cy="18" r="2"/></g>`,
+    kus:()=>`${tint("#3ddc9766")}${P("M33 47l10 4l-10 4",2.8)}${P("M67 47l-10 4l10 4",2.8)}${P("M38 70q4-4 8 0t8 0t8 0",2.6)}<path d="M48 71h8v8a4 4 0 0 1-8 0z" fill="#ff7fa0"/>`,
+    dua:()=>`<circle cx="40" cy="50" r="7" fill="#fff" stroke="${dk}" stroke-width="1.4"/><circle cx="60" cy="50" r="7" fill="#fff" stroke="${dk}" stroke-width="1.4"/>${E(40,46,3.2)}${E(60,46,3.2)}<circle cx="41.5" cy="44.5" r="1.2" fill="#fff"/><circle cx="61.5" cy="44.5" r="1.2" fill="#fff"/>${P("M33 39q6-3 12 2")}${P("M55 41q6-5 12-2")}<ellipse cx="50" cy="69" rx="3" ry="3.6" fill="#5a1a1a"/><path d="M44 96V80q6-8 6-10q0 2 6 10v16z" fill="${sk}" stroke="#0003" stroke-width="1.5"/>`,
+    parti:()=>`<path d="M50 4l12 26H38z" fill="#ff4f81"/><path d="M42 22l16 0M45 14l10 0" stroke="#ffd23f" stroke-width="3"/><circle cx="50" cy="4" r="4" fill="#ffd23f"/>${P("M33 50q6-7 12 0",3)}${P("M55 50q6-7 12 0",3)}<path d="M34 62h32q-2 15-16 15t-16-15z" fill="#5a1a1a"/><g><rect x="12" y="20" width="5" height="3" fill="#3ddc97" transform="rotate(30 14 21)"/><rect x="82" y="40" width="5" height="3" fill="#1d6fe8" transform="rotate(-20 84 41)"/><rect x="16" y="76" width="5" height="3" fill="#ff8f2e"/><rect x="80" y="14" width="5" height="3" fill="#8a4cff" transform="rotate(50 82 15)"/></g>`,
+    korku:()=>`${tint("#7fb4ff55")}${P("M31 41l12-4")}${P("M69 41l-12-4")}<circle cx="39" cy="50" r="7" fill="#fff" stroke="${dk}" stroke-width="1.4"/><circle cx="61" cy="50" r="7" fill="#fff" stroke="${dk}" stroke-width="1.4"/>${E(39,50,1.6)}${E(61,50,1.6)}<rect x="37" y="64" width="26" height="10" rx="4" fill="#5a1a1a"/>${P("M38 69l4-3 4 6 4-6 4 6 4-6 4 3",1.6,"#fff")}<path d="M24 36q-5 8 0 10q5-2 0-10zM78 34q-4 7 0 9q4-2 0-9z" fill="#5ec8ff"/>`
+  };
+  s+=(F[e]||F.bos)()+`</svg>`;return s;
+}
+const memeCard=(id,extra="")=>`<div class="mm"${extra}>${memeArt(id)}<p>${esc(MEMES[id]?.[1]||"")}</p></div>`;
+function viewMeme(g,host){
+  const rd=(g.i|0)>>1,sit=SITS[arr(g.sits)[rd]],inGame=arr(g.pl).includes(me.pid);
+  if(g.ph==="end"){
+    const r=rankList(g),top=[r[1],r[0],r[2]];
+    let h=`<section style="text-align:center;padding:8px 0 4px"><h1 style="font-size:40px;line-height:1.05;margin:0">Meme savaşı bitti!</h1><p style="color:#d9defc;margin:6px 0 0">${MEMERND} turun en komikleri</p></section>`;
+    h+=`<div class="podium">${top.map((x,j)=>x?`<div class="pod p${[2,1,3][j]}"><div class="nmx">${esc(nameOf(x.p,g))}</div><div class="blk">${[2,1,3][j]}<small>${x.s} oy</small></div></div>`:"<div></div>").join("")}</div>`;
+    h+=`<div class="card"><h2>Kazananlar tablosu</h2><ul class="pl">${r.map((x,j)=>`<li><span class="av" style="background:${colorOf(x.p)}">${j+1}</span><span class="nm">${esc(nameOf(x.p,g))}${x.p===me.pid?" (sen)":""}</span><b>${x.s} oy</b></li>`).join("")}</ul></div>`;
+    return h;
+  }
+  let h=`<div class="qhead"><span>Tur ${rd+1} / ${MEMERND}</span><span>${inGame?`Puanın: ${obj(g.sc)[me.pid]|0}`:"İzliyorsun"}</span></div><div class="prog"><i style="width:${(rd+(g.ph==="res"?1:0))/MEMERND*100}%"></i></div>`;
+  h+=`<div class="sit"><small>DURUM</small>${esc(sit||"")}</div>`;
+  if(g.ph==="pick"){
+    const a=answers(g),my=myV&&myV.k===a.key?Number(myV.x):null,hand=arr(obj(g.hands)[me.pid]);
+    if(!inGame)h+=`<div class="wait">Bu oyuna sonradan katıldın, izliyorsun.<b>${a.done.length}/${a.here.length} kart seçti</b></div>`;
+    else{
+      h+=`<p class="mute" style="color:#d9defc;margin:0 0 8px;text-align:center">${my===null?"Bu duruma en komik tepkiyi seç:":"Kartın seçildi. Herkes seçene kadar değiştirebilirsin."}</p><div class="mmg">${hand.map(c=>`<button class="mmb${my===c?" on":""}" data-a="mmPick" data-x="${c}">${memeCard(c)}</button>`).join("")}</div>`;
+      h+=`<div class="wait">${a.done.length}/${a.here.length} kart seçti${a.waiting.length?`<div style="margin-top:6px;font-size:14px;color:#c9cff5">Bekleniyor: ${a.waiting.map(p=>esc(p.name)).join(", ")}</div>`:""}</div>`;
+    }
+  } else if(g.ph==="vote"){
+    const v=memeVoters(g),my=myV&&myV.k===v.a.key?Number(myV.x):null,subs=arr(g.subs);
+    h+=`<p style="color:#d9defc;margin:0 0 8px;text-align:center;font-weight:700">${inGame?(my===null?"En komik kartı seç! Kendi kartına oy veremezsin.":"Oyun verildi. Değiştirebilirsin."):"Oylama sürüyor."}</p>`;
+    h+=`<div class="mmg">${subs.map((s,j)=>{const mine=s.o===me.pid;return `<button class="mmb${my===j?" on":""}${mine?" mine":""}" ${inGame&&!mine?`data-a="mmVote" data-x="${j}"`:"disabled"}>${memeCard(s.c)}${mine?'<span class="tag">Senin kartın</span>':""}</button>`}).join("")}</div>`;
+    h+=`<div class="wait">${v.done.length}/${v.can.length} oy verdi${v.waiting.length?`<div style="margin-top:6px;font-size:14px;color:#c9cff5">Bekleniyor: ${v.waiting.map(p=>esc(p.name)).join(", ")}</div>`:""}</div>`;
+  } else {
+    const subs=arr(g.subs),t=arr(g.t),mx=Math.max(0,...t),ord=subs.map((s,j)=>({s,n:t[j]|0})).sort((a,b)=>b.n-a.n);
+    h+=`<div class="mmg res">${ord.map(({s,n})=>`<div class="mmb${n===mx&&mx>0?" win":""}">${memeCard(s.c)}<span class="tag">${n===mx&&mx>0?"👑 ":""}${esc(nameOf(s.o,g))} · ${n} oy</span></div>`).join("")}</div>`;
+  }
+  return h;
 }
 function viewMost(g,host){
   const q=MOST[g.q],a=answers(g),inGame=arr(g.pl).includes(me.pid),my=myV&&myV.k===a.key?myV.x:null;
@@ -2383,6 +2619,9 @@ function draw(){
   } else if(g.id==="num"){
     h+=viewNum(g,host);
     if(host)b=g.ph==="end"?`<button class="btn" data-a="start">Tekrar oyna</button><button class="btn ghost" data-a="lobby">Oyunlar</button>`:g.ph==="q"?`<button class="btn ghost" data-a="skip">Beklemeden geç</button><button class="btn ghost" data-a="lobby">Bitir</button>`:"";
+  } else if(g.id==="meme"){
+    h+=viewMeme(g,host);
+    if(host)b=g.ph==="end"?`<button class="btn" data-a="start">Tekrar oyna</button><button class="btn ghost" data-a="lobby">Oyunlar</button>`:g.ph==="pick"?`<button class="btn ghost" data-a="skip">Oylamaya geç</button><button class="btn ghost" data-a="lobby">Bitir</button>`:g.ph==="vote"?`<button class="btn ghost" data-a="skip">Sonucu göster</button><button class="btn ghost" data-a="lobby">Bitir</button>`:`<button class="btn" data-a="memeNext">${((g.i|0)>>1)+1>=MEMERND?"Sonuçları gör":"Sonraki tur"}</button><button class="btn ghost" data-a="lobby">Bitir</button>`;
   } else if(g.id==="most"){
     h+=viewMost(g,host);
     if(host)b=g.ph==="vote"?`<button class="btn ghost" data-a="skip">Sonucu göster</button><button class="btn ghost" data-a="lobby">Bitir</button>`:`<button class="btn" data-a="mostNext">Sonraki soru</button><button class="btn ghost" data-a="lobby">Bitir</button>`;
@@ -2419,7 +2658,7 @@ document.addEventListener("click",e=>{
   const n=t.dataset.a,f=A[n];if(!f)return;
   if(!OPEN.includes(n)&&!amHost())return;
   errMsg="";
-  n==="mostNext"?f():f(t.dataset.x);
+  n==="mostNext"||n==="memeNext"?f():f(t.dataset.x);
 });
 function flash(t){const d=document.createElement("div");d.className="banner";d.style.cssText="position:fixed;left:16px;right:16px;top:12px;z-index:9;background:#111426;text-align:center";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 function nbErr(t){const e=$("nbErr");e.textContent=t||"";e.hidden=!t}
