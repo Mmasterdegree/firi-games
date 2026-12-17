@@ -440,7 +440,7 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo #sBack:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
 .cwg{display:grid;justify-content:center;gap:0;margin:0 auto;user-select:none}
 .cwg i{display:block}
-.cwg b{position:relative;display:grid;place-items:center;background:#fff;color:#111426;border:1px solid #111426;font-weight:800;line-height:1;cursor:pointer;margin:0 -1px -1px 0}
+.cwg b{position:relative;display:grid;place-items:center;background:#fff;color:#111426;border:2.5px solid #111426;font-weight:800;line-height:1;cursor:pointer;margin:0 -2.5px -2.5px 0;box-sizing:border-box}
 .cwg b small{position:absolute;left:2px;top:1px;font-size:9px;font-weight:700;color:#5a6084}
 .cwg b.sl{background:#ffe58a}.cwg b.cur{background:#ffd23f;box-shadow:inset 0 0 0 2px #1d3bb8}.cwg b.ok{background:#b8f3d6;color:#0b2a1c}.cwg b.ok.sl{background:#8fe8c0}
 .cwbar{display:flex;gap:6px;max-width:560px;margin:12px auto 0;background:#111426;border-radius:14px;padding:6px}
@@ -1299,6 +1299,10 @@ function runCw(){
   const G=ui.area.querySelector("#cwg"),B=ui.area.querySelector("#cwb"),KB=ui.area.querySelector("#cwk"),LST=ui.area.querySelector("#cwl");
   const key=(r,c)=>r*100+c;
   const ok=w=>w.cells.every(([r,c],i)=>inp[key(r,c)]===[...w.a][i]);
+  const locked=k=>P.words.some(x=>done.has(x)&&x.cells.some(([r,c])=>key(r,c)===k));
+  // soru sırası: 1, 2, 3… (aynı numarada önce soldan sağa)
+  const order=()=>P.words.map((w,i)=>i).sort((a,b)=>P.words[a].n-P.words[b].n||P.words[a].d-P.words[b].d);
+  const nextOpen=from=>{const o=order(),j=o.indexOf(from);for(let t=1;t<=o.length;t++){const i=o[(j+t)%o.length];if(!done.has(P.words[i]))return i}return -1};
   function draw(){
     const sz=Math.max(20,Math.min(38,Math.floor(((ui.area.clientWidth||360)-8)/P.w)));
     const cellOf={};P.words.forEach(w=>w.cells.forEach(([r,c],i)=>{const k=key(r,c);(cellOf[k]=cellOf[k]||{ch:[...w.a][i],ws:[]}).ws.push(w)}));
@@ -1330,18 +1334,21 @@ function runCw(){
   function type(k){
     if(fin||sel==null)return;const w=P.words[sel];
     if(!t0){t0=Date.now();timer=setInterval(()=>ui.set("s3",mmss(Math.floor((Date.now()-t0)/1000))),500)}
-    if(k==="DEL"){const kk=key(...w.cells[pos]);if(inp[kk]&&!done.has(w))delete inp[kk];else if(pos>0){pos--;const k2=key(...w.cells[pos]);if(!P.words.some(x=>done.has(x)&&x.cells.some(([r,c])=>key(r,c)===k2)))delete inp[k2]}SND.fx("del");draw();return}
-    const kk=key(...w.cells[pos]);if(!P.words.some(x=>done.has(x)&&x.cells.some(([r,c])=>key(r,c)===kk)))inp[kk]=k;SND.fx("key");
-    if(pos<w.cells.length-1)pos++;
+    // doğru bulunmuş kelimelerin harfleri kilitli: silinmez, üzerine yazılmaz
+    if(k==="DEL"){const kk=key(...w.cells[pos]);if(inp[kk]&&!locked(kk))delete inp[kk];else if(pos>0){pos--;const k2=key(...w.cells[pos]);if(!locked(k2))delete inp[k2]}SND.fx("del");draw();return}
+    let kk=key(...w.cells[pos]);
+    if(locked(kk)&&inp[kk]){const e=w.cells.findIndex(([r,c],i)=>i>=pos&&!locked(key(r,c)));if(e>=0){pos=e;kk=key(...w.cells[pos])}}
+    if(!locked(kk)||!inp[kk])inp[kk]=k;SND.fx("key");
+    while(pos<w.cells.length-1){pos++;if(!(locked(key(...w.cells[pos]))&&inp[key(...w.cells[pos])]))break}
     const full=w.cells.every(([r,c])=>inp[key(r,c)]);check();
     if(full&&!done.has(w)){SND.fx("bad");ui.msg("Bu kelimede yanlış harf var.");}
-    else if(done.has(w)){const nx=P.words.findIndex(x=>!done.has(x));if(nx>=0){sel=nx;const e=P.words[nx].cells.findIndex(([r,c])=>!inp[key(r,c)]);pos=e<0?0:e}}
+    else if(done.has(w)){const nx=nextOpen(sel);if(nx>=0){sel=nx;const e=P.words[nx].cells.findIndex(([r,c])=>!inp[key(r,c)]);pos=e<0?0:e}}
     draw();
   }
   KB.innerHTML=ROWS.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-c="${c}">${c}</button>`).join("")}${i===2?`<button class="w" data-c="DEL" aria-label="Sil">⌫</button>`:""}</div>`).join("");
   KB.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)type(b.dataset.c)});
   const off=onKey(e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Backspace"){e.preventDefault();type("DEL")}else if(e.key.length===1){const c=e.key.toLocaleUpperCase("tr-TR");if("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".includes(c))type(c)}});
-  function start(){clearInterval(timer);P=cwBuild(20,13);inp={};done=new Set();hints=3;fin=false;t0=0;ui.set("s3","0:00");sel=null;choose(0);ui.msg("Bir soruya ya da kareye dokun, harfleri alttan yaz. Soruya dokunursan ipucu alabilirsin (3 hakkın var).")}
+  function start(){clearInterval(timer);P=cwBuild(20,13);inp={};done=new Set();hints=3;fin=false;t0=0;ui.set("s3","0:00");sel=null;choose(order()[0]);ui.msg("Bir soruya ya da kareye dokun, harfleri alttan yaz. Soruya dokunursan ipucu alabilirsin (3 hakkın var).")}
   ui.ctl.innerHTML=`<button class="btn">Yeni bulmaca</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   stop=()=>{clearInterval(timer);off()};start();
 }
