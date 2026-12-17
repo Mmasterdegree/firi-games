@@ -435,6 +435,41 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .blk-lv b{display:block;font-size:clamp(42px,14vw,72px);font-weight:900;color:#fff;line-height:1.05;text-shadow:0 4px 0 #8a4cff,0 0 30px #ffd23f}
 .blk-lv.on{animation:blv 2.4s ease-out}
 @keyframes blv{0%{opacity:0;transform:scale(.2) rotate(-8deg)}15%{opacity:1;transform:scale(1.2) rotate(3deg)}25%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.05)}}
+#solo #sBack{background:#ffd23f;color:#1a1a1a;font-weight:800;box-shadow:0 4px 0 #c99a00;border:0;font-size:15px;padding:8px 14px}
+#solo #sBack:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a00}
+.cwg{display:grid;justify-content:center;gap:0;margin:0 auto;user-select:none}
+.cwg i{display:block}
+.cwg b{position:relative;display:grid;place-items:center;background:#fff;color:#111426;border:1px solid #111426;font-weight:800;line-height:1;cursor:pointer;margin:0 -1px -1px 0}
+.cwg b small{position:absolute;left:2px;top:1px;font-size:9px;font-weight:700;color:#5a6084}
+.cwg b.sl{background:#ffe58a}.cwg b.cur{background:#ffd23f;box-shadow:inset 0 0 0 2px #1d3bb8}.cwg b.ok{background:#b8f3d6;color:#0b2a1c}.cwg b.ok.sl{background:#8fe8c0}
+.cwbar{display:flex;gap:6px;max-width:560px;margin:12px auto 0;background:#111426;border-radius:14px;padding:6px}
+.cwbar button{min-height:46px;border-radius:10px;font-size:15px}
+.cwbar #cwq{flex:1;background:#1d3bb8;color:#fff;text-align:left;padding:6px 10px;font-weight:700;line-height:1.25}
+.cwbar #cwq .n{display:inline-block;background:#ffd23f;color:#111426;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:900}
+.cwbar #cwq em{font-style:normal;opacity:.7;font-size:13px}
+.cwbar #cwh{background:#ffd23f;color:#111426;font-weight:800;padding:0 10px;flex:none}
+.cwbar.tip #cwh{animation:tap .4s 2}
+.cwbar #cwh:disabled{opacity:.4}
+.cwl{max-width:560px;margin:14px auto 0;background:#fff;color:#111426;border-radius:16px;padding:10px 14px}
+.cwl h4{margin:8px 0 4px;color:#1d3bb8}
+.cwl ol{list-style:none;margin:0;padding:0}
+.cwl li{padding:6px 4px;border-bottom:1px solid #eef1fb;cursor:pointer;font-size:15px}
+.cwl li.on{background:#fff3c4;border-radius:8px}.cwl li.ok{color:#2a9d4b;text-decoration:line-through}
+.cwl li em{font-style:normal;color:#5a6084;font-size:13px}
+.ppr{position:relative;margin:0 auto}
+.ppr span{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-weight:800;font-size:14px;transition:transform .2s}
+.ppr span.ok{background:#3ddc97;color:#0b2a1c}.ppr span.no{background:#ff4f81;color:#fff}
+.ppr span.cur{background:#ffd23f;color:#111426;transform:scale(1.35);box-shadow:0 0 12px #ffd23f}
+.ppc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.ppc b{display:block;font-size:44px;font-weight:900}.ppc small{color:#c9cff5;font-size:15px}
+.ppq{display:flex;gap:12px;align-items:center;max-width:560px;margin:12px auto 0;background:#fff;color:#111426;border-radius:18px;padding:14px;font-size:18px;font-weight:700;line-height:1.3;min-height:70px}
+.ppq .pl{flex:none;width:52px;height:52px;border-radius:50%;background:#ffd23f;display:grid;place-items:center;font-size:28px;font-weight:900}
+.ppq small{display:block;color:#5a6084;font-size:13px}
+.ppf{display:flex;gap:8px;max-width:560px;margin:10px auto 0}
+.ppf input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:0;padding:0 14px;font-size:20px;font-weight:700;text-transform:uppercase}
+.ppf .btn{background:#3ddc97;color:#0b2a1c;min-width:110px}
+.ppas{display:block;width:100%;max-width:560px;margin:10px auto 0;background:#ff8f2e!important;color:#fff!important;font-size:20px;font-weight:900;min-height:52px}
+.ppm{padding-left:18px;font-size:14px;font-weight:500}
 </style>
 <div id="solo" hidden></div>
 <script>
@@ -616,6 +651,8 @@ const ICONS={
  tubes:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#111426"/><g stroke="#fff" stroke-width="2" fill="none"><path d="M13 14v30a6 6 0 0 0 12 0V14"/><path d="M39 14v30a6 6 0 0 0 12 0V14"/></g><path d="M14 34h10v10a5 5 0 0 1-10 0z" fill="#e8243c"/><rect x="14" y="24" width="10" height="10" fill="#1d6fe8"/><path d="M40 34h10v10a5 5 0 0 1-10 0z" fill="#1d6fe8"/><rect x="40" y="24" width="10" height="10" fill="#ffd23f"/></svg>`,
  mine:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#a9c4ff"/><circle cx="32" cy="34" r="12" fill="#111426"/><path d="M32 16v6M32 46v6M14 34h6M44 34h6M19 21l4 4M41 43l4 4M45 21l-4 4M23 43l-4 4" stroke="#111426" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="30" r="3" fill="#fff"/></svg>`,
  block:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#7a4cff"/><g stroke="#0002" stroke-width="1"><rect x="12" y="12" width="12" height="12" rx="3" fill="#ffd23f"/><rect x="26" y="12" width="12" height="12" rx="3" fill="#ffd23f"/><rect x="12" y="26" width="12" height="12" rx="3" fill="#ffd23f"/><rect x="40" y="26" width="12" height="12" rx="3" fill="#3ddc97"/><rect x="12" y="40" width="12" height="12" rx="3" fill="#ff4f81"/><rect x="26" y="40" width="12" height="12" rx="3" fill="#ff4f81"/><rect x="40" y="40" width="12" height="12" rx="3" fill="#ff4f81"/></g><circle cx="44" cy="18" r="5" fill="#fff" opacity=".8"/></svg>`,
+ cw:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fff"/><g fill="#111426"><rect x="12" y="12" width="10" height="10"/><rect x="42" y="22" width="10" height="10"/><rect x="22" y="42" width="10" height="10"/></g><g fill="none" stroke="#111426" stroke-width="2"><rect x="22" y="12" width="10" height="10"/><rect x="32" y="12" width="10" height="10"/><rect x="32" y="22" width="10" height="10"/><rect x="32" y="32" width="10" height="10"/><rect x="12" y="32" width="10" height="10"/><rect x="22" y="32" width="10" height="10"/><rect x="42" y="32" width="10" height="10"/></g><text x="35" y="20" font-size="7" font-weight="800" fill="#1d3bb8" font-family="Rubik,sans-serif">K</text><text x="25" y="40" font-size="7" font-weight="800" fill="#e8243c" font-family="Rubik,sans-serif">A</text></svg>`,
+ pp:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#1d6fe8"/><g fill="#fff" font-family="Rubik,sans-serif" font-weight="800" font-size="8" text-anchor="middle"><circle cx="32" cy="13" r="5" fill="#3ddc97"/><circle cx="47" cy="19" r="5" fill="#3ddc97"/><circle cx="51" cy="33" r="5" fill="#ff4f81"/><circle cx="46" cy="47" r="5" fill="#ffd23f"/><circle cx="32" cy="52" r="5" fill="#ffffff55"/><circle cx="18" cy="47" r="5" fill="#ffffff55"/><circle cx="13" cy="33" r="5" fill="#ffffff55"/><circle cx="18" cy="19" r="5" fill="#ffffff55"/></g><text x="32" y="38" font-size="13" font-weight="900" fill="#fff" text-anchor="middle" font-family="Rubik,sans-serif">A–Z</text></svg>`,
  snake:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#111426"/><path d="M14 44h12V28h14v-8h10" stroke="#3ddc97" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="18" r="4" fill="#ff4f81"/></svg>`
 };
 const CLV={k:"Kolay",o:"Orta",z:"Zor",u:"Usta"};
@@ -626,6 +663,8 @@ const LIST=[
  {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları tahtaya yerleştir, satır ve sütunları doldurup patlat. Her 250 puanda seviye atla, tahta komple patlasın!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
+ {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu, 3 ipucu hakkı. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
+ {k:"pp",t:"Pasaparola",d:"A'dan Z'ye her harfe bir soru, 3 dakika süre. Bilmediğine pas de, tur dönünce yine gelir.",b:()=>`Rekor: ${store.get("pp-best",0)} doğru`,run:runPp},
  {k:"tubes",t:"Renk sıralama",d:"Bardaklardaki renkli katmanları dökerek her bardağı tek renk yap.",b:()=>`Seviye: ${store.get("tube-lv",1)}`,run:runTubes},
  {k:"mine",t:"Mayın tarlası",d:"Mayınlara basmadan bütün kareleri aç. Sayılar ipucudur.",b:()=>{const t=store.get("mine",{});return "En iyi: "+(["k","o","z"].map((d,i)=>t[d]?`${["Kolay","Orta","Zor"][i]} ${mmss(t[d])}`:"").filter(Boolean).join(" · ")||"henüz yok")},run:runMine},
  {k:"g2048",t:"2048",d:"Kaydır, aynı sayıları birleştir, 2048'e ulaş.",b:()=>`Rekor: ${store.get("2048",0)}`,run:run2048},
@@ -700,7 +739,12 @@ const WORDS="KALEM KİTAP ARABA ELMAS BAHÇE DENİZ GÜNEŞ ÇİÇEK KAPAK KAŞI
 // seviyeye göre kelime uzunluğu: 3, 4, 5, 6, 7 harf; sonra 5-6-7 karışık
 const WBY={3:"ARI ADA ANA ARA ATA AYI BAL BAŞ BEL BEZ BOY BUZ CAN CAM ÇAY ÇAM ÇİT DAĞ DEV DİL DİŞ DİZ DUT FİL GAZ GÖL GÖZ GÜL GÜN HAN HAP KAR KAŞ KAZ KEK KIZ KİL KOL KÖK KUM KUŞ KÜP LAF MAL MOR MUM NAR NOT OYA PİL PUL RAF RUH SAÇ SAP SAZ SES SIR SİS SOY SÜT ŞAL ŞİŞ TAÇ TAŞ TAT TEL TEN TER TOP TOZ TUZ TÜY YAĞ YAŞ YAZ YEL YOL YÜZ ZAR ZİL".split(" "),4:"ADAM AĞAÇ AİLE AKIL ALEV ARKA AYAK BABA BACA BİNA BOYA ÇATI ÇİVİ DERE DOST EKİM EKİN ELMA EMEK EŞEK FARE GECE GEMİ HALI HAVA İNEK İPEK KAPI KASA KAZA KEDİ KİRA KOVA KUZU KURT KUTU KUPA LALE LİSE MASA MAVİ MİDE NANE NİNE OCAK ODUN OKUL OYUN PARA PERİ PİDE PİRE SAAT SALI SARI SOBA TAVA TEPE TOKA TOST TURP UÇAK UMUT ÜZÜM VAZO YAKA YAZI YELE YUVA ZEKA KAYA KASE DEVE TAKI SÜRÜ EKŞİ".split(" "),5:WORDS,6:"BARDAK BAYRAK ELBİSE FINDIK FISTIK GÖZLÜK HAYVAN HEDİYE KAPLAN KARTAL KOLTUK LAHANA MAYMUN MUTFAK PEYNİR PİYANO SANDIK SİNCAP TAVŞAN TEMMUZ TOPRAK YAPRAK YASTIK YILDIZ YORGAN ZEYTİN KARPUZ KAYISI BALKON DEFTER DOKTOR DÜKKAN GÖMLEK KAYNAK KAYMAK MANTAR MEKTUP SALATA SÜTLAÇ TAKVİM TERLİK YOĞURT ÇİFTÇİ BAKKAL KAVŞAK KUYRUK KASABA ORKİDE PİRİNÇ DEPREM SİNEMA ZÜRAFA KUAFÖR HEYKEL PİKNİK TİMSAH".split(" "),7:"ANAHTAR BULMACA DOMATES KELEBEK KİTAPÇI ORMANCI PATATES TELEFON BİSKÜVİ FIRTINA İSPANAK KIRMIZI PAPATYA TARHANA TURUNCU ÇEKMECE ŞEMSİYE PAZARCI MAKARNA ÖĞRENCİ ÇAMAŞIR PENCERE KARINCA BAKLAVA HASTANE HAZİRAN TİYATRO KANGURU EKMEKÇİ BALIKÇI FIRINCI DİNOZOR YUMURTA BEZELYE KESTANE ŞEFTALİ PAPAĞAN".split(" ")};
 const wLenOf=lv=>lv<=5?lv+2:[5,6,7][rnd(3)];
+// sözlük: gerçek olmayan kelimeleri kabul etmemek için (kelimeler.txt sitede ayrı dosya)
+let WDICT=null,WDICTP=null;
+function loadDict(){if(!WDICTP)WDICTP=fetch("kelimeler.txt").then(r=>r.ok?r.text():Promise.reject()).then(t=>{WDICT=new Set(t.split(/\s+/))}).catch(()=>{WDICTP=null});return WDICTP}
+const isWord=w=>!WDICT||WDICT.has(w)||Object.values(WBY).some(l=>l.includes(w));
 function runWord(){
+  loadDict();
   let wlv=Math.max(1,store.get("w-lv",1)|0),L=5;
   const ui=screen("Kelime bul",[["Seviye","s3",wlv],["Seri","s1",store.get("w-streak",0)],["Kazanılan","s2",store.get("w-won",0)]]);
   const ALPH="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",ROWS=["ERTYUIOPĞÜ","ASDFGHJKLŞİ","ZCVBNMÖÇ"];
@@ -734,6 +778,7 @@ function runWord(){
     if(k==="DEL"){if(r.g.length){r.g.pop();setCell(cur,r.g.length);SND.fx("del")}return}
     if(k==="ENTER"){
       if(r.g.length<L){ui.msg(`${L} harf yazmalısın.`);SND.fx("bad");const e=wg.querySelector(`[data-r="${cur}"]`);e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");return}
+      const w=r.g.join("");if(!isWord(w)){ui.msg("Bu kelime sözlükte yok. Gerçek bir kelime dene.");SND.fx("bad");const e=wg.querySelector(`[data-r="${cur}"]`);e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");return}
       submit();return;
     }
     if(ALPH.includes(k)&&r.g.length<L){r.g.push(k);setCell(cur,r.g.length-1);ui.msg("");SND.fx("key")}
@@ -1144,6 +1189,188 @@ function runBlock(){
   ui.ctl.innerHTML=`<button class="btn">Yeni oyun</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   stop=()=>{alive=false;cancelAnimationFrame(raf);removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ghost&&ghost.remove()};
   start();
+}
+
+// ---------- Kelimeli bulmaca: soru havuzu ----------
+const CWQ=[
+["Türkiye'nin başkenti","ANKARA"],["Bir nota","RE"],["Bir nota","Mİ"],["Bir nota","LA"],["Bir nota","SOL"],["Bir nota","FA"],["Bir nota","DO"],
+["Satrançta bir taş","AT"],["Satrançta bir taş","FİL"],["Satrançta bir taş","KALE"],["Satrançta en güçlü taş","VEZİR"],["Satrançta bir taş","PİYON"],["Satrançta oyunu bitiren hamle","MAT"],["Satrançta hamle yapılamayan beraberlik durumu","PAT"],
+["Baba, ecdat","ATA"],["Demirin simgesi","FE"],["Altının simgesi","AU"],["Gümüşün simgesi","AG"],["Yüz yıllık süre","ASIR"],
+["Japonya'nın başkenti","TOKYO"],["İtalya'nın başkenti","ROMA"],["Fransa'nın başkenti","PARİS"],["Mısır'ın başkenti","KAHİRE"],["Rusya'nın başkenti","MOSKOVA"],["Yunanistan'ın başkenti","ATİNA"],["İspanya'nın başkenti","MADRİD"],["Peru'nun başkenti","LİMA"],["Küba'nın başkenti","HAVANA"],["Norveç'in başkenti","OSLO"],["Kenya'nın başkenti","NAİROBİ"],["Irak'ın başkenti","BAĞDAT"],["İran'ın başkenti","TAHRAN"],["Azerbaycan'ın başkenti","BAKÜ"],["Gürcistan'ın başkenti","TİFLİS"],["Polonya'nın başkenti","VARŞOVA"],["Avusturya'nın başkenti","VİYANA"],["Portekiz'in başkenti","LİZBON"],["İngiltere'nin başkenti","LONDRA"],
+["Türkiye'nin en büyük gölü","VAN"],["Türkiye'nin en yüksek dağı","AĞRI"],["Güneş sisteminin en büyük gezegeni","JÜPİTER"],["Kızıl gezegen","MARS"],["Dünya'nın uydusu","AY"],["Halkalarıyla ünlü gezegen","SATÜRN"],["Güneş'e en yakın gezegen","MERKÜR"],
+["İstanbul'u fetheden padişahın unvanı","FATİH"],["Pamukkale'nin bulunduğu il","DENİZLİ"],["Efes Antik Kenti'nin bulunduğu il","İZMİR"],["Atatürk'ün 1919'da çıktığı il","SAMSUN"],["Mevlana'nın türbesinin bulunduğu il","KONYA"],["Çayıyla ünlü il","RİZE"],["Kebabıyla ünlü il","ADANA"],["Kaymağı ve sucuğuyla ünlü il","AFYON"],["Plaka kodu 16 olan il","BURSA"],["Plaka kodu 61 olan il","TRABZON"],["Plaka kodu 07 olan il","ANTALYA"],["Plaka kodu 34 olan il","İSTANBUL"],
+["Bir renk","MOR"],["Gökyüzünün rengi","MAVİ"],["Gökkuşağının ilk rengi","KIRMIZI"],["Arıların yaptığı tatlı besin","BAL"],["İnek yavrusu","BUZAĞI"],["Koyun yavrusu","KUZU"],["Keçi yavrusu","OĞLAK"],["At yavrusu","TAY"],["Köpek yavrusu","ENİK"],
+["Ormanların kralı","ASLAN"],["Çölün gemisi","DEVE"],["Avustralya'nın simge hayvanı","KANGURU"],["Yünü için beslenen hayvan","KOYUN"],["Bal yapan böcek","ARI"],["Altmış saniye","DAKİKA"],["Haftanın son günü","PAZAR"],["Haftanın beşinci günü","CUMA"],["Yılın ilk ayı","OCAK"],["Yılın son ayı","ARALIK"],["Cumhuriyet'in ilan edildiği ay","EKİM"],
+["Cumhuriyetimizin kurucusu","ATATÜRK"],["İstiklal Marşı şairinin soyadı","ERSOY"],["Nasreddin Hoca'nın bindiği hayvan","EŞEK"],["Kerem ile ...","ASLI"],["Leyla ile ...","MECNUN"],["Ferhat ile ...","ŞİRİN"],["Karagöz'ün arkadaşı","HACİVAT"],["Nobel ödüllü yazarımız Orhan ...","PAMUK"],["Çalıkuşu'nun yazarı Reşat Nuri ...","GÜNTEKİN"],["Vatan şairi Namık ...","KEMAL"],["Ünlü halk ozanı Âşık ...","VEYSEL"],["Ünlü halk şairi Yunus ...","EMRE"],
+["Futbolda topun ağlarla buluşması","GOL"],["Voleybolda sahayı ikiye bölen ağ","FİLE"],["Basketbolda topun atıldığı halka","POTA"],["Olimpiyatların kaç yılda bir yapıldığı (yazıyla)","DÖRT"],["Elle oynanan, kaleli takım sporu","HENTBOL"],["Tavlada atılan","ZAR"],
+["Kanı pompalayan organ","KALP"],["Nefes almamızı sağlayan organ","AKCİĞER"],["Görme organı","GÖZ"],["İşitme organı","KULAK"],["Vücudun en büyük organı","DERİ"],["Suyu oluşturan elementlerden biri","OKSİJEN"],
+["Ampulü geliştiren mucidin soyadı","EDİSON"],["Mona Lisa'nın ressamı Leonardo da ...","VİNCİ"],["Bir tahıl","ARPA"],["Bir tahıl","BUĞDAY"],["Patlamış ... (sinema atıştırmalığı)","MISIR"],["Hamuru kabartan","MAYA"],["Köftede kullanılan baharat","KİMYON"],["Ferahlatıcı yeşil bitki","NANE"],["Sütlaçta da kullanılan baharat","TARÇIN"],["Kahvaltının vazgeçilmezi, siyah ya da yeşil","ZEYTİN"],["Turşusu da yapılan sebze","LAHANA"],["Patlıcanlı ünlü yemek: İmam ...","BAYILDI"],
+["Şerbetli, cevizli ya da fıstıklı tatlı","BAKLAVA"],["Fırında yapılan sütlü tatlı","SÜTLAÇ"],["İrmik ya da un ile yapılan tatlı","HELVA"],["Muharrem ayında yapılan tatlı","AŞURE"],["Susamlı halka ekmek","SİMİT"],["Yoğurt ve sudan yapılan içecek","AYRAN"],["Karadeniz'in ünlü balığı","HAMSİ"],
+["Telli halk çalgısı","SAZ"],["Tokmakla çalınan çalgı","DAVUL"],["Yaylı bir çalgı","KEMAN"],["Tuşlu bir çalgı","PİYANO"],["Düğünlerde davula eşlik eden nefesli çalgı","ZURNA"],["Kamıştan yapılan nefesli çalgı","NEY"],["Perdesiz telli çalgı","UD"],
+["Doğu'nun karşıtı","BATI"],["Güney'in karşıtı","KUZEY"],["Gökyüzündeki su buharı kümesi","BULUT"],["Gökten yağan donmuş su","KAR"],["Yerin sarsılması","DEPREM"],["Ağaçların çok olduğu yer","ORMAN"],["Yüksek yer","DAĞ"],["Büyük akarsu","NEHİR"],["Etrafı suyla çevrili kara","ADA"],
+["Dünyanın en büyük okyanusu","PASİFİK"],["Dünyanın en uzun nehri","NİL"],["Dünyanın en büyük sıcak çölü","SAHRA"],["Dünyanın en yüksek dağı","EVEREST"],["Bir kıta","AFRİKA"],["Bir kıta","ASYA"],["Bir kıta","AVRUPA"],["İstanbul'un ünlü kulesi","GALATA"],["Kız Kulesi'nin bulunduğu semt","ÜSKÜDAR"],["İki farklı göz rengiyle ünlü Van ...","KEDİ"],
+["Uzaya fırlatılan araç","ROKET"],["Paramızın birimi","LİRA"],["Liranın yüzde biri","KURUŞ"],["Lambadan çıkan dilek yaratığı","CİN"],["Şiddetli rüzgâr","FIRTINA"],["Yazın tersi","KIŞ"],["Laleleriyle ünlü ülke","HOLLANDA"],
+["Hastayı iyileştiren","DOKTOR"],["Ekmek yapan","FIRINCI"],["Mektup getiren","POSTACI"],["Uçak kullanan","PİLOT"],["Kralın eşi","KRALİÇE"],["Padişahın oğlu","ŞEHZADE"],["Mısır'daki firavun mezarı","PİRAMİT"],["Big Ben'in bulunduğu şehir","LONDRA"],
+["Kurban Bayramı'nda kesilen hayvanlardan","KOÇ"],["Ünlü Osmanlı mimarı","SİNAN"],["Osmanlı'nın ilk büyük başkenti","BURSA"],["Kurtuluş Savaşı kahramanı Nene ...","HATUN"],
+["Damlaya damlaya ... olur","GÖL"],["Ağaç yaşken ...","EĞİLİR"],["Sakla samanı gelir ...","ZAMANI"],["Bin ölçüp bir ...","BİÇ"],["Dost ... söyler","ACI"],["Bir fincan ...nin kırk yıl hatırı vardır","KAHVE"],
+["Elektrik akımı birimi","AMPER"],["Gerilim birimi","VOLT"],["Uzunluk birimi","METRE"],["Kütle birimi","GRAM"],["Hacim birimi","LİTRE"],["Yüz kere on","BİN"],["Dik açının derecesi (yazıyla)","DOKSAN"],["Üç kenarlı şekil","ÜÇGEN"],["Dört eşit kenarlı şekil","KARE"],["Çemberin içindeki alan","DAİRE"],
+["Gece öten kuş","BAYKUŞ"],["Konuşabilen renkli kuş","PAPAĞAN"],["Zehirli olabilen sürüngen","YILAN"],["Vıraklayan hayvan","KURBAĞA"],["Fındık seven, kabarık kuyruklu hayvan","SİNCAP"],["Dört yapraklısı şans getiren bitki","YONCA"],["Peynir seven kemirgen","FARE"],
+["Bir çiçek","GÜL"],["Bir çiçek","LALE"],["Bir çiçek","PAPATYA"],["Bir çiçek","MENEKŞE"],["Bir ağaç","ÇINAR"],["Bir ağaç","MEŞE"],["Bir ağaç","ÇAM"],["Bir ağaç","SÖĞÜT"],
+["Bir meyve","ELMA"],["Bir meyve","ARMUT"],["Bir meyve","KİRAZ"],["Bir meyve","İNCİR"],["Bir meyve","AYVA"],["Bir meyve","MUZ"],["Bir meyve","ÇİLEK"],["Bir meyve","KAVUN"],["Bir meyve","NAR"],
+["Bir sebze","PATATES"],["Bir sebze","SOĞAN"],["Bir sebze","BİBER"],["Bir sebze","HAVUÇ"],["Bir sebze","PIRASA"],["En sert değerli taş","ELMAS"],["Kırmızı değerli taş","YAKUT"],["Yeşil değerli taş","ZÜMRÜT"],["Bir maden","DEMİR"],["Bir maden","BAKIR"],["Sarı, değerli maden","ALTIN"],["Bir maden","GÜMÜŞ"],
+["Türkiye Büyük Millet Meclisi (kısaca)","TBMM"],["Gece gökyüzünde parlayan","YILDIZ"],["Uykuda görülen","RÜYA"],["Sesin geri dönmesi","YANKI"],["Bir saatteki dakika sayısı (yazıyla)","ALTMIŞ"],["Haftadaki gün sayısı (yazıyla)","YEDİ"]
+];
+// ---------- Pasaparola: her harf için sorular [harf, soru, cevaplar...] ----------
+const PPQ=[
+["A","Türkiye'nin başkenti","ANKARA"],["A","Bal yapan böcek","ARI"],["A","Ormanların kralı olarak bilinen hayvan","ASLAN"],
+["B","Arıların yaptığı tatlı besin","BAL"],["B","Osmanlı'nın ilk büyük başkenti","BURSA"],["B","Gökyüzündeki beyaz su buharı kümesi","BULUT"],
+["C","Haftanın beşinci günü","CUMA"],["C","Pencerelerde kullanılan saydam madde","CAM"],["C","Giysilerde eşya koymaya yarayan küçük torba","CEP"],
+["Ç","Demlenerek içilen sıcak içecek","ÇAY"],["Ç","Mercimekli olanı da olan sıcak yemek","ÇORBA"],["Ç","Uzun ömürlü, geniş gölgeli ünlü ağaç","ÇINAR"],
+["D","Toprağın sarsılması","DEPREM"],["D","Çölün gemisi","DEVE"],["D","Hastaları tedavi eden kişi","DOKTOR"],
+["E","İzmir'deki ünlü antik kent","EFES"],["E","Fırında pişirilen temel besin","EKMEK"],["E","En sert değerli taş","ELMAS"],
+["F","Hortumlu iri hayvan","FİL"],["F","İstanbul'u fetheden padişahın unvanı","FATİH"],["F","Peynir seven kemirgen","FARE"],
+["G","Damlaya damlaya ... olur","GÖL"],["G","Güneş batınca başlayan zaman","GECE"],["G","Kokulu, dikenli çiçek","GÜL"],
+["H","Karadeniz'in ünlü balığı","HAMSİ"],["H","Karagöz'ün arkadaşı","HACİVAT"],["H","Hastaların tedavi edildiği yer","HASTANE"],
+["I","Güneşten gelen aydınlık","IŞIK"],["I","Büyük akarsu","IRMAK"],["I","Kışın çay gibi içilen, kokulu çiçekli ağaç","IHLAMUR"],
+["İ","Türkiye'nin en kalabalık şehri","İSTANBUL"],["İ","Sütünü içtiğimiz büyükbaş hayvan","İNEK"],["İ","Aydın'ın ünlü yumuşak meyvesi","İNCİR"],
+["J","Güneş sisteminin en büyük gezegeni","JÜPİTER"],["J","Yarışmalarda puan veren kurul","JÜRİ"],["J","Kırsal bölgelerde güvenliği sağlayan kolluk kuvveti","JANDARMA"],
+["K","Vücudumuzda kanı pompalayan organ","KALP"],["K","Miyavlayan ev hayvanı","KEDİ"],["K","Yazı yazmaya yarayan araç","KALEM"],
+["L","Hollanda'nın simgesi olan çiçek","LALE"],["L","İngiltere'nin başkenti","LONDRA"],["L","Sarı, ekşi meyve","LİMON"],
+["M","Leyla'nın âşığı","MECNUN"],["M","Kızıl gezegen","MARS"],["M","Güneş'e en yakın gezegen","MERKÜR"],
+["N","Dünyanın en uzun nehri","NİL"],["N","Ayranla da sevilen ferahlatıcı yeşil bitki","NANE"],["N","Taneli, kırmızı meyve","NAR"],
+["O","Yılın ilk ayı","OCAK"],["O","Ağaçların bol olduğu geniş alan","ORMAN"],["O","Öğrencilerin eğitim aldığı yer","OKUL"],
+["Ö","Ders veren kişi","ÖĞRETMEN"],["Ö","Vak vak diye ses çıkaran su kuşu","ÖRDEK"],["Ö","Okulda okuyan kişi","ÖĞRENCİ"],
+["P","Fransa'nın başkenti","PARİS"],["P","Mısır'daki firavun mezarları","PİRAMİT"],["P","Uçak kullanan kişi","PİLOT"],
+["R","Uzaya fırlatılan araç","ROKET"],["R","İtalya'nın başkenti","ROMA"],["R","Çayıyla ünlü Karadeniz ili","RİZE"],
+["S","Halka şeklinde susamlı ekmek","SİMİT"],["S","Süleymaniye Camii'nin mimarı","SİNAN"],["S","Fındık seven, kabarık kuyruklu hayvan","SİNCAP"],
+["Ş","Çaya atılan tatlandırıcı","ŞEKER"],["Ş","Ferhat'ın sevdiği kız","ŞİRİN"],["Ş","Yağmurda açılan","ŞEMSİYE"],
+["T","Plaka kodu 61 olan il","TRABZON"],["T","At yavrusu","TAY"],["T","İran'ın başkenti","TAHRAN"],
+["U","Yolcu taşıyan hava aracı","UÇAK"],["U","Ekmek yapımında kullanılan toz","UN"],["U","Gelecekten beklenen güzel şeyler","UMUT"],
+["Ü","Asmada yetişen meyve","ÜZÜM"],["Ü","Üç kenarlı geometrik şekil","ÜÇGEN"],["Ü","Yükseköğrenim kurumu","ÜNİVERSİTE"],
+["V","Türkiye'nin en büyük gölü","VAN"],["V","Satrançta en güçlü taş","VEZİR"],["V","Avusturya'nın başkenti","VİYANA"],
+["Y","Gece gökyüzünde parlayan","YILDIZ"],["Y","Zehirli olabilen sürüngen","YILAN"],["Y","Halk şairi ... Emre","YUNUS"],
+["Z","Tavlada atılan","ZAR"],["Z","Kahvaltının vazgeçilmezi, siyah ya da yeşil","ZEYTİN"],["Z","Uzun boyunlu Afrika hayvanı","ZÜRAFA"]
+];
+// bulmaca üretici: kelimeleri kesiştirerek yerleştirir
+function cwBuild(want,maxSide){
+  let best=null;
+  for(let att=0;att<40;att++){
+    const seen=new Set(),cand=[];
+    for(const q of shuf(CWQ.slice())){if(seen.has(q[1]))continue;seen.add(q[1]);cand.push(q)}
+    const first=cand.findIndex(q=>[...q[1]].length>=6);const fq=cand.splice(first<0?0:first,1)[0];
+    const cell=new Map(),dirs=new Map(),words=[];let x0=0,x1=0,y0=0,y1=0;
+    const K=(r,c)=>r+","+c;
+    const put=(q,r,c,d)=>{const a=[...q[1]];a.forEach((ch,i)=>{const rr=r+(d?i:0),cc=c+(d?0:i),k=K(rr,cc);cell.set(k,ch);dirs.set(k,(dirs.get(k)||"")+(d?"D":"A"));y0=Math.min(y0,rr);y1=Math.max(y1,rr);x0=Math.min(x0,cc);x1=Math.max(x1,cc)});words.push({q:q[0],a:q[1],r,c,d})};
+    const fits=(a,r,c,d)=>{
+      const n=a.length;let hits=0;
+      const br=r-(d?1:0),bc=c-(d?0:1),ar=r+(d?n:0),ac=c+(d?0:n);if(cell.has(K(br,bc))||cell.has(K(ar,ac)))return -1;
+      for(let i=0;i<n;i++){const rr=r+(d?i:0),cc=c+(d?0:i),k=K(rr,cc),ex=cell.get(k);
+        if(ex!==undefined){if(ex!==a[i]||(dirs.get(k)||"").includes(d?"D":"A"))return -1;hits++}
+        else{const s1=d?K(rr,cc-1):K(rr-1,cc),s2=d?K(rr,cc+1):K(rr+1,cc);if(cell.has(s1)||cell.has(s2))return -1}}
+      const ny0=Math.min(y0,r),ny1=Math.max(y1,r+(d?n-1:0)),nx0=Math.min(x0,c),nx1=Math.max(x1,c+(d?0:n-1));
+      if(ny1-ny0+1>maxSide||nx1-nx0+1>maxSide)return -1;
+      return hits;
+    };
+    put(fq,0,0,0);
+    for(const q of cand){
+      if(words.length>=want)break;const a=[...q[1]];let opt=null;
+      for(const [k,ch] of cell){const [r,c]=k.split(",").map(Number);
+        a.forEach((x,i)=>{if(x!==ch)return;for(const d of [0,1]){const sr=r-(d?i:0),sc=c-(d?0:i),h=fits(a,sr,sc,d);if(h>0){const area=(Math.max(y1,sr+(d?a.length-1:0))-Math.min(y0,sr)+1)*(Math.max(x1,sc+(d?0:a.length-1))-Math.min(x0,sc)+1);const sc2=h*100-area+Math.random();if(!opt||sc2>opt.s)opt={s:sc2,r:sr,c:sc,d}}}});}
+      if(opt)put(q,opt.r,opt.c,opt.d);
+    }
+    const score=words.length*1000-(y1-y0+1)*(x1-x0+1);
+    if(!best||score>best.score)best={score,words:words.map(w=>({...w,r:w.r-y0,c:w.c-x0})),h:y1-y0+1,w:x1-x0+1};
+    if(words.length>=want&&att>8)break;
+  }
+  // numaralandır
+  const starts=[...new Set(best.words.map(w=>w.r*100+w.c))].sort((a,b)=>a-b);
+  best.words.forEach(w=>{w.n=starts.indexOf(w.r*100+w.c)+1;w.cells=[...w.a].map((_,i)=>[w.r+(w.d?i:0),w.c+(w.d?0:i)])});
+  best.words.sort((a,b)=>a.d-b.d||a.n-b.n);
+  return best;
+}
+function runCw(){
+  const ui=screen("Kelimeli bulmaca",[["Bulunan","s1","0/20"],["İpucu","s2",3],["Süre","s3","0:00"]]);
+  const ROWS=["ERTYUIOPĞÜ","ASDFGHJKLŞİ","ZCVBNMÖÇ"];
+  let P,inp,sel,pos,hints,done,t0,timer,fin;
+  ui.area.innerHTML=`<div class="cwg" id="cwg"></div><div class="cwbar" id="cwb"></div><div class="kb" id="cwk"></div><div class="cwl" id="cwl"></div>`;
+  const G=ui.area.querySelector("#cwg"),B=ui.area.querySelector("#cwb"),KB=ui.area.querySelector("#cwk"),LST=ui.area.querySelector("#cwl");
+  const key=(r,c)=>r*100+c;
+  const ok=w=>w.cells.every(([r,c],i)=>inp[key(r,c)]===[...w.a][i]);
+  function draw(){
+    const sz=Math.max(20,Math.min(38,Math.floor(((ui.area.clientWidth||360)-8)/P.w)));
+    const cellOf={};P.words.forEach(w=>w.cells.forEach(([r,c],i)=>{const k=key(r,c);(cellOf[k]=cellOf[k]||{ch:[...w.a][i],ws:[]}).ws.push(w)}));
+    const nums={};P.words.forEach(w=>nums[key(w.r,w.c)]=w.n);
+    const sw=sel!=null?P.words[sel]:null,selCells=new Set(sw?sw.cells.map(([r,c])=>key(r,c)):[]);
+    let h="";
+    for(let r=0;r<P.h;r++)for(let c=0;c<P.w;c++){const k=key(r,c),o=cellOf[k];
+      if(!o){h+=`<i></i>`;continue}
+      const good=o.ws.some(w=>done.has(w)),cls=[good?"ok":"",selCells.has(k)?"sl":"",sw&&key(...sw.cells[pos])===k?"cur":""].join(" ");
+      h+=`<b class="${cls}" data-k="${k}">${nums[k]?`<small>${nums[k]}</small>`:""}${inp[k]||""}</b>`}
+    G.style.gridTemplateColumns=`repeat(${P.w},${sz}px)`;G.style.gridAutoRows=sz+"px";G.style.fontSize=Math.round(sz*.55)+"px";G.innerHTML=h;
+    B.innerHTML=sw?`<button id="cwq"><span class="n">${sw.n} ${sw.d?"↓":"→"}</span>${sw.q} <em>(${[...sw.a].length} harf)</em></button><button id="cwh" ${hints&&!done.has(sw)?"":"disabled"}>💡 İpucu (${hints})</button>`:`<span style="padding:10px">Bir kareye ya da soruya dokun.</span>`;
+    const list=d=>P.words.map((w,i)=>w.d===d?`<li data-w="${i}" class="${done.has(w)?"ok":""}${sel===i?" on":""}"><b>${w.n}.</b> ${w.q} <em>(${[...w.a].length})</em></li>`:"").join("");
+    LST.innerHTML=`<h4>Soldan sağa →</h4><ol>${list(0)}</ol><h4>Yukarıdan aşağı ↓</h4><ol>${list(1)}</ol>`;
+    ui.set("s1",`${done.size}/${P.words.length}`);ui.set("s2",hints);
+  }
+  function choose(i,at){sel=i;const w=P.words[i];pos=0;if(at!=null)pos=Math.max(0,w.cells.findIndex(([r,c])=>key(r,c)===at));else{const e=w.cells.findIndex(([r,c])=>!inp[key(r,c)]);pos=e<0?0:e}SND.fx("tap");draw()}
+  G.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||fin)return;const k=+b.dataset.k;
+    const ws=P.words.map((w,i)=>w.cells.some(([r,c])=>key(r,c)===k)?i:-1).filter(i=>i>=0);
+    const i=ws.length>1&&ws.includes(sel)&&key(...P.words[sel].cells[pos])===k?ws.find(x=>x!==sel):ws.includes(sel)?sel:ws[0];choose(i,k)});
+  LST.addEventListener("click",e=>{const li=e.target.closest("[data-w]");if(!li||fin)return;choose(+li.dataset.w);G.scrollIntoView({block:"nearest",behavior:"smooth"})});
+  B.addEventListener("click",e=>{if(fin||sel==null)return;const w=P.words[sel];
+    if(e.target.closest("#cwq")){B.classList.toggle("tip");if(hints&&!done.has(w))ui.msg("İpucu istersen 💡 düğmesine bas: kelimenin yarısı açılır.");return}
+    if(e.target.closest("#cwh")){if(!hints||done.has(w))return;hints--;const a=[...w.a],empty=w.cells.map(([r,c],i)=>i).filter(i=>inp[key(...w.cells[i])]!==a[i]);
+      shuf(empty).slice(0,Math.max(1,Math.ceil(a.length/2))).forEach(i=>inp[key(...w.cells[i])]=a[i]);SND.fx("found");check();draw()}});
+  function check(){let nw=0;for(const w of P.words)if(!done.has(w)&&ok(w)){done.add(w);nw++}
+    if(nw){SND.fx("good");ui.msg("")}
+    if(done.size===P.words.length&&!fin){fin=true;clearInterval(timer);const s=Math.floor((Date.now()-t0)/1000);SND.fx("win");confetti();const b=store.get("cw-best",0);if(!b||s<b)store.set("cw-best",s);ui.msg(`Tebrikler! Bulmacayı ${mmss(s)} sürede bitirdin.${3-hints?` (${3-hints} ipucu)`:""}`)}}
+  function type(k){
+    if(fin||sel==null)return;const w=P.words[sel];
+    if(!t0){t0=Date.now();timer=setInterval(()=>ui.set("s3",mmss(Math.floor((Date.now()-t0)/1000))),500)}
+    if(k==="DEL"){const kk=key(...w.cells[pos]);if(inp[kk]&&!done.has(w))delete inp[kk];else if(pos>0){pos--;const k2=key(...w.cells[pos]);if(!P.words.some(x=>done.has(x)&&x.cells.some(([r,c])=>key(r,c)===k2)))delete inp[k2]}SND.fx("del");draw();return}
+    const kk=key(...w.cells[pos]);if(!P.words.some(x=>done.has(x)&&x.cells.some(([r,c])=>key(r,c)===kk)))inp[kk]=k;SND.fx("key");
+    if(pos<w.cells.length-1)pos++;
+    const full=w.cells.every(([r,c])=>inp[key(r,c)]);check();
+    if(full&&!done.has(w)){SND.fx("bad");ui.msg("Bu kelimede yanlış harf var.");}
+    else if(done.has(w)){const nx=P.words.findIndex(x=>!done.has(x));if(nx>=0){sel=nx;const e=P.words[nx].cells.findIndex(([r,c])=>!inp[key(r,c)]);pos=e<0?0:e}}
+    draw();
+  }
+  KB.innerHTML=ROWS.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-c="${c}">${c}</button>`).join("")}${i===2?`<button class="w" data-c="DEL" aria-label="Sil">⌫</button>`:""}</div>`).join("");
+  KB.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)type(b.dataset.c)});
+  const off=onKey(e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Backspace"){e.preventDefault();type("DEL")}else if(e.key.length===1){const c=e.key.toLocaleUpperCase("tr-TR");if("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".includes(c))type(c)}});
+  function start(){clearInterval(timer);P=cwBuild(20,13);inp={};done=new Set();hints=3;fin=false;t0=0;ui.set("s3","0:00");sel=null;choose(0);ui.msg("Bir soruya ya da kareye dokun, harfleri alttan yaz. Soruya dokunursan ipucu alabilirsin (3 hakkın var).")}
+  ui.ctl.innerHTML=`<button class="btn">Yeni bulmaca</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
+  stop=()=>{clearInterval(timer);off()};start();
+}
+
+// ---------- Pasaparola ----------
+function runPp(){
+  const PL="ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ",DUR=180;
+  const ui=screen("Pasaparola",[["Doğru","s1",0],["Yanlış","s2",0],["Süre","s3",mmss(DUR)]]);
+  let qs,st,queue,cur,left,timer,over,lastT;
+  ui.area.innerHTML=`<div class="ppr" id="ppr"></div><div class="ppq" id="ppq"></div><form class="ppf" id="ppf" autocomplete="off"><input id="ppi" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Cevabını yaz"><button class="btn" type="submit">Cevapla</button></form><button class="btn ppas" id="ppp">PAS</button>`;
+  const R=ui.area.querySelector("#ppr"),Q=ui.area.querySelector("#ppq"),F=ui.area.querySelector("#ppf"),I=ui.area.querySelector("#ppi"),PS=ui.area.querySelector("#ppp");
+  const norm=s=>String(s).toLocaleUpperCase("tr-TR").replace(/[^A-ZÇĞİÖŞÜ]/g,"");
+  function ring(){const n=PL.length,W=Math.min(340,(ui.area.clientWidth||340)),rad=W/2-20;
+    R.style.width=R.style.height=W+"px";
+    R.innerHTML=[...PL].map((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=W/2+rad*Math.cos(a),y=W/2+rad*Math.sin(a);return `<span class="${st[i]}${i===cur&&!over?" cur":""}" style="left:${x}px;top:${y}px">${l}</span>`}).join("")+`<div class="ppc"><b id="ppt">${mmss(Math.ceil(left))}</b><small>${st.filter(x=>x==="ok").length} doğru</small></div>`}
+  function show(){if(over)return;const q=qs[cur];Q.innerHTML=`<span class="pl">${q[0]}</span><div><small>${q[0]} ile başlar</small>${q[1]}</div>`;I.value="";ring();setTimeout(()=>I.focus(),50)}
+  function next(){queue=queue.filter(i=>st[i]==="");if(!queue.length)return end();const i=queue.indexOf(cur);cur=queue[(i+1)%queue.length]??queue[0];show()}
+  function answer(){if(over)return;const v=norm(I.value);if(!v){pas();return}
+    const q=qs[cur],good=q.slice(2).some(a=>norm(a)===v);st[cur]=good?"ok":"no";
+    if(good){SND.fx("good")}else{SND.fx("bad");ui.msg(`${q[0]}: doğru cevap ${q[2]}`);setTimeout(()=>{if(!over)ui.msg("")},1800)}
+    ui.set("s1",st.filter(x=>x==="ok").length);ui.set("s2",st.filter(x=>x==="no").length);
+    const nx=queue.indexOf(cur);queue=queue.filter(i=>st[i]==="");if(!queue.length)return end();cur=queue.find(i=>i>cur)??queue[0];show()}
+  function pas(){if(over)return;SND.fx("flip");const i=queue.indexOf(cur);cur=queue[(i+1)%queue.length];show()}
+  function end(){if(over)return;over=true;clearInterval(timer);const d=st.filter(x=>x==="ok").length;ring();Q.innerHTML=`<div style="text-align:center;width:100%"><b style="font-size:28px">${d} doğru!</b><br>${left<=0?"Süre doldu.":"Bütün harfler bitti."} Rekorun: ${Math.max(d,store.get("pp-best",0))}</div>`;
+    if(d>store.get("pp-best",0))store.set("pp-best",d);SND.fx(d>=15?"win":"lose");if(d>=15)confetti();F.hidden=true;PS.hidden=true;
+    const miss=qs.map((q,i)=>st[i]!=="ok"?`<li><b>${q[0]}</b> ${q[1]}: <b>${q[2]}</b></li>`:"").join("");if(miss)ui.msg("");
+    if(miss)Q.insertAdjacentHTML("beforeend",`<details style="margin-top:10px;width:100%"><summary>Bilinemeyenlerin cevapları</summary><ul class="ppm">${miss}</ul></details>`)}
+  F.addEventListener("submit",e=>{e.preventDefault();answer()});PS.onclick=()=>pas();
+  function start(){qs=[...PL].map(l=>{const o=PPQ.filter(q=>q[0]===l);return o[rnd(o.length)]});st=qs.map(()=>"");queue=qs.map((_,i)=>i);cur=0;left=DUR;over=false;F.hidden=false;PS.hidden=false;ui.set("s1",0);ui.set("s2",0);ui.set("s3",mmss(DUR));ui.msg("A'dan Z'ye her harf için bir soru. Cevap o harfle başlar. Bilmiyorsan PAS de, tur dönünce yine gelir.");
+    clearInterval(timer);lastT=Date.now();timer=setInterval(()=>{const n=Date.now();left-=(n-lastT)/1000;lastT=n;if(left<=0){left=0;end()}const t=ui.area.querySelector("#ppt");if(t)t.textContent=mmss(Math.ceil(left));ui.set("s3",mmss(Math.ceil(left)))},250);show()}
+  ui.ctl.innerHTML=`<button class="btn">Yeni oyun</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
+  stop=()=>clearInterval(timer);start();
 }
 
 // ---------- Mayın tarlası ----------
