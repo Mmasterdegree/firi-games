@@ -200,6 +200,9 @@ button.mmb:active{transform:scale(.97)}
   .instbtn span{font-size:24px}.instbtn small{display:block;width:100%;font-size:12px;font-weight:600;color:#5a6084;margin-top:-6px}
   @keyframes ipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
   .instsh[hidden],.instbtn[hidden]{display:none}
+  .sharebtn{display:block;width:100%;min-height:50px;border-radius:18px;background:transparent;color:#fff;border:2.5px solid #ffffffaa;font-weight:900;font-size:17px;margin:4px 0 8px}
+  .sharebtn small{display:block;font-size:12px;font-weight:600;opacity:.8}.sharebtn.ok{background:#3ddc97;color:#0b2a1c;border-color:#3ddc97}
+  .brand{cursor:pointer}
   .instsh{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:flex-end;justify-content:center}
   .instc{background:#fff;color:#111426;border-radius:22px 22px 0 0;padding:16px 18px calc(60px + env(safe-area-inset-bottom));width:100%;max-width:560px;text-align:left}
   .instc ol{margin:8px 0 0;padding-left:22px;font-size:17px;line-height:1.6}.instc li b{color:#1d3bb8}
@@ -215,7 +218,8 @@ button.mmb:active{transform:scale(.97)}
     <p class="wsub">Telefonlar elde, eğlence başlasın!</p>
     <button class="bigch" type="button" id="partyBtn"><span class="ic">🎉</span><span><b>Parti oyunları</b><small>Arkadaşlarınla, herkes kendi telefonundan: Meme savaşı, Vampir köylü, Imposter…</small></span></button>
     <button class="bigch" type="button" id="soloBtn"><span class="ic">🎮</span><span><b>Tek başına oyna</b><small>Bulmaca, Pasaparola, Blok patlat, Başkan sensin ve daha fazlası</small></span></button>
-    <button class="instbtn" type="button" id="instBtn" hidden><span>📲</span> Ana ekrana ekle <small>uygulama gibi açılsın</small></button>
+    <button class="instbtn" type="button" id="instBtn"><span>📲</span> Ana ekrana ekle <small>uygulama gibi açılsın</small></button>
+    <button class="sharebtn" type="button" id="shareBtn">🔗 Uygulamayı paylaş <small>linki kopyala, arkadaşlarına gönder</small></button>
   </div>
   <div class="instsh" id="instSh" hidden><div class="instc">
     <button class="btn ghost mini" id="instX" style="float:right">Kapat</button>
@@ -3040,17 +3044,28 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;const b=
 addEventListener("appinstalled",()=>{instEvt=null;const b=$("instBtn");if(b)b.hidden=true;flash("Eklendi! Artık ana ekrandan açabilirsin.")});
 function setupInstall(){
   const ua=navigator.userAgent,standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  if(standalone)return;
   const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/.test(ua),inApp=/Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
-  const b=$("instBtn");if(ios||android||instEvt)b.hidden=false;
+  const b=$("instBtn");b.hidden=false;
   const sheet=html=>{$("instBody").innerHTML=html;$("instSh").hidden=false;$("instAr").hidden=!ios||inApp};
   $("instX").onclick=()=>{$("instSh").hidden=true};$("instSh").onclick=e=>{if(e.target.id==="instSh")$("instSh").hidden=true};
   b.onclick=async()=>{
+    if(standalone){sheet(`<p style="font-size:17px;margin:0">FİRİ GAMES zaten ana ekranında 👍 Şu an uygulamadan açtın.</p><div class="tip">Arkadaşlarına göndermek için <b>Uygulamayı paylaş</b> düğmesini kullanabilirsin.</div>`);$("instAr").hidden=true;return}
     if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);instEvt=null;if(r&&r.outcome==="accepted")b.hidden=true;return}
     if(inApp){sheet(`<p style="font-size:17px;margin:0">Bu sayfa bir uygulamanın içinde açıldı. Önce sağ üstteki <b>•••</b> menüsünden <b>${ios?"Safari'de aç":"Tarayıcıda aç"}</b> de, sonra bu düğmeye tekrar bas.</p>`);return}
     if(ios)sheet(`<ol><li>Alttaki <b>Paylaş</b> düğmesine dokun <span style="font-size:20px">⬆️</span><br><small style="color:#5a6084">Görmüyorsan önce <b>•••</b> düğmesine, sonra <b>Paylaş</b>'a dokun.</small></li><li>Listeyi biraz kaydır, <b>Ana Ekrana Ekle</b> ➕ seçeneğine dokun.</li><li>Sağ üstteki <b>Ekle</b>'ye bas. Bitti! 🎉</li></ol><div class="tip">Simge, sincaplı FİRİ GAMES logosuyla ana ekranında uygulama gibi durur.</div>`);
     else sheet(`<ol><li>Sağ üstteki <b>⋮</b> menüsüne dokun.</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b> seçeneğine dokun.</li><li><b>Ekle / Yükle</b> de. Bitti! 🎉</li></ol>`);
   };
+  const sb=$("shareBtn"),URL0="https://firi-games.netlify.app/";
+  sb.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(URL0);ok=true}catch{}
+    if(!ok){try{const t=document.createElement("textarea");t.value=URL0;t.setAttribute("readonly","");t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove()}catch{}}
+    sb.classList.toggle("ok",ok);sb.innerHTML=ok?"✓ Kopyalandı! <small>Şimdi WhatsApp'a yapıştırıp gönderebilirsin</small>":`Kopyalanamadı <small>${URL0}</small>`;
+    clearTimeout(sb._t);sb._t=setTimeout(()=>{sb.classList.remove("ok");sb.innerHTML="🔗 Uygulamayı paylaş <small>linki kopyala, arkadaşlarına gönder</small>"},2500)};
+  // üstteki logo: ana sayfaya dön
+  document.querySelector("header .brand")?.addEventListener("click",()=>{
+    if(window.firiSolo&&firiSolo.isOpen()){firiSolo.close()}
+    if(room&&CODE){if(confirm("Odadan çıkıp ana sayfaya dönülsün mü?"))A.exitRoom();return}
+    $("nameBox").hidden=false;$("welcome").hidden=false;$("partyCard").hidden=true;window.scrollTo({top:0,behavior:"smooth"});
+  });
   if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
 }
 function takeName(){const v=$("nameIn").value.trim().slice(0,18);if(!v){nbErr("Önce adını yaz.");return false}me.name=v;ls.set("og-me",me);return true}
