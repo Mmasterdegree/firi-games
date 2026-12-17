@@ -137,6 +137,31 @@ button.mmb:active{transform:scale(.97)}
 .mm p{margin:0;padding:8px 10px 10px;font-weight:800;font-size:15px;line-height:1.25;min-height:2.5em}
 .mmb .tag{position:absolute;left:6px;top:6px;background:#111426;color:#fff;font-weight:700;font-size:12px;padding:3px 8px;border-radius:99px}
 .mmg.res .tag{background:#ffd23f;color:#111426;font-size:13px}
+#cdov{position:fixed;inset:0;z-index:70;background:#111426f2;display:grid;place-items:center;color:#fff;text-align:center}
+#cdov small{display:block;font-size:20px;font-weight:700;color:#ffd23f;margin-bottom:6px}
+#cdov b{display:block;font-size:min(42vw,220px);line-height:1;font-weight:900;animation:cdp .9s ease-out}
+#cdov b.go{font-size:min(16vw,90px);color:#3ddc97}
+#cdov span{font-size:18px;color:#c9cff5}
+@keyframes cdp{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:.85}}
+.brand svg,.hero > svg,#nbLogo{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wig{animation:wig .3s}
+@keyframes wig{50%{transform:rotate(-12deg) scale(1.1)}}
+#dance{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;background:#111426}
+#dance .dbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#8a4cff,#1d3bb8 60%,#111426);animation:dbg 1s linear infinite}
+#dance.out{opacity:0;transition:opacity .35s}
+@keyframes dbg{0%,100%{filter:hue-rotate(0)}50%{filter:hue-rotate(60deg)}}
+#dance .dz{position:relative;z-index:2;width:min(70vw,340px);animation:dz .5s ease-in-out infinite alternate;transform-origin:50% 90%}
+#dance .dz svg{width:100%;height:auto;display:block;overflow:visible}
+@keyframes dz{0%{transform:translateY(0) rotate(-10deg) scaleX(1)}50%{transform:translateY(-28px) rotate(0) scaleX(1)}100%{transform:translateY(0) rotate(10deg) scaleX(1)}}
+#dance .clv{transform-box:fill-box;transform-origin:0% 100%;animation:clv .25s ease-in-out infinite alternate}
+@keyframes clv{from{transform:rotate(-25deg) translateY(2px)}to{transform:rotate(20deg) translateY(-6px)}}
+#dance .tail{transform-box:fill-box;transform-origin:90% 90%;animation:tail .35s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+#dance .dfloor{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#ff4f81 0 12.5%,#ffd23f 12.5% 25%,#3ddc97 25% 37.5%,#29c7e0 37.5% 50%);opacity:.55;animation:dfl .5s steps(2) infinite}
+@keyframes dfl{50%{filter:invert(1)}}
+#dance .note{position:absolute;bottom:-40px;font-size:38px;color:#ffd23f;animation:note 2.4s linear infinite;text-shadow:0 2px 0 #0004}
+@keyframes note{0%{transform:translateY(0) rotate(-10deg);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh) rotate(20deg);opacity:0}}
+#dance p{position:absolute;bottom:26%;left:0;right:0;text-align:center;font-weight:900;font-size:26px;color:#fff;text-shadow:0 3px 0 #0005;margin:0}
 .share{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center}
 .share .code{font-size:40px;font-weight:800;letter-spacing:.12em;line-height:1}
 .share .qr{background:#fff;border-radius:12px;padding:6px}
@@ -1913,28 +1938,28 @@ const GAMES={
 };
 // ---------- Meme savaşı: özgün tepki kartları (çizimler bu sayfada üretilir) ----------
 const MEMEX={
-sok:["Ne? NE?!","Bunu gördüm ve artık eskisi gibi değilim","Az önce ne oldu?","Annem duymasın","Ciddi misin şu an?","Gözlerim yalan söylüyor olmalı","Bir dakika… BİR DAKİKA","Bu yaşta bunu da gördüm","Kalbim durdu, sonra geri geldi","Haberim yoktu, şimdi oldu","Hikâyede büyük ters köşe","Bunu kimse beklemiyordu","Yok artık!","Ben nereye geldim?"],
-gul:["Gülmekten karnım ağrıdı","Ağlıyorum şu an, gerçekten","Bu ne ya hahahaha","Bunu ömür boyu anlatacağım","Gülmemek için kendimi çimdikliyorum","Ekran görüntüsü aldım bile","Grupta paylaşmazsam olmaz","Nefes alamıyorum","Senin başına gelmesi daha da komik","Kahkahamı mahalle duydu","Bu sahneye bilet satılır","Sesli güldüm, otobüsteydim","Tamam bitti, ben bittim","Bu da mı olacaktı"],
-agla:["İçim parçalandı","Bunu hak edecek ne yaptım?","Hayat neden bu kadar zor","Ağlayarak uyuyacağım bu gece","Annemi istiyorum","Bana neden hep bunlar oluyor","Duygusal hasar: %100","Soğan doğramıyorum ama gözümden yaş geliyor","Kader buysa kader çok kötü","Yeter artık, yeter","Dünya bana karşı","Battaniyeye sarılıp kaybolmak istiyorum","Ben buna hazır değildim","Sabah kalktım ve bu oldu"],
-sinir:["Sabrım bitti, bitti","Şu an sakinim. Ama değilim.","Kim yaptı bunu? KİM?","Bir tane daha konuşan olursa…","Tansiyonum fırladı","Burnumdan soluyorum","Bunu affetmem","Kafamın tası attı","Üç kere söyledim, ÜÇ!","Klavye kırmaya çok yakınım","Bu son uyarım","Ben kibar insanım ama…","Hesaplaşacağız","Sinirden gülüyorum şu an"],
-havali:["Hiç umurumda değil","Planın bir parçasıydı","Ben hep böyleyim zaten","Sakin ol şampiyon","Kral geri döndü","Olay yerinden yürüyerek uzaklaşıyorum","Böyle şeyler bana olmaz","Stil sahibi olmak zor iş","Kazara efsane oldum","Rahat, her şey kontrol altında","Bana bırak","Arkama bakmadan gidiyorum","Ben buna tarz diyorum","Günü kurtardım, teşekküre gerek yok"],
-dusun:["Hmm… mantıklı ama değil","Bunu nasıl açıklayacağım?","Bir saniye, hesap yapıyorum","Acaba bunu kimse fark etti mi?","Zekâm bu durum için yetersiz","Beyin: yükleniyor…","Bir planım vardı, unuttum","Bunu nereden toparlasam","Teknik olarak haklıyım","Bir dahaki sefere ne yapacağımı biliyorum: kaçacağım","Ya şöyle mi yapsak… yok","Hayatımı sorguluyorum","Bu bir test mi?","Kafamda tilkiler dönüyor"],
-sus:["Seni gözüm tutmadı","Bu işte bir bit yeniği var","Çok şüpheli","Ben bir şey demiyorum ama…","Tamam da sen neden gülüyorsun?","Hikâyende boşluklar var","Yalan söylediğini biliyorum","Bunu kim yaptı acaba (ben)","Masum numarası yapma","Bu tesadüf olamaz","Sana güvenmiyorum, sevgiyle","Kamera kayıtlarını istiyorum","İfadeni alacağım","Gözüm üstünde"],
-olu:["Öldüm ve tekrar dirildim","Ben bittim, beni gömün","Sistem çöktü","Ruhum bedenimi terk etti","Bundan sonrası için bana ulaşmayın","Rezillik seviyesi: maksimum","Utançtan buharlaştım","Bitti, kapatın ışıkları","Teşekkürler, iyi geceler","Toprak ol, gir içine","Mezar taşıma 'denedi' yazın","Yeniden başlatılıyor…","Az önce 10 yaş yaşlandım","Şarjım bitti"],
-utan:["Hehe… şey… pardon","Kimse görmedi değil mi?","Yer yarılsa da içine girsem","Kızardım, biliyorum","Ben aslında öyle demek istemedim","Normal davran, normal davran","Çaktırmadan uzaklaşıyorum","Bunu hiç konuşmayalım","Ter döküyorum şu an","Rol yapıyorum, belli oluyor mu?","Gülümse ve el salla","Yanlış anlaşılma oldu","Ben buradan çıkayım","Sessizce kayboluyorum"],
-sirit:["Tam istediğim gibi","Hehehe, planım işledi","Ben demiştim","İçimdeki şeytan çok mutlu","Bunu çok iyi hatırlayacağım","İntikam soğuk yenir","Ah ne güzel bir gün","Bunun için para verirdim","Karma diye bir şey var","Kimse bana inanmamıştı","Bunu çerçeveletip asacağım","Çok güzel olur, çok","Sırada sen varsın","Çekirdeğimi aldım, izliyorum"],
-bitkin:["Daha sabahın 9'u","Bugün değil, lütfen bugün değil","Pil seviyesi: %1","Kahve. Hemen.","Ben sadece uyumak istiyorum","Uyandım ama ruhum hâlâ yatakta","Pazartesi sendromu","Hayatımın en uzun günü","İnsanlarla konuşma kotam doldu","Tatile ihtiyacım var, sonsuz tatile","Gözlerim açık ama ben yokum","Yaşlandım, belli","Bu hafta beni çok yordu","Bir hafta uyusam geçer mi?"],
-kalp:["Âşık oldum","Bu ne tatlılık","Kalbim eridi","Bunu çok sevdim, çok","Evlen benimle","Bu anı para ile ölçemezsin","İçim ısındı","Hayatımın anı","Gözlerimden kalp çıkıyor","Tam benlik","Sonsuza kadar bunu izleyebilirim","Bu bir rüya mı?","Mutluluktan uçuyorum","Bunu kim düşündüyse öpüyorum"],
-yuzpalm:["Neden? Neden böyle?","İnanamıyorum, gerçekten","Bunu ben yapmadım de bana","Utancımdan bakamıyorum","Her şey çok güzel gidiyordu","Bir kere de düzgün olsun","Of of of","Bu insanlarla mı yaşıyorum?","Yüzümü kapattım, yokum","Ben bunu nasıl unutabilirim?","Klasik ben","Tam da beklendiği kadar kötü","Bir şey diyemiyorum","Neyse ki kimse görmedi… gördü"],
-bos:["…","Peki.","Ve bunu neden bana anlatıyorsun?","Hiçbir şey hissetmiyorum","Beynim boş, tamamen boş","Ne diyeceğimi bilmiyorum","Donup kaldım","Bu konuşma burada bitti","Anladım. Anlamadım.","Kafam yerinde değil şu an","Duydum ama işlemedim","Tamam.","Yükleniyor…","Evet. Hayır. Bilmiyorum."],
-kus:["İğrenç, çok iğrenç","Midem bulandı","Bunu bir daha görmek istemiyorum","Gözlerimi yıkamam lazım","Bu koku nereden geliyor?","Ömrümden 5 yıl gitti","Yemekten önce bunu görmemeliydim","Kim buna izin verdi?","Bu gezegenden inmek istiyorum","Hayır, hayır, kesinlikle hayır","Bunu bilmek zorunda değildim","Çok fazla bilgi","İştahım kapandı","Iyyy"],
-dua:["Lütfen olsun, lütfen","Bu sefer şansım yaver gitsin","Bir mucize lazım","Kimse fark etmesin ne olur","Söz veriyorum bir daha yapmayacağım","Tek bir iyilik istiyorum","Hocam geçir beni","Umudum var hâlâ","Pazartesi gelmesin","Annem öğrenmesin","Kar yağsın da okul tatil olsun","Bu hafta zam gelmesin","Telefonum yere düşmesin","Biri beni kurtarsın"],
-parti:["Bugün bayram!","Oleyyy!","Bunu kutlamamız lazım","Davul zurna geliyor","Hayatımın en güzel günü","Kazandııım","Göbek atıyorum şu an","Herkese benden çay","Bu haber beni uçurdu","Halay başı benim","Mutluluktan zıplıyorum","Sonunda be!","Bugün diyet yok","Bu gece uyumak yok"],
-korku:["Arkamda biri mi var?","Işıkları kim kapattı?","Bu ses neydi?","Kaçmamız lazım, HEMEN","Bir daha oraya girmem","Tüylerim diken diken","Annemin terliği uçarak geliyor","Faturayı gördüm","Telefonda 37 cevapsız arama","Patron beni odasına çağırdı","Sınav sonuçları açıklandı","Kapıda biri var","Tartıya çıktım","Mesajı yanlış kişiye attım"]
+sok:["POV: Faturayı açtın","Kanka bu ne? BU NE?","Ben bu plot twisti beklemiyordum","Az önce -1000 aura kaybettin","Yok artık, yok artık, YOK ARTIK","Ekranı kapatıp açtım, hâlâ aynı","Bu lore'u kimse bana anlatmadı","Sesli 'nasıl yani' dedim","Bir dakika… bu gerçek mi?","Gözlerim bunu görmemeliydi","Bu haberlere çıkar","Abla ne oluyor?","İnternet bunu günlerce konuşacak","Dopamin değil adrenalin geldi"],
+gul:["Ağlıyorum şu an kanka","Bu bana çok iyi geldi","Ekran görüntüsünü aldım, gruba atıyorum","Gülmekten aura kaybettim","Bu video sonsuza kadar arşivimde","Bunu 6-7 kere izledim","Hahahah ben öldüm","Sesli güldüm, otobüstekiler baktı","Bu tam bir brainrot ama gülüyorum","Kanka sen komedyen misin","Bunu story'ye atmazsam olmaz","İçim gitti gülmekten","Bu bir efsane an","Kahkahamı yan apartman duydu"],
+agla:["Hayat bana side quest veriyor, ana görevi bile yapamıyorum","Duygusal hasar: kritik","Bu benim lore'umun en kötü bölümü","Ağlayarak scroll yapıyorum","Kimse beni anlamıyor (anlıyorlar)","Bunu hak edecek ne yaptım","Crash out olmak üzereyim","Battaniye + üzgün şarkılar modu","Tek dileğim bir kahve ve sessizlik","Gözümden yaş akıyor, soğan da yok","Annem 'abartma' dedi","Kalbim kırıldı, garantisi de bitmiş","Bu hafta bana hiç iyi davranmadı","Delulu idim, gerçekle tanıştım"],
+sinir:["Crash out geliyor, uzak durun","Şu an sakinim. Değilim.","Kim yaptı bunu? KİM?","Sabrım %0, şarjım %1","Red flag, red flag, RED FLAG","Bu yorumu kim yazdı, çıksın ortaya","Tansiyonum aura gibi yükseldi","Üç kere söyledim, ÜÇ!","Klavye savaşçısı moduna geçtim","Bana 'sakin ol' deme","Gaslight yapma, gördüm","Burnumdan duman çıkıyor","Bunu affetmem, ekran görüntüsü aldım","Ben aslında çok tatlıyım ama…"],
+havali:["+1000 aura","Aura farming yapıyorum, rahatsız etmeyin","Sakin ol şampiyon","Ana karakter benim","Hiç umurumda değil, chill","Planın bir parçasıydı, no cap","Kazara efsane oldum","Olay yerinden ağır çekimde uzaklaşıyorum","Bu benim vibe'ım","Flex değil, gerçek","Bana bırak, hallederim","Arkama bakmadan gidiyorum, müzik girsin","Stil sahibi olmak zor iş","Günü kurtardım, alkış yeter"],
+dusun:["Teknik olarak haklıyım","Bunu nasıl açıklayacağım?","Beyin: yükleniyor… %3","Bu plan kafamda çok mantıklıydı","Acaba kimse fark etmedi mi?","Bunu yapay zekâya sorayım","Bir saniye, hesap yapıyorum","Bu bir test mi, kamera var mı?","Hmm… cap mi no cap mi?","Hayatımı sorguluyorum, yine","Bu konunun lore'u çok derin","Kafamda 37 sekme açık","Ya şöyle mi yapsak… yok","Bu kadar zekâ bana fazla"],
+sus:["Bu hikâyede bir red flag var","Seni gözüm tutmadı","Cap. Hepsi cap.","Gaslight mı yapıyorsun şu an?","Neden gülüyorsun? Ne biliyorsun?","Bu tesadüf olamaz","Masum numarası, aura -500","Story'de başka anlatıyordun","Konum at, gelip kontrol edeceğim","Kamera kayıtlarını istiyorum","Bu çok yapay zekâ kokuyor","Bunu kim yaptı acaba (ben)","Sana güvenmiyorum, sevgiyle","Gözüm üstünde kanka"],
+olu:["-1000 aura, ben bittim","Rezillik seviyesi: efsane","Sistem çöktü, yeniden başlatılıyor","Ruhum bedenimi terk etti","Utançtan buharlaştım","Bundan sonrası için bana ulaşmayın","Az önce 10 yaş yaşlandım, unc oldum","Toprak ol, gir içine","Mezar taşıma 'denedi' yazın","Şarjım da hayatım da bitti","NPC gibi dondum kaldım","Beni hatırlayın, iyi biriydim","Kapanış jeneriği girsin","Yerin dibine girdim, aşağıda wifi yok"],
+utan:["Hehe… biraz cringe oldu","Kimse görmedi değil mi?","POV: Herkes sana bakıyor","Yer yarılsa da içine girsem","Ben aslında öyle demek istemedim","Normal davran, normal davran","Sessizce ortamı ghostluyorum","Rizz'im bugün kapalı","Kızardım, biliyorum, söylemeyin","Bunu hiç konuşmayalım","Çaktırmadan sohbetten çıkıyorum","Gülümse ve el salla","Ter döküyorum, aura sızıyor","Yanlış anlaşılma oldu, açıklayabilirim"],
+sirit:["Tam istediğim gibi, manifest ettim","Ben demiştim, ekran görüntüsü var","Karma geldi, hem de kargoyla","Çekirdeğimi aldım, izliyorum","İçimdeki kötü karakter çok mutlu","Bu benim side quest'imdi","Hehehe, planım işledi","Bunu çerçeveletip asacağım","Sırada sen varsın","Bu mogging değil de ne","Ah ne güzel bir gün","Kimse bana inanmamıştı","Bunu herkese anlatacağım","Delulu değilmişim, haklıymışım"],
+bitkin:["Pil seviyesi: %1","Sosyal pilim tamamen bitti","Kahve. Hemen. Lütfen.","Uyandım ama ruhum hâlâ yatakta","Pazartesi, boss savaşı gibi","Uyku-maxxing yapmam lazım","Gözlerim açık ama ben yokum","Bu hafta beni unc yaptı","Bugün değil, lütfen bugün değil","Sadece uzanıp tavan izlemek istiyorum","Saat 3'e kadar scroll yaptım, pişmanım","Beynim brainrot oldu","Tatile ihtiyacım var, sonsuz tatile","Bir hafta uyusam geçer mi?"],
+kalp:["Green flag, evlenelim","Bu ne tatlılık, eridim","Kalbim gitti","It's giving mutluluk","Bunu çok sevdim, çok","Rizz seviyesi: tavan","Bu benim yeni favorim","Tam benim vibe'ım","Sonsuza kadar izleyebilirim","Bu bir rüya mı?","İçim ısındı","Kim düşündüyse öpüyorum","Hayatımın anı, kayda alın","Mutluluktan uçuyorum"],
+yuzpalm:["Neden? Neden böyle?","Kanka gerçekten mi?","Klasik ben, klasik ben","Bu kadar cringe olabilir mi?","Utancımdan bakamıyorum","Her şey çok güzel gidiyordu","Bu insanlarla mı yaşıyorum?","Bir kere de düzgün olsun","Of of of","Bunu ben yapmadım de bana","Tam bir NPC hareketi","Aura sıfırlandı","Bunu nasıl unuttum ya","Neyse ki kimse görmedi… gördü"],
+bos:["…","Tamam.","NPC modu açık","Bunu neden bana anlatıyorsun?","Beynim tamamen boş","Duydum ama işlemedim","Anladım. Anlamadım.","Yükleniyor…","Ne diyeceğimi bilmiyorum","Ok.","Bu konuşma burada bitti","Hiçbir şey hissetmiyorum, chill","Evet. Hayır. Bilmiyorum.","Ekran dondu, ben de dondum"],
+kus:["İğrenç, çok iğrenç","Bunu görmemiş olayım","Bu tam bir yapay zekâ çöpü","Midem bulandı","Gözlerimi yıkamam lazım","Bu koku nereden geliyor?","Çok fazla bilgi","Yemekten önce bunu görmemeliydim","Kim buna izin verdi?","Bu gezegenden inmek istiyorum","Iyyy","Cringe seviyesi tavan","Hayır, kesinlikle hayır","İştahım kapandı, aura da gitti"],
+dua:["Lütfen olsun, manifest ediyorum","Evren beni duy","Bu sefer şansım yaver gitsin","Kimse fark etmesin ne olur","Söz bir daha yapmayacağım","Hocam geçir beni","Annem öğrenmesin","Pazartesi gelmesin","Bu hafta zam gelmesin","Telefonum yere düşmesin","Kar yağsın da okul tatil olsun","Mesajım görülsün, cevap gelsin","Delulu değilim, umutluyum","Biri beni kurtarsın"],
+parti:["Bugün bayram!","Oleyyy, slay!","Kazandııım","Bunu kutlamamız lazım","Halay başı benim","Göbek atıyorum şu an","Herkese benden çay","Sonunda be!","Bugün diyet yok","Bu gece uyumak yok","+1000 aura kazandım","Mutluluktan zıplıyorum","6-7! 6-7!","Davul zurna geliyor"],
+korku:["POV: Annen 'gel buraya' dedi","Arkamda biri mi var?","Faturayı gördüm","Patron 'müsait misin?' yazdı","Telefonda 37 cevapsız arama","Mesajı yanlış kişiye attım","Sınav sonuçları açıklandı","Kapıda biri var","Tartıya çıktım","Grup sohbetinde adım geçti","Bu ses neydi?","Işıkları kim kapattı?","Kaçmamız lazım, HEMEN","Kanka 'konuşmamız lazım' dedi"]
 };
 const MEMES=[];for(const [e,l] of Object.entries(MEMEX))l.forEach(t=>MEMES.push([e,t]));
 const SITS=[
-"İnsanların içinde pantolonun yırtıldı.","Öğretmenine yanlışlıkla \"anne\" dedin.","Sevdiğin kişiye atacağın mesajı aile grubuna attın.","Toplantıda kameranın açık olduğunu fark ettin. Pijamalısın.","Markette kasaya geldin, cüzdanı evde unuttun.","Arkadaşın \"Bir şey söyleyeceğim ama kızma\" dedi.","Annen telefonunu karıştırıyor.","Patron \"Bir dakika odama gelir misin?\" dedi.","Asansörde eski sevgilinle baş başa kaldın.","Düğünde halay başı oldun ve mendili düşürdün.","Sınavda yan sıradaki senden kopya çekiyor, ikiniz de yanlışsınız.","Saç kestirdin, aynada gördün.","Bayramda akraban \"Ne zaman evleniyorsun?\" diye sordu.","Maaş yattı, 3 saat sonra bitti.","Arkadaşın sana sürpriz parti yaptı ama doğum günün değil.","Elektrikler kesildi, telefonun şarjı %2.","Komşunun kedisi senin balkonda doğum yaptı.","Fotoğrafta tek gözü kapalı çıkan sensin.","Herkes güldü, sen şakayı anlamadın.","Babana arabayı çizdiğini söylemen lazım.","Diyete başladın, annen mantı yaptı.","Otobüste uyuyakaldın, son durakta uyandın.","Biri \"Seni bir yerden tanıyorum\" dedi, sen de onu tanıyormuş gibi yaptın.","Yanlış kişiye el salladın, o da sana el salladı.","Çay ocağında son simidi biri kaptı.","Grup ödevinde herkes senin yapmanı bekliyor.","Spor salonundaki ilk günün.","Annen \"Odanı topla, misafir geliyor\" dedi.","Telefon yüzüne düştü.","Doktor \"Merak edecek bir şey yok\" dedi ama yüzü öyle demiyor.","Sevdiğin dizinin son bölümü bitti.","Kardeşin senin kıyafetini giyip çıkmış.","Eski sevgilin düğün davetiyesi yolladı.","Online alışveriş yaptın, ürün fotoğraftakinin yarısı kadar geldi.","Kuaför \"Biraz alayım mı?\" dedi ve çok aldı.","Tatil fotoğrafların: hepsi bulanık.","Okulda müdür seni sınıftan çağırdı.","Sabah alarmı çalmadı, saat 10.","Arkadaşının bebeği sadece sana gülümsüyor.","İlk randevuda dişine maydanoz takılmış.","Kayınvaliden \"Bu yemeği sen mi yaptın?\" dedi.","Wi-Fi şifresini kimse bilmiyor.","Dolapta son dondurma vardı. Şimdi yok.","Hocan \"Sözlü yapacağım\" dedi.","Komşu sabah 7'de matkapla duvar deliyor.","Sana yanlışlıkla 10.000 TL gönderdiler.","Annen arkadaşının yanında çocukluk fotoğraflarını gösteriyor.","Sevdiğin kişi \"Sana bir şey sorabilir miyim?\" yazdı… sonra hiçbir şey yazmadı.","Kahve yerine tuzlu su içtin.","Bindiğin taksi yolu uzattı, sayaç uçuyor.","Uçakta yanındaki 4 saat boyunca konuştu.","Bir kedi sana sadece 3 saniye baktı ve gitti.","Halı sahada kendi kalene gol attın.","Hesabı ödeme zamanı geldi, herkes tuvalete gitti.","Zam haberi geldi.","Fatura geldi, iki katı.","Ailene yalan söyledin, yakalandın.","Mesajına 'görüldü' attılar.","Bakkal seni veresiye defterine yazdı, defter herkesin önünde açık.","Ödevini köpek yedi. Gerçekten.","Sınavdan 100 aldın, hiç çalışmamıştın.","Kardeşin seni annene ispiyonladı.","Saatlerce yemek yaptın, kimse beğenmedi.","Sevgilin \"Bir konuşmamız lazım\" dedi.","Akrabaların seni yanlış isimle çağırıyor.","Okulda biri \"Öğretmen geliyor!\" diye bağırdı.","Annen \"Bir şey demeyeceğim\" dedi ve iki saat konuştu.","Yazdığın uzun mesaj silindi.","Arkadaşın sana spoiler verdi.","Yağmurda şemsiye ters döndü.","Telefonun tam önemli anda dondu.","Teyzen yanaklarını sıkıyor, 25 yaşındasın.","Bir köpek seni takip ediyor, hiç gitmiyor.","Herkes dans ediyor, sen dans bilmiyorsun.","Saklambaçta seni 2 saat aramadılar, unutmuşlar.","Bilgisayar kaydetmeden kapandı.","Kasadaki görevli \"Poşet ister misiniz?\" dedi, 8 poşet doldurdun.","Sana \"Çok değişmişsin\" dediler.","Ev sahibi kirayı ikiye katladı.","Karne günü geldi.","Ehliyet sınavında park ederken direği devirdin.","Dişçi \"Hiç acımayacak\" dedi.","Pazar sabahı kapı çaldı, misafir geldi.","Arkadaşın 'Az kaldı geliyorum' dedi, evden çıkmamış.","Babana teknoloji anlatıyorsun.","Sevdiğin şarkı radyoda çaldı, sesini sonuna kadar açtın, yolcular sana bakıyor.","Bir dilek tuttun ve gerçekleşti.","Yeni ayakkabının üstüne çay döküldü.","Sana yanlış sipariş geldi ama daha güzel.","Parkta kuşlar tam üstüne… neyse.","Başka bir ülkenin başkanı seni \"Fakir\" diye çağırdı.","Kendi kendine konuşurken birisi seni duydu.","Toplantıda yanlış ekranı paylaştın.","Bir bebek sana bakıp ağlamaya başladı.","Ev partisinde komşular polisi çağırdı.","Sınav kâğıdına adını yazmayı unuttun."
+"İnsanların içinde pantolonun yırtıldı.","Öğretmenine yanlışlıkla \"anne\" dedin.","Sevdiğin kişiye atacağın mesajı aile grubuna attın.","Toplantıda kameranın açık olduğunu fark ettin. Pijamalısın.","Markette kasaya geldin, cüzdanı evde unuttun.","Arkadaşın \"Bir şey söyleyeceğim ama kızma\" dedi.","Annen telefonunu karıştırıyor.","Patron \"Bir dakika odama gelir misin?\" dedi.","Asansörde eski sevgilinle baş başa kaldın.","Düğünde halay başı oldun ve mendili düşürdün.","Sınavda yan sıradaki senden kopya çekiyor, ikiniz de yanlışsınız.","Saç kestirdin, aynada gördün.","Bayramda akraban \"Ne zaman evleniyorsun?\" diye sordu.","Maaş yattı, 3 saat sonra bitti.","Arkadaşın sana sürpriz parti yaptı ama doğum günün değil.","Elektrikler kesildi, telefonun şarjı %2.","Komşunun kedisi senin balkonda doğum yaptı.","Fotoğrafta tek gözü kapalı çıkan sensin.","Herkes güldü, sen şakayı anlamadın.","Babana arabayı çizdiğini söylemen lazım.","Diyete başladın, annen mantı yaptı.","Otobüste uyuyakaldın, son durakta uyandın.","Biri \"Seni bir yerden tanıyorum\" dedi, sen de onu tanıyormuş gibi yaptın.","Yanlış kişiye el salladın, o da sana el salladı.","Çay ocağında son simidi biri kaptı.","Grup ödevinde herkes senin yapmanı bekliyor.","Spor salonundaki ilk günün.","Annen \"Odanı topla, misafir geliyor\" dedi.","Telefon yüzüne düştü.","Doktor \"Merak edecek bir şey yok\" dedi ama yüzü öyle demiyor.","Sevdiğin dizinin son bölümü bitti.","Kardeşin senin kıyafetini giyip çıkmış.","Eski sevgilin düğün davetiyesi yolladı.","Online alışveriş yaptın, ürün fotoğraftakinin yarısı kadar geldi.","Kuaför \"Biraz alayım mı?\" dedi ve çok aldı.","Tatil fotoğrafların: hepsi bulanık.","Okulda müdür seni sınıftan çağırdı.","Sabah alarmı çalmadı, saat 10.","Arkadaşının bebeği sadece sana gülümsüyor.","İlk randevuda dişine maydanoz takılmış.","Kayınvaliden \"Bu yemeği sen mi yaptın?\" dedi.","Wi-Fi şifresini kimse bilmiyor.","Dolapta son dondurma vardı. Şimdi yok.","Hocan \"Sözlü yapacağım\" dedi.","Komşu sabah 7'de matkapla duvar deliyor.","Sana yanlışlıkla 10.000 TL gönderdiler.","Annen arkadaşının yanında çocukluk fotoğraflarını gösteriyor.","Sevdiğin kişi \"Sana bir şey sorabilir miyim?\" yazdı… sonra hiçbir şey yazmadı.","Kahve yerine tuzlu su içtin.","Bindiğin taksi yolu uzattı, sayaç uçuyor.","Uçakta yanındaki 4 saat boyunca konuştu.","Bir kedi sana sadece 3 saniye baktı ve gitti.","Halı sahada kendi kalene gol attın.","Hesabı ödeme zamanı geldi, herkes tuvalete gitti.","Zam haberi geldi.","Fatura geldi, iki katı.","Ailene yalan söyledin, yakalandın.","Mesajına 'görüldü' attılar.","Bakkal seni veresiye defterine yazdı, defter herkesin önünde açık.","Ödevini köpek yedi. Gerçekten.","Sınavdan 100 aldın, hiç çalışmamıştın.","Kardeşin seni annene ispiyonladı.","Saatlerce yemek yaptın, kimse beğenmedi.","Sevgilin \"Bir konuşmamız lazım\" dedi.","Akrabaların seni yanlış isimle çağırıyor.","Okulda biri \"Öğretmen geliyor!\" diye bağırdı.","Annen \"Bir şey demeyeceğim\" dedi ve iki saat konuştu.","Yazdığın uzun mesaj silindi.","Arkadaşın sana spoiler verdi.","Yağmurda şemsiye ters döndü.","Telefonun tam önemli anda dondu.","Teyzen yanaklarını sıkıyor, 25 yaşındasın.","Bir köpek seni takip ediyor, hiç gitmiyor.","Herkes dans ediyor, sen dans bilmiyorsun.","Saklambaçta seni 2 saat aramadılar, unutmuşlar.","Bilgisayar kaydetmeden kapandı.","Kasadaki görevli \"Poşet ister misiniz?\" dedi, 8 poşet doldurdun.","Sana \"Çok değişmişsin\" dediler.","Ev sahibi kirayı ikiye katladı.","Karne günü geldi.","Ehliyet sınavında park ederken direği devirdin.","Dişçi \"Hiç acımayacak\" dedi.","Pazar sabahı kapı çaldı, misafir geldi.","Arkadaşın 'Az kaldı geliyorum' dedi, evden çıkmamış.","Babana teknoloji anlatıyorsun.","Sevdiğin şarkı radyoda çaldı, sesini sonuna kadar açtın, yolcular sana bakıyor.","Bir dilek tuttun ve gerçekleşti.","Yeni ayakkabının üstüne çay döküldü.","Sana yanlış sipariş geldi ama daha güzel.","Parkta kuşlar tam üstüne… neyse.","Başka bir ülkenin başkanı seni \"Fakir\" diye çağırdı.","Kendi kendine konuşurken birisi seni duydu.","Toplantıda yanlış ekranı paylaştın.","Bir bebek sana bakıp ağlamaya başladı.","Ev partisinde komşular polisi çağırdı.","Sınav kâğıdına adını yazmayı unuttun.","Eski sevgilinin 3 yıl önceki fotoğrafını yanlışlıkla beğendin.","Annen story'ne yorum yaptı: \"Montunu giy.\"","Grup sohbetine yanlışlıkla 2 dakikalık sesli mesaj gitti.","Ekran paylaşırken arama geçmişin göründü.","Story'ni gören listesinde hocan var.","Telefonun herkesin önünde en yüksek seste çaldı.","Yapay zekâ ödevini yaptı, hoca da yapay zekâyla kontrol etti.","Aile yemeğinde ön kamera açık kaldı.","Kankan seni 6-7 videosunda etiketledi.","Doğum gününde 1 kişi kutladı: operatörün."
 ];
 const ROLE={V:{n:"Vampir",d:"Her gece diğer vampirlerle birlikte bir kişiyi seç. Gündüz köylü gibi davran, yakalanma."},K:{n:"Köylü",d:"Gece görevin yok. Gündüz tartışmada vampiri bul ve as."},D:{n:"Doktor",d:"Her gece birini koru. Aynı kişiyi iki gece üst üste koruyamazsın. Kendini de koruyabilirsin."},A:{n:"Avcı",d:"Her gece birini avla. Vampirse ölür, değilse bir şey olmaz."},G:{n:"Gözcü",d:"Her gece bir kişinin vampir olup olmadığını öğren."}};
 const STEPN={V:"Vampirler",D:"Doktor",G:"Gözcü",A:"Avcı"};
@@ -1961,7 +1986,8 @@ let CODE=cleanCode(QS.get("oda"));
 const SRV=QS.get("srv")==="local"?{host:"localhost",port:9000,path:"/",secure:false}:{};
 let room=null,isOwner=false,peers=[],status="wait",myH=null,G=null,priv={},myV=null,show=false,lastR=null,ready=false,errMsg="",tmr=null,tmrKey="",qSeen={},tickKey="",tickOut=false;
 const QT=20000,QTN=30000;
-const qtOf=g=>g&&g.id==="num"?QTN:QT;
+const qtOf=g=>g&&g.id==="num"?QTN:QT;// meme savaşı da 20 sn
+const CD=5000;let cdR=null,cdEnd=0,cdIv=0;
 let numDraft="";
 
 // ---------- oda ----------
@@ -2031,10 +2057,12 @@ function hostTick(){
   } else if((G.id==="quiz"||G.id==="num")&&G.ph==="ans"){
     const key="a:"+vk(G),id=G.id;
     if(tmrKey!==key){clearTimeout(tmr);tmrKey=key;tmr=setTimeout(()=>{if(amHost()&&G&&G.id===id&&"a:"+vk(G)===key&&G.ph==="ans")quizNext()},id==="num"?7000:3500)}
-  } else if(G.id==="meme"&&G.ph==="pick"){
-    const a=answers(G);if(a.here.length&&!a.waiting.length&&a.done.length)memeToVote();
-  } else if(G.id==="meme"&&G.ph==="vote"){
-    const v=memeVoters(G);if(v.can.length&&!v.waiting.length)memeReveal();
+  } else if(G.id==="meme"&&(G.ph==="pick"||G.ph==="vote")){
+    const ph=G.ph;
+    if(ph==="pick"){const a=answers(G);if(a.here.length&&!a.waiting.length&&a.done.length){memeToVote();return}}
+    else{const v=memeVoters(G);if(v.can.length&&!v.waiting.length){memeReveal();return}}
+    const key="m:"+vk(G)+ph;
+    if(tmrKey!==key){clearTimeout(tmr);tmrKey=key;tmr=setTimeout(()=>{if(amHost()&&G&&G.id==="meme"&&"m:"+vk(G)+G.ph===key)(ph==="pick"?memeToVote:memeReveal)()},Math.max(0,(G.st||Date.now())+QT-Date.now()))}
   } else if(G.id==="most"&&G.ph==="vote"){
     const a=answers(G);
     if(a.here.length&&!a.waiting.length)mostReveal();
@@ -2139,9 +2167,12 @@ function memeVoters(g){
 }
 function memeToVote(){
   const a=answers(G),hands={...obj(G.hands)},dk=arr(G.dk).slice(),subs=[];
-  for(const p of a.done){const c=Number(p.v.x),h=arr(hands[p.pid]);if(!h.includes(c))continue;subs.push({c,o:p.pid});hands[p.pid]=h.filter(x=>x!==c);if(dk.length)hands[p.pid]=[...hands[p.pid],dk.shift()]}
-  if(!subs.length){errMsg="Kimse kart seçmedi.";render();return}
-  G={...G,ph:"vote",i:(G.i|0)+1,subs:shuffle(subs),hands,dk};push();
+  const put=(pid,c)=>{const h=arr(hands[pid]);if(!h.includes(c))return;subs.push({c,o:pid,...(pid&&!a.done.some(d=>d.pid===pid)?{r:1}:{})});hands[pid]=h.filter(x=>x!==c);if(dk.length)hands[pid]=[...hands[pid],dk.shift()]};
+  for(const p of a.done)put(p.pid,Number(p.v.x));
+  // süre dolunca seçmeyenlerin elinden rastgele bir kart atılır
+  for(const p of a.waiting){const h=arr(hands[p.pid]);if(h.length)put(p.pid,pick(h))}
+  if(!subs.length){G={...G,ph:"res",i:(G.i|0)+1,subs:[],t:[]};push();return}
+  G={...G,ph:"vote",i:(G.i|0)+1,subs:shuffle(subs),hands,dk,st:Date.now()};push();
 }
 function memeReveal(){
   const v=memeVoters(G),subs=arr(G.subs),t=subs.map(()=>0);
@@ -2213,10 +2244,11 @@ const A={
       G={...base,id:"vamp",r:base.r+1,pl:vids,nm,a,vc:{...vc,K:vids.length-sum},hp:!!G.set.hp,steps:[..."VDGA"].filter(c=>vc[c]>0),ph:"roles",i:0,s:0,n:0,dead:[],mn:null,hg:null,sr:{},dl:{},win:null};
     } else if(G.game==="meme"){
       const dl=memeDeal(base,ids);
-      G={...base,id:"meme",r:base.r+1,us:[...arr(base.us),...dl.sits].slice(-60),pl:ids,nm,sits:dl.sits,hands:dl.hands,dk:dl.dk,i:0,ph:"pick",sc:{},subs:[],t:[]};
+      G={...base,id:"meme",r:base.r+1,us:[...arr(base.us),...dl.sits].slice(-60),pl:ids,nm,sits:dl.sits,hands:dl.hands,dk:dl.dk,i:0,ph:"pick",sc:{},subs:[],t:[],st:Date.now()};
     } else {
       A.mostNext(ids,nm,base);return;
     }
+    G={...G,t0:Date.now()};if(G.st)G.st=Date.now()+CD;
     push();
   },
   mostNext(ids,nm,base){
@@ -2225,11 +2257,11 @@ const A={
     base=base||keep(G);
     let fr=MOST.map((_,i)=>i).filter(i=>!base.um.includes(i));if(!fr.length){fr=MOST.map((_,i)=>i);base.um=[]}
     const q=pick(fr);
-    G={...base,id:"most",r:base.r+1,um:[...base.um,q].slice(-25),pl:ids,nm,q,ph:"vote",t:{},i:0};push();
+    G={...base,id:"most",r:base.r+1,um:[...base.um,q].slice(-25),pl:ids,nm,q,ph:"vote",t:{},i:0,t0:Date.now()};push();
   },
-  memeNext(){if(!G||G.id!=="meme")return;const rd=(G.i|0)>>1;if(rd+1>=MEMERND){G={...G,ph:"end"};push();return}G={...G,ph:"pick",i:(rd+1)*2,subs:[],t:[]};push()},
-  mmPick(x){const g=curG();if(!g||g.id!=="meme"||g.ph!=="pick"||!arr(g.pl).includes(me.pid))return;const c=Number(x);if(!arr(obj(g.hands)[me.pid]).includes(c))return;vote(c)},
-  mmVote(x){const g=curG();if(!g||g.id!=="meme"||g.ph!=="vote"||!arr(g.pl).includes(me.pid))return;const j=Number(x),s=arr(g.subs)[j];if(!s||s.o===me.pid)return;vote(j)},
+  memeNext(){if(!G||G.id!=="meme")return;const rd=(G.i|0)>>1;if(rd+1>=MEMERND){G={...G,ph:"end"};push();return}G={...G,ph:"pick",i:(rd+1)*2,subs:[],t:[],st:Date.now()};push()},
+  mmPick(x){const g=curG();if(!g||g.id!=="meme"||g.ph!=="pick"||!arr(g.pl).includes(me.pid)||qLeft(g)<=0)return;const c=Number(x);if(!arr(obj(g.hands)[me.pid]).includes(c))return;vote(c)},
+  mmVote(x){const g=curG();if(!g||g.id!=="meme"||g.ph!=="vote"||!arr(g.pl).includes(me.pid)||qLeft(g)<=0)return;const j=Number(x),s=arr(g.subs)[j];if(!s||s.o===me.pid)return;vote(j)},
   reveal(){if(!priv.s){errMsg="Bu turun bilgisi bulunamadı.";render();return}G={...G,rev:{s:priv.s,w:priv.w,h:priv.h}};push()},
   skip(){if(G.id==="quiz"&&G.ph==="q")quizReveal();else if(G.id==="num"&&G.ph==="q")numReveal();else if(G.id==="most"&&G.ph==="vote")mostReveal();else if(G.id==="meme"&&G.ph==="pick")memeToVote();else if(G.id==="meme"&&G.ph==="vote")memeReveal()},
   lobby(){G={...fresh(G)};push()},
@@ -2250,7 +2282,23 @@ const A={
   exitRoom(){if(isOwner)ls.del("og-hub");ls.del("og-host");location.href=location.pathname}
 };
 // soru süresi: yönetici kendi başlangıç saatine, diğerleri soruyu ilk gördükleri ana göre sayar
-function qLeft(g){const k=vk(g),t=qtOf(g);if(amHost())return (Number(g.st)||Date.now())+t-Date.now();if(!qSeen[k])qSeen[k]=Date.now();return qSeen[k]+t-Date.now()}
+function qLeft(g){cdCheck(g);const k=vk(g)+(g.ph||""),t=qtOf(g);if(amHost())return (Number(g.st)||Date.now())+t-Date.now();if(!qSeen[k])qSeen[k]=Math.max(Date.now(),cdEnd);return qSeen[k]+t-Date.now()}
+// oyun başlarken 5'ten geriye sayım (yönetici başlattıktan sonra herkeste)
+function cdCheck(g){
+  if(!g||g.r===cdR)return;cdR=g.r;const t0=Number(g.t0);
+  cdEnd=t0&&g.id!=="lobby"?Date.now()+Math.max(0,Math.min(CD,t0+CD-Date.now())):0;
+  if(cdEnd>Date.now()+300&&!(window.firiSolo&&firiSolo.isOpen()))showCd(g);
+}
+let cdAc=null;
+function cdBeep(f,d){try{if(!cdAc){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;cdAc=new C()}if(cdAc.state==="suspended")cdAc.resume();const o=cdAc.createOscillator(),v=cdAc.createGain(),t=cdAc.currentTime;o.type="sine";o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.18,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(cdAc.destination);o.start(t);o.stop(t+d+.05)}catch{}}
+function showCd(g){
+  let ov=$("cdov");if(!ov){ov=document.createElement("div");ov.id="cdov";document.body.appendChild(ov)}
+  clearInterval(cdIv);let last=-1;
+  const tick=()=>{const l=cdEnd-Date.now(),n=Math.ceil(l/1000);
+    if(l<=-600){clearInterval(cdIv);ov.remove();return}
+    if(n!==last){last=n;ov.innerHTML=`<div class="cdin"><small>${esc(GAMES[g.id]?.t||"Oyun")}</small><b class="${n>0?"n":"go"}">${n>0?n:"BAŞLA!"}</b><span>${n>0?"Hazır ol…":""}</span></div>`;cdBeep(n>0?660:990,n>0?.12:.35)}};
+  tick();cdIv=setInterval(tick,100);
+}
 // "8.849" -> 8849, "8,3" -> 8.3, "1.234,5" -> 1234.5
 function parseNum(v){
   let t=String(v||"").trim().replace(/\s/g,"");if(!t)return NaN;
@@ -2330,8 +2378,8 @@ function viewLobby(g,host){
       <p class="mute" style="margin:8px 0 0">${set.hp?"Yönetici de rol alır, kimsenin rolünü göremez.":"Yönetici anlatıcıdır: rol almaz, herkesin rolünü ve gece seçimlerini görür."} Oynayan: ${Math.max(0,n)} kişi.</p></div>`;
     h+=`<div class="info"><b>Nasıl oynanır?</b> Herkes gizlice rolüne bakar. Gece herkes gözünü kapatır; yönetici sırayla "Vampirler uyansın", "Doktor uyansın", "Gözcü uyansın", "Avcı uyansın" der ve o kişiler telefonlarından seçim yapar. Sabah ölenler açıklanır: vampirse <b>vampir</b>, değilse <b>köylü</b> görünür. Sonra tartışıp oy verirsiniz, en çok oy alan asılır. Vampirler biterse köylüler, vampirler köylülere eşitlenirse vampirler kazanır.</div>`;
   } else if(g.game==="meme"){
-    h+=`<div class="card"><h2>Örnek kartlar</h2><div class="mmg">${[MEMES.findIndex(m=>m[1]==="Ne? NE?!"),MEMES.findIndex(m=>m[1]==="Sakin ol şampiyon")].map(c=>`<div class="mmb">${memeCard(c)}</div>`).join("")}</div></div>`;
-    h+=`<div class="info"><b>Nasıl oynanır?</b> Herkese rastgele <b>5 tepki kartı</b> gelir. Ortaya "İnsanların içinde pantolonun yırtıldı" gibi komik bir durum çıkar. Herkes elindeki en komik kartı seçer. Sonra kartlar isimsiz olarak ortaya gelir ve herkes en komiğine oy verir (kendi kartına oy yok). Her oy 1 puan. Oynanan kartın yerine yenisi gelir. <b>5 tur</b> sonunda kazananlar tablosu çıkar. Toplam ${MEMES.length} kart, ${SITS.length} durum var.</div>`;
+    h+=`<div class="card"><h2>Örnek kartlar</h2><div class="mmg">${[MEMES.findIndex(m=>m[1]==="Kanka bu ne? BU NE?"),MEMES.findIndex(m=>m[1]==="+1000 aura")].map(c=>`<div class="mmb">${memeCard(c)}</div>`).join("")}</div></div>`;
+    h+=`<div class="info"><b>Nasıl oynanır?</b> Herkese rastgele <b>5 tepki kartı</b> gelir. Ortaya "İnsanların içinde pantolonun yırtıldı" gibi komik bir durum çıkar. Herkes <b>20 saniye</b> içinde elindeki en komik kartı seçer (seçmeyenin yerine rastgele kart atılır). Herkes seçince beklemeden devam eder. Sonra kartlar isimsiz olarak ortaya gelir ve herkes 20 saniye içinde en komiğine oy verir (kendi kartına oy yok). Her oy 1 puan. Oynanan kartın yerine yenisi gelir. <b>5 tur</b> sonunda kazananlar tablosu çıkar. Toplam ${MEMES.length} kart, ${SITS.length} durum var.</div>`;
   } else {
     h+=`<div class="info"><b>Nasıl oynanır?</b> Ekrana "Kim en geç uyanır?" gibi bir soru gelir. Herkes gizlice bir kişiyi seçer (kendini de seçebilir). Herkes oy verince sonuç çıkar, kimin kimi seçtiği görünmez. Sonra konuşun, savunun, gülün.</div>`;
   }
@@ -2469,6 +2517,7 @@ function viewMeme(g,host){
     return h;
   }
   let h=`<div class="qhead"><span>Tur ${rd+1} / ${MEMERND}</span><span>${inGame?`Puanın: ${obj(g.sc)[me.pid]|0}`:"İzliyorsun"}</span></div><div class="prog"><i style="width:${(rd+(g.ph==="res"?1:0))/MEMERND*100}%"></i></div>`;
+  if(g.ph==="pick"||g.ph==="vote"){const left=qLeft(g);h+=`<div class="timer" aria-label="Kalan süre"><b id="qtN">${Math.max(0,Math.ceil(left/1000))}</b><div class="tbar"><i id="qtB" style="width:${Math.max(0,Math.min(100,left/QT*100))}%"></i></div></div>`}
   h+=`<div class="sit"><small>DURUM</small>${esc(sit||"")}</div>`;
   if(g.ph==="pick"){
     const a=answers(g),my=myV&&myV.k===a.key?Number(myV.x):null,hand=arr(obj(g.hands)[me.pid]);
@@ -2484,7 +2533,7 @@ function viewMeme(g,host){
     h+=`<div class="wait">${v.done.length}/${v.can.length} oy verdi${v.waiting.length?`<div style="margin-top:6px;font-size:14px;color:#c9cff5">Bekleniyor: ${v.waiting.map(p=>esc(p.name)).join(", ")}</div>`:""}</div>`;
   } else {
     const subs=arr(g.subs),t=arr(g.t),mx=Math.max(0,...t),ord=subs.map((s,j)=>({s,n:t[j]|0})).sort((a,b)=>b.n-a.n);
-    h+=`<div class="mmg res">${ord.map(({s,n})=>`<div class="mmb${n===mx&&mx>0?" win":""}">${memeCard(s.c)}<span class="tag">${n===mx&&mx>0?"👑 ":""}${esc(nameOf(s.o,g))} · ${n} oy</span></div>`).join("")}</div>`;
+    h+=`<div class="mmg res">${ord.map(({s,n})=>`<div class="mmb${n===mx&&mx>0?" win":""}">${memeCard(s.c)}<span class="tag">${n===mx&&mx>0?"👑 ":""}${esc(nameOf(s.o,g))}${s.r?" (süre doldu)":""} · ${n} oy</span></div>`).join("")}</div>`;
   }
   return h;
 }
@@ -2596,7 +2645,7 @@ function draw(){
   $("nameBox").hidden=named;
   const app=$("app"),bar=$("bar"),barIn=$("barIn");
   if(!named){app.innerHTML="";bar.hidden=true;return}
-  const g=curG(),host=amHost(),hp=hostPeer();
+  const g=curG(),host=amHost(),hp=hostPeer();cdCheck(g);
   if(g&&g.r!==lastR){lastR=g.r;show=false;if(g.id!=="lobby"&&window.firiSolo&&firiSolo.isOpen())firiSolo.notify(`${esc(GAMES[g.id==="imp"?"imp":g.id]?.t||"Oyun")} başladı!`)}
   if(g&&g.id==="num"){const k="num:"+vk(g);if(draw.k!==k){draw.k=k;numDraft=""}}
   let h="",b="";
@@ -2646,13 +2695,39 @@ function draw(){
 }
 
 setInterval(()=>{
-  const g=curG();if(!g||(g.id!=="quiz"&&g.id!=="num")||g.ph!=="q")return;
-  const k=vk(g);if(k!==tickKey){tickKey=k;tickOut=false}
+  const g=curG();if(!g||!((g.id==="quiz"||g.id==="num")&&g.ph==="q"||g.id==="meme"&&(g.ph==="pick"||g.ph==="vote")))return;
+  const k=vk(g)+g.ph;if(k!==tickKey){tickKey=k;tickOut=false}
   const l=qLeft(g),n=$("qtN"),b=$("qtB");
   if(n)n.textContent=Math.max(0,Math.ceil(l/1000));
   if(b)b.style.width=Math.max(0,l/qtOf(g)*100)+"%";
   if(l<=0&&!tickOut){tickOut=true;render()}
 },250);
+// ---------- sürpriz: logoya 5 kez dokununca sincap yoncasıyla dans eder ----------
+{
+  let n=0,tm=0,on=false;
+  const danceArt=()=>{let a=heroArt.replace('role="img" aria-label="Elinde dört yapraklı yonca tutan sincap"','aria-hidden="true"');
+    const c0=a.indexOf('<path d="M50 46Q54 42 56 37"'),c1=a.indexOf('<circle cx="56.1" cy="37" r="1.2" fill="#1f8a3a"/>')+'<circle cx="56.1" cy="37" r="1.2" fill="#1f8a3a"/>'.length;
+    if(c0>0&&c1>c0)a=a.slice(0,c0)+'<g class="clv">'+a.slice(c0,c1)+'</g>'+a.slice(c1);
+    const t0=a.indexOf('<path d="M27 50'),t1=a.indexOf('<ellipse cx="37"');
+    if(t0>0&&t1>t0)a=a.slice(0,t0)+'<g class="tail">'+a.slice(t0,t1)+'</g>'+a.slice(t1);
+    return a};
+  function dance(){
+    if(on)return;on=true;
+    const ov=document.createElement("div");ov.id="dance";
+    ov.innerHTML=`<div class="dbg"></div><div class="dfloor"></div><div class="dz">${danceArt()}</div>${Array.from({length:10},(_,i)=>`<span class="note" style="left:${8+i*9}%;animation-delay:${(i%5)*.45}s">${i%2?"♪":"♫"}</span>`).join("")}<p>Uğurlu yonca dansı! 🍀</p>`;
+    document.body.appendChild(ov);
+    const mel=[523,659,784,659,880,784,659,523,587,698,880,698,988,880,784,659,523,659,784,1047];
+    mel.forEach((f,i)=>setTimeout(()=>{if(on)cdBeep(f,.22)},i*320));
+    const end=()=>{if(!on)return;on=false;ov.classList.add("out");setTimeout(()=>ov.remove(),400)};
+    ov.onclick=end;setTimeout(end,6600);
+  }
+  document.addEventListener("click",e=>{
+    if(!e.target.closest(".brand svg,.hero > svg,#nbLogo"))return;
+    clearTimeout(tm);n++;tm=setTimeout(()=>n=0,2500);
+    const el=e.target.closest(".brand svg,.hero > svg,#nbLogo");el.classList.remove("wig");void el.getBoundingClientRect();el.classList.add("wig");
+    if(n>=5){n=0;dance()}
+  });
+}
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t||t.disabled)return;
   const n=t.dataset.a,f=A[n];if(!f)return;
