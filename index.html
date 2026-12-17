@@ -200,8 +200,8 @@ button.mmb:active{transform:scale(.97)}
   .instbtn span{font-size:24px}.instbtn small{display:block;width:100%;font-size:12px;font-weight:600;color:#5a6084;margin-top:-6px}
   @keyframes ipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
   .instsh[hidden],.instbtn[hidden]{display:none}
-  .sharebtn{display:block;width:100%;min-height:50px;border-radius:18px;background:transparent;color:#fff;border:2.5px solid #ffffffaa;font-weight:900;font-size:17px;margin:4px 0 8px}
-  .sharebtn small{display:block;font-size:12px;font-weight:600;opacity:.8}.sharebtn.ok{background:#3ddc97;color:#0b2a1c;border-color:#3ddc97}
+  .sharebtn{display:block;width:100%;min-height:54px;border-radius:18px;background:linear-gradient(135deg,#3ddc97,#1fb87a);color:#06301d;border:0;box-shadow:0 5px 0 #157a52;font-weight:900;font-size:17px;margin:4px 0 8px}
+  .sharebtn small{display:block;font-size:12px;font-weight:600;opacity:.8}.sharebtn.ok{background:#fff;color:#1f8a43}
   .brand{cursor:pointer}
   .instsh{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:flex-end;justify-content:center}
   .instc{background:#fff;color:#111426;border-radius:22px 22px 0 0;padding:16px 18px calc(60px + env(safe-area-inset-bottom));width:100%;max-width:560px;text-align:left}
@@ -523,6 +523,12 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .ppas{background:#ff8f2e!important;color:#fff!important}.ppok{background:#3ddc97!important;color:#0b2a1c!important}
 #ppk{margin-top:10px}
 .ppm{padding-left:18px;font-size:14px;font-weight:500}
+.blk-lv em{display:block;font-style:normal;font-size:clamp(13px,3.8vw,16px);font-weight:800;color:#fff;margin-top:6px;text-shadow:0 2px 0 #0007;padding:0 10px}
+.blk-tray .slot.mega>div{animation:megaglow 1s ease-in-out infinite}
+@keyframes megaglow{0%,100%{filter:drop-shadow(0 0 4px #ffd23f)}50%{filter:drop-shadow(0 0 16px #fff) brightness(1.3)}}
+.blk-wrap.mega{animation:megash 1.2s}
+@keyframes megash{0%,100%{transform:none}10%{transform:translate(-9px,6px) scale(1.04)}20%{transform:translate(9px,-6px)}30%{transform:translate(-7px,4px) scale(1.02)}45%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(2px,-1px)}}
+.blk-wrap.mega .blk{animation:bflash 1.2s}
 </style>
 <div id="solo" hidden></div>
 <script>
@@ -715,7 +721,7 @@ const LIST=[
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 3 harfle başlar, seviye atladıkça 7 harfe kadar çıkar.",b:()=>`Seviye: ${store.get("w-lv",1)} · Seri: ${store.get("w-streak",0)} · Kazanılan: ${store.get("w-won",0)}`,run:runWord},
  {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
- {k:"block",t:"Blok patlat",d:"Parçaları tahtaya yerleştir, satır ve sütunları doldurup patlat. Her 250 puanda seviye atla, tahta komple patlasın!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
+ {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
  {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu, 3 ipucu hakkı. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
  {k:"pp",t:"Pasaparola",d:"A'dan Z'ye her harfe bir soru, 3 dakika süre. Cevap o harfle başlar. Bilmediğine pas de, tur dönünce yine gelir.",b:()=>`Rekor: ${store.get("pp-best",0)} doğru`,run:runPp},
  {k:"tubes",t:"Renk sıralama",d:"Bardaklardaki renkli katmanları dökerek her bardağı tek renk yap.",b:()=>`Seviye: ${store.get("tube-lv",1)}`,run:runTubes},
@@ -1155,7 +1161,9 @@ const BCOL=["#ff4f81","#ffb000","#3ddc97","#29c7e0","#7a4cff","#ff8f2e","#1d6fe8
 function runBlock(){
   const N=8;let best=store.get("blk",0);
   const ui=screen("Blok patlat",[["Puan","s1",0],["Seviye","s4",1],["Rekor","s2",best],["Seri","s3",0]]);
-  const LVP=250;let level=1;
+  // seviye: ilki 250 puan, sonra her seviye 1,5 kat daha fazla puan ister; sonu yok
+  let level=1,lvNeed=250,lvAt=250,megaAt=1000;
+  const MEGA=[];for(let y=0;y<8;y++)for(let x=0;x<4;x++)MEGA.push([y,x]);
   ui.area.innerHTML=`<div class="blk-wrap"><div class="blk" id="bk"></div><canvas class="blk-fx" id="bfx"></canvas><div class="blk-pop" id="bpop"></div><div class="blk-lv" id="blv"></div></div><div class="blk-tray" id="btr"></div>`;
   const bk=ui.area.querySelector("#bk"),tr=ui.area.querySelector("#btr"),cv=ui.area.querySelector("#bfx"),pop=ui.area.querySelector("#bpop"),lvb=ui.area.querySelector("#blv"),wrap=ui.area.querySelector(".blk-wrap");
   let g,tray,score,combo,over,drag=null,parts=[],raf=0,alive=true;
@@ -1172,7 +1180,7 @@ function runBlock(){
   }
   function shapeHTML(sh,col,unit){const h=Math.max(...sh.map(p=>p[0]))+1,w=Math.max(...sh.map(p=>p[1]))+1;
     return `<div class="bsh" style="width:${w*unit}px;height:${h*unit}px">${sh.map(([y,x])=>`<b style="left:${x*unit}px;top:${y*unit}px;width:${unit-2}px;height:${unit-2}px;background:${BCOL[col]}"></b>`).join("")}</div>`}
-  function drawTray(){tr.innerHTML=tray.map((t,i)=>`<div class="slot" data-s="${i}">${t?`<div class="${anyFit(t.sh)?"":"nofit"}">${shapeHTML(t.sh,t.col,22)}</div>`:""}</div>`).join("")}
+  function drawTray(){tr.innerHTML=tray.map((t,i)=>`<div class="slot${t&&t.mega?" mega":""}" data-s="${i}">${t?`<div class="${anyFit(t.sh)?"":"nofit"}">${shapeHTML(t.sh,t.col,t.mega?13:22)}</div>`:""}</div>`).join("")}
   function lines(gg){const rows=[],cols=[];for(let r=0;r<N;r++)if([...Array(N).keys()].every(c=>gg[r*N+c]>=0))rows.push(r);for(let c=0;c<N;c++)if([...Array(N).keys()].every(r=>gg[r*N+c]>=0))cols.push(c);
     const s=new Set();rows.forEach(r=>{for(let c=0;c<N;c++)s.add(r*N+c)});cols.forEach(c=>{for(let r=0;r<N;r++)s.add(r*N+c)});return {n:rows.length+cols.length,set:[...s]}}
   function cellAt(x,y){const R=bk.getBoundingClientRect(),u=R.width/N;return {r:Math.floor((y-R.top)/u),c:Math.floor((x-R.left)/u),u,R}}
@@ -1182,27 +1190,46 @@ function runBlock(){
     if(!fits(t.sh,r,c)){drawBoard();return}
     const gg=g.slice(),ids=t.sh.map(([y,x])=>(r+y)*N+c+x);ids.forEach(i=>gg[i]=t.col);drawBoard({cells:ids,col:t.col,clear:lines(gg).set})}
   function place(s,r,c){
-    const t=tray[s];if(!t||!fits(t.sh,r,c))return false;
+    const t=tray[s];if(t&&t.mega){r=0;c=c<2?0:4;if(!fits(t.sh,r,c))c=c?0:4}
+    if(!t||!fits(t.sh,r,c))return false;
     t.sh.forEach(([y,x])=>g[(r+y)*N+c+x]=t.col);tray[s]=null;score+=t.sh.length;SND.fx("place");
-    const L=lines(g);
-    if(L.n){combo++;const add=L.n*10*L.n+(combo>1?combo*5:0);score+=add;
+    // ilk dev parça konunca bekle: ikisi yan yana gelince hepsi birden patlar
+    const L=t.mega&&tray.some(x=>x&&x.mega)?{n:0,set:[]}:lines(g);
+    if(L.n&&t.mega){combo++;const add=500;score+=add;
+      const cols=L.set.map(i=>BCOL[g[i]]);L.set.forEach(i=>g[i]=-1);drawBoard();megaBoom(L.set,cols,add);
+    }else if(L.n){combo++;const add=L.n*10*L.n+(combo>1?combo*5:0);score+=add;
       const cols=L.set.map(i=>BCOL[g[i]]);L.set.forEach(i=>g[i]=-1);drawBoard();boom(L.set,L.n,cols);
       const words=["","Güzel!","Harika!","Muhteşem!","İnanılmaz!","EFSANE!"];
       showPop(`${words[Math.min(5,L.n)]} +${add}${combo>1?` · Seri x${combo}`:""}`);
     }else combo=0;
     ui.set("s1",score);ui.set("s3",combo);if(score>best){best=score;store.set("blk",best);ui.set("s2",best)}
     // her 250 puanda seviye atla: tahtadaki bütün parçalar büyük bir patlamayla temizlenir
-    const nl=1+Math.floor(score/LVP);let lvUp=false;
-    if(nl>level){const passed=level;level=nl;lvUp=true;ui.set("s4",level);
+    let lvUp=false,passed=level,mega=false;
+    while(score>=lvAt){level++;lvNeed=Math.round(lvNeed*1.5);lvAt+=lvNeed;lvUp=true}
+    let hit=0;if(score>=megaAt){hit=Math.floor(score/1000)*1000;megaAt=hit+1000;mega=true}
+    if(lvUp||mega){ui.set("s4",level);
       const ids=[],cols=[];g.forEach((v,i)=>{if(v>=0){ids.push(i);cols.push(BCOL[v])}});ids.forEach(i=>g[i]=-1);
-      setTimeout(()=>{if(!alive)return;drawBoard();if(ids.length)boom(ids,5,cols);else{SND.fx("boom",3);confetti()}SND.fx("win");showLv(passed,level)},L.n?450:120);
+      // her 1000 puanda: tahta boşalır, iki dev 4x8 parça gelir; yan yana koyunca dev patlama
+      if(mega){tray=[{sh:MEGA,col:0,mega:1},{sh:MEGA,col:3,mega:1},null]}
+      const lvTxt=lvUp?`${passed}. seviye geçildi · Seviye ${level}`:"";
+      setTimeout(()=>{if(!alive)return;drawBoard();if(ids.length)boom(ids,mega?7:5,cols);else{SND.fx("boom",3);confetti()}SND.fx("win");
+        if(mega)showBig(`${hit} PUAN!`,"MEGA PARÇALAR",(lvTxt?lvTxt+" · ":"")+"İkisini yan yana koy, tahta komple patlasın!");
+        else if(t.mega)setTimeout(()=>alive&&showLv(passed,level),2300);else showLv(passed,level)},L.n?450:120);
     }
     if(tray.every(x=>!x))newTray();
-    if(!L.n&&!lvUp)drawBoard();drawTray();
+    if(!L.n&&!lvUp&&!mega)drawBoard();drawTray();
     if(!tray.some(x=>x&&anyFit(x.sh))){over=true;setTimeout(()=>{SND.fx("lose");ui.msg(`Yer kalmadı! Puanın: ${score}${score>=best&&score>0?" (yeni rekor!)":""}`)},500)}
     return true;
   }
-  function showLv(a,b){pop.classList.remove("on");lvb.innerHTML=`<small>${a}. SEVİYE GEÇİLDİ!</small><b>SEVİYE ${b}</b>`;lvb.classList.remove("on");void lvb.offsetWidth;lvb.classList.add("on")}
+  function showLv(a,b){showBig(`${a}. SEVİYE GEÇİLDİ!`,`SEVİYE ${b}`,`Sonraki seviye: ${lvAt} puan`)}
+  function showBig(a,b,c){pop.classList.remove("on");lvb.innerHTML=`<small>${a}</small><b>${b}</b>${c?`<em>${c}</em>`:""}`;lvb.classList.remove("on");void lvb.offsetWidth;lvb.classList.add("on")}
+  function megaBoom(ids,cols,add){
+    boom(ids,8,cols);confetti();SND.fx("win");
+    setTimeout(()=>{if(!alive)return;boom(ids.filter((_,k)=>k%2===0),6,cols.filter((_,k)=>k%2===0));confetti()},350);
+    setTimeout(()=>{if(!alive)return;boom(ids.filter((_,k)=>k%3===0),4,cols.filter((_,k)=>k%3===0));SND.fx("boom",3)},750);
+    wrap.classList.remove("mega");void wrap.offsetWidth;wrap.classList.add("mega");
+    setTimeout(()=>showBig("MUHTEŞEM!","MEGA PATLAMA",`+${add} bonus puan`),200);
+  }
   function showPop(t){pop.textContent=t;pop.classList.remove("on");void pop.offsetWidth;pop.classList.add("on")}
   function boom(ids,n,cols){
     SND.fx("boom",n);wrap.classList.remove("shake","shake2");void wrap.offsetWidth;wrap.classList.add(n>=2?"shake2":"shake");
@@ -1240,7 +1267,7 @@ function runBlock(){
   function up(e){if(!drag||e.pointerId!==drag.id)return;const {r,c}=placement(drag),s=drag.s;drag=null;ghost&&ghost.remove();ghost=null;
     if(!place(s,r,c)){drawBoard();drawTray();}}
   addEventListener("pointermove",move,{passive:true});addEventListener("pointerup",up);addEventListener("pointercancel",up);
-  function start(){g=Array(N*N).fill(-1);score=0;combo=0;level=1;over=false;parts=[];newTray();ui.set("s1",0);ui.set("s3",0);ui.set("s4",1);ui.msg("Parçaları sürükleyip tahtaya bırak. Satır ya da sütun dolunca patlar. Her 250 puanda seviye atlarsın!");drawBoard();drawTray()}
+  function start(){g=Array(N*N).fill(-1);score=0;combo=0;level=1;lvNeed=250;lvAt=250;megaAt=1000;over=false;parts=[];newTray();ui.set("s1",0);ui.set("s3",0);ui.set("s4",1);ui.msg("Parçaları sürükleyip tahtaya bırak. Satır ya da sütun dolunca patlar. Seviyeler gittikçe zorlaşır. Her 1000 puanda süpriz var!");drawBoard();drawTray()}
   ui.ctl.innerHTML=`<button class="btn">Yeni oyun</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   stop=()=>{alive=false;cancelAnimationFrame(raf);removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ghost&&ghost.remove()};
   start();
