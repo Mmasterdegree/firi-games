@@ -159,9 +159,10 @@ button.mmb:active{transform:scale(.97)}
 @keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 #dance .dfloor{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#ff4f81 0 12.5%,#ffd23f 12.5% 25%,#3ddc97 25% 37.5%,#29c7e0 37.5% 50%);opacity:.55;animation:dfl .5s steps(2) infinite}
 @keyframes dfl{50%{filter:invert(1)}}
-#dance .note{position:absolute;bottom:-40px;font-size:38px;color:#ffd23f;animation:note 2.4s linear infinite;text-shadow:0 2px 0 #0004}
-@keyframes note{0%{transform:translateY(0) rotate(-10deg);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh) rotate(20deg);opacity:0}}
-#dance p{position:absolute;bottom:26%;left:0;right:0;text-align:center;font-weight:900;font-size:26px;color:#fff;text-shadow:0 3px 0 #0005;margin:0}
+#dance .note{position:absolute;bottom:-40px;font-size:38px;color:#ff4f81;z-index:1;animation:note 2.4s linear infinite;text-shadow:0 2px 0 #0004}
+@keyframes note{0%{transform:translateY(0) translateX(0) scale(.7);opacity:0}15%{opacity:1}50%{transform:translateY(-55vh) translateX(18px) scale(1)}100%{transform:translateY(-110vh) translateX(-14px) scale(1.15);opacity:0}}
+#dance p{position:absolute;bottom:26%;left:0;right:0;text-align:center;font-weight:900;font-size:34px;z-index:3;animation:pulse .6s ease-in-out infinite alternate;color:#fff;text-shadow:0 3px 0 #0005;margin:0}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
 .share{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center}
 .share .code{font-size:40px;font-weight:800;letter-spacing:.12em;line-height:1}
 .share .qr{background:#fff;border-radius:12px;padding:6px}
@@ -2714,7 +2715,7 @@ setInterval(()=>{
   function dance(){
     if(on)return;on=true;
     const ov=document.createElement("div");ov.id="dance";
-    ov.innerHTML=`<div class="dbg"></div><div class="dfloor"></div><div class="dz">${danceArt()}</div>${Array.from({length:10},(_,i)=>`<span class="note" style="left:${8+i*9}%;animation-delay:${(i%5)*.45}s">${i%2?"♪":"♫"}</span>`).join("")}<p>Uğurlu yonca dansı! 🍀</p>`;
+    ov.innerHTML=`<div class="dbg"></div><div class="dfloor"></div><div class="dz">${danceArt()}</div>${Array.from({length:16},(_,i)=>`<span class="note" style="left:${3+i*6}%;font-size:${22+(i*7)%26}px;animation-delay:${((i*37)%30)/10}s;animation-duration:${2.6+(i%4)*.5}s">❤️</span>`).join("")}<p>Furkan ❤️ Ramo</p>`;
     document.body.appendChild(ov);
     const mel=[523,659,784,659,880,784,659,523,587,698,880,698,988,880,784,659,523,659,784,1047];
     mel.forEach((f,i)=>setTimeout(()=>{if(on)cdBeep(f,.22)},i*320));
