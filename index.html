@@ -231,8 +231,8 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 @keyframes pop{50%{transform:scale(1.18)}}
 /* kelime */
 .wgrid{display:grid;grid-template-rows:repeat(6,auto);gap:6px;max-width:330px;margin:0 auto}
-.wrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.wrow div{aspect-ratio:1;border:2px solid #ffffff40;border-radius:8px;display:grid;place-items:center;font-size:clamp(20px,7vw,30px);font-weight:800}
+.wrow{display:grid;grid-template-columns:repeat(var(--wl,5),minmax(0,1fr));gap:6px}
+.wrow div{aspect-ratio:1;border:2px solid #ffffff40;border-radius:8px;display:grid;place-items:center;font-size:clamp(18px,6.5vw,30px);font-weight:800}
 .wrow div.f{border-color:#fff;animation:tap .1s}
 @keyframes tap{50%{transform:scale(1.1)}}
 .wrow .ok,.kb .ok{background:#3ddc97;border-color:#3ddc97;color:#0b2a1c}
@@ -246,8 +246,10 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .kb{margin-top:14px;display:grid;gap:6px;max-width:520px;margin-inline:auto}
 .kb .r{display:flex;gap:4px;justify-content:center}
-.kb button{flex:1;min-width:0;min-height:48px;padding:0;border-radius:8px;background:#dfe4f5;color:#1a1a1a;font-size:16px}
-.kb button.w{flex:1.6;font-size:13px}
+.kb button{flex:1;min-width:0;min-height:58px;padding:0;border-radius:9px;background:#dfe4f5;color:#1a1a1a;font-size:21px;font-weight:700}
+.wenter{display:block;width:100%;max-width:520px;margin:12px auto 0;min-height:56px;background:#3ddc97!important;color:#0b2a1c!important;font-size:22px;font-weight:900;letter-spacing:.05em;box-shadow:0 5px 0 #1f8a5a}
+#solo .ctl .wnew{background:#ffd23f;color:#1a1a1a;margin-top:18px;min-width:200px}
+.kb button.w{flex:1.6;font-size:22px}
 /* hafıza */
 .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:0 auto}
 .mem button{aspect-ratio:1;border-radius:14px;background:#ffd23f;padding:8%;min-height:0;box-shadow:0 4px 0 #0003}
@@ -620,7 +622,7 @@ const CLV={k:"Kolay",o:"Orta",z:"Zor",u:"Usta"};
 const LIST=[
  {k:"story",t:"Başkan sensin!",d:"Hayali bir ülkenin başkanısın. Zor kararlar, mini oyunlar, komşularla dalaşma ve savaş! Halkı, hazineyi, orduyu ve diplomasiyi dengede tut, cebini de unutma.",b:()=>{const s=store.get("story-best",null);return s===null?"Rekor: henüz yok":`Rekor: ${s} puan`},run:runStory},
  {k:"facts",t:"İlginç bilgiler",d:"Ortamda hava atmalık şaşırtıcı bilgiler: hayvanlar, uzay, tarih, Türkiye ve daha fazlası.",b:()=>`Okunan: ${store.get("facts-seen",[]).length}/${FACTS.length}`,run:runFacts},
- {k:"word",t:"Kelime bul",d:"5 harfli gizli kelimeyi 6 denemede bul. Renkler ipucu verir.",b:()=>`Seri: ${store.get("w-streak",0)} · Kazanılan: ${store.get("w-won",0)}`,run:runWord},
+ {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 3 harfle başlar, seviye atladıkça 7 harfe kadar çıkar.",b:()=>`Seviye: ${store.get("w-lv",1)} · Seri: ${store.get("w-streak",0)} · Kazanılan: ${store.get("w-won",0)}`,run:runWord},
  {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları tahtaya yerleştir, satır ve sütunları doldurup patlat. Her 250 puanda seviye atla, tahta komple patlasın!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
@@ -695,29 +697,34 @@ function run2048(){
 
 // ---------- Kelime bul ----------
 const WORDS="KALEM KİTAP ARABA ELMAS BAHÇE DENİZ GÜNEŞ ÇİÇEK KAPAK KAŞIK TABAK ÇORBA KÖPEK TAVUK HOROZ BALIK ASLAN ZEBRA PANDA KOYUN TİLKİ ŞEHİR KÖPRÜ SINIF DOLAP DUVAR YATAK LAMBA ŞEKER ÇİLEK KİRAZ ARMUT LİMON KAVUN BİBER SOĞAN MARUL EKMEK SİMİT BÖREK KEBAP DÖNER PİLAV AYRAN KAHVE SALÇA TURŞU HELVA LOKUM MANTI BEYAZ SİYAH YEŞİL PEMBE GÜMÜŞ ALTIN BAKIR DEMİR TAHTA KAĞIT BULUT ORMAN NEHİR TARLA ÇAYIR TERZİ HAKİM ASKER POLİS ÇOBAN KASAP SEPET MAKAS DÜĞME ÇANTA CEKET ŞAPKA ÇORAP KEMER YÜZÜK KOLYE DUDAK KULAK BURUN SABAH AKŞAM HAFTA YARIN BUGÜN ŞUBAT NİSAN MAYIS EYLÜL KASIM MÜZİK ŞARKI DAVUL GİTAR RESİM ROMAN HABER RADYO KARGA SERÇE BÖCEK YUNUS MİDYE MASAL KOMŞU TORUN KUZEN GELİN DAMAT BEBEK ÇOCUK İNSAN DÜNYA ROKET VAPUR TAKSİ MOTOR YOLCU BİLET ÇADIR DUMAN KÖMÜR ÇEKİÇ BETON TUĞLA KİREÇ HAVUZ SALON BANYO FİDAN TOHUM ÇİMEN SÖĞÜT KAVAK ÇINAR CEVİZ BADEM İNCİR TATLI TUZLU GÜZEL MUTLU HUZUR SEVGİ KORKU CESUR HIZLI YAVAŞ BÜYÜK KÜÇÜK DERİN GENİŞ SICAK SOĞUK ISLAK TEMİZ KİRLİ".split(" ").filter(w=>[...w].length===5);
+// seviyeye göre kelime uzunluğu: 3, 4, 5, 6, 7 harf; sonra 5-6-7 karışık
+const WBY={3:"ARI ADA ANA ARA ATA AYI BAL BAŞ BEL BEZ BOY BUZ CAN CAM ÇAY ÇAM ÇİT DAĞ DEV DİL DİŞ DİZ DUT FİL GAZ GÖL GÖZ GÜL GÜN HAN HAP KAR KAŞ KAZ KEK KIZ KİL KOL KÖK KUM KUŞ KÜP LAF MAL MOR MUM NAR NOT OYA PİL PUL RAF RUH SAÇ SAP SAZ SES SIR SİS SOY SÜT ŞAL ŞİŞ TAÇ TAŞ TAT TEL TEN TER TOP TOZ TUZ TÜY YAĞ YAŞ YAZ YEL YOL YÜZ ZAR ZİL".split(" "),4:"ADAM AĞAÇ AİLE AKIL ALEV ARKA AYAK BABA BACA BİNA BOYA ÇATI ÇİVİ DERE DOST EKİM EKİN ELMA EMEK EŞEK FARE GECE GEMİ HALI HAVA İNEK İPEK KAPI KASA KAZA KEDİ KİRA KOVA KUZU KURT KUTU KUPA LALE LİSE MASA MAVİ MİDE NANE NİNE OCAK ODUN OKUL OYUN PARA PERİ PİDE PİRE SAAT SALI SARI SOBA TAVA TEPE TOKA TOST TURP UÇAK UMUT ÜZÜM VAZO YAKA YAZI YELE YUVA ZEKA KAYA KASE DEVE TAKI SÜRÜ EKŞİ".split(" "),5:WORDS,6:"BARDAK BAYRAK ELBİSE FINDIK FISTIK GÖZLÜK HAYVAN HEDİYE KAPLAN KARTAL KOLTUK LAHANA MAYMUN MUTFAK PEYNİR PİYANO SANDIK SİNCAP TAVŞAN TEMMUZ TOPRAK YAPRAK YASTIK YILDIZ YORGAN ZEYTİN KARPUZ KAYISI BALKON DEFTER DOKTOR DÜKKAN GÖMLEK KAYNAK KAYMAK MANTAR MEKTUP SALATA SÜTLAÇ TAKVİM TERLİK YOĞURT ÇİFTÇİ BAKKAL KAVŞAK KUYRUK KASABA ORKİDE PİRİNÇ DEPREM SİNEMA ZÜRAFA KUAFÖR HEYKEL PİKNİK TİMSAH".split(" "),7:"ANAHTAR BULMACA DOMATES KELEBEK KİTAPÇI ORMANCI PATATES TELEFON BİSKÜVİ FIRTINA İSPANAK KIRMIZI PAPATYA TARHANA TURUNCU ÇEKMECE ŞEMSİYE PAZARCI MAKARNA ÖĞRENCİ ÇAMAŞIR PENCERE KARINCA BAKLAVA HASTANE HAZİRAN TİYATRO KANGURU EKMEKÇİ BALIKÇI FIRINCI DİNOZOR YUMURTA BEZELYE KESTANE ŞEFTALİ PAPAĞAN".split(" ")};
+const wLenOf=lv=>lv<=5?lv+2:[5,6,7][rnd(3)];
 function runWord(){
-  const ui=screen("Kelime bul",[["Seri","s1",store.get("w-streak",0)],["Kazanılan","s2",store.get("w-won",0)]]);
+  let wlv=Math.max(1,store.get("w-lv",1)|0),L=5;
+  const ui=screen("Kelime bul",[["Seviye","s3",wlv],["Seri","s1",store.get("w-streak",0)],["Kazanılan","s2",store.get("w-won",0)]]);
   const ALPH="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",ROWS=["ERTYUIOPĞÜ","ASDFGHJKLŞİ","ZCVBNMÖÇ"];
   let ans,rows,cur,done,ks,anim;
-  ui.area.innerHTML=`<div class="wgrid" id="wg"></div><div class="kb" id="kb"></div>`;
-  const wg=ui.area.querySelector("#wg"),kb=ui.area.querySelector("#kb");
-  function score(gs){const a=[...ans],r=Array(5).fill("no"),left={};
+  ui.area.innerHTML=`<div class="wgrid" id="wg"></div><div class="kb" id="kb"></div><button class="btn big wenter" id="wEnter">GİR</button>`;
+  const wg=ui.area.querySelector("#wg"),kb=ui.area.querySelector("#kb");ui.area.querySelector("#wEnter").onclick=()=>key("ENTER");
+  function score(gs){const a=[...ans],r=Array(L).fill("no"),left={};
     a.forEach((c,i)=>{if(gs[i]===c)r[i]="ok";else left[c]=(left[c]||0)+1});
     gs.forEach((c,i)=>{if(r[i]!=="ok"&&left[c]){r[i]="in";left[c]--}});return r}
-  function drawGrid(){wg.innerHTML=rows.map((r,i)=>`<div class="wrow" data-r="${i}">${[0,1,2,3,4].map(j=>{const c=r.g[j]||"";return `<div class="${r.s&&!r.hide?r.s[j]:c?"f":""}">${c}</div>`}).join("")}</div>`).join("")}
-  function drawKb(){kb.innerHTML=ROWS.map((r,i)=>`<div class="r">${i===2?`<button class="w" data-k="ENTER">GİR</button>`:""}${[...r].map(c=>`<button data-k="${c}" class="${ks[c]||""}">${c}</button>`).join("")}${i===2?`<button class="w" data-k="DEL" aria-label="Sil">⌫</button>`:""}</div>`).join("")}
+  function drawGrid(){wg.style.maxWidth=Math.min(66*L,430)+"px";wg.style.setProperty("--wl",L);wg.innerHTML=rows.map((r,i)=>`<div class="wrow" data-r="${i}">${[...Array(L).keys()].map(j=>{const c=r.g[j]||"";return `<div class="${r.s&&!r.hide?r.s[j]:c?"f":""}">${c}</div>`}).join("")}</div>`).join("")}
+  function drawKb(){kb.innerHTML=ROWS.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-k="${c}" class="${ks[c]||""}">${c}</button>`).join("")}${i===2?`<button class="w" data-k="DEL" aria-label="Sil">⌫</button>`:""}</div>`).join("")}
   function setCell(rw,j){const cell=wg.querySelector(`[data-r="${rw}"]`).children[j],c=rows[rw].g[j]||"";cell.textContent=c;cell.className=c?"f":""}
   async function submit(){
     const r=rows[cur],rw=cur;
     r.s=score(r.g);r.hide=true;anim=true;drawGrid();
     const cells=wg.querySelector(`[data-r="${rw}"]`).children;
-    for(let j=0;j<5;j++){cells[j].classList.add("flip");await wait(180);cells[j].className=r.s[j]+" flip";SND.fx(r.s[j]==="ok"?"pick":"flip",j);await wait(60)}
+    for(let j=0;j<L;j++){cells[j].classList.add("flip");await wait(180);cells[j].className=r.s[j]+" flip";SND.fx(r.s[j]==="ok"?"pick":"flip",j);await wait(60)}
     r.hide=false;anim=false;
     r.g.forEach((c,i)=>{const s=r.s[i],o=ks[c];if(s==="ok"||(s==="in"&&o!=="ok")||!o)ks[c]=s});
     drawKb();
     if(r.s.every(x=>x==="ok")){
       done=true;store.set("w-won",store.get("w-won",0)+1);store.set("w-streak",store.get("w-streak",0)+1);
-      ui.msg(`Bildin! ${rw+1}. denemede buldun.`);wg.querySelector(`[data-r="${rw}"]`).classList.add("won");SND.fx("win");confetti();
+      wlv++;store.set("w-lv",wlv);ui.set("s3",wlv);
+      ui.msg(`Bildin! ${rw+1}. denemede buldun. ${wlv<=5?`Sıradaki seviye: ${wlv+2} harf.`:wlv===6?"Son seviyeye ulaştın! Artık 5-6-7 harf karışık.":"Sıradaki kelime hazır."}`);wg.querySelector(`[data-r="${rw}"]`).classList.add("won");SND.fx("win");confetti();
     } else if(rw===5){done=true;store.set("w-streak",0);ui.msg(`Bilemedin. Kelime: ${ans}`);SND.fx("lose")}
     else{cur++;ui.msg("")}
     ui.set("s1",store.get("w-streak",0));ui.set("s2",store.get("w-won",0));
@@ -726,14 +733,14 @@ function runWord(){
     if(done||anim)return;const r=rows[cur];
     if(k==="DEL"){if(r.g.length){r.g.pop();setCell(cur,r.g.length);SND.fx("del")}return}
     if(k==="ENTER"){
-      if(r.g.length<5){ui.msg("5 harf yazmalısın.");SND.fx("bad");const e=wg.querySelector(`[data-r="${cur}"]`);e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");return}
+      if(r.g.length<L){ui.msg(`${L} harf yazmalısın.`);SND.fx("bad");const e=wg.querySelector(`[data-r="${cur}"]`);e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");return}
       submit();return;
     }
-    if(ALPH.includes(k)&&r.g.length<5){r.g.push(k);setCell(cur,r.g.length-1);ui.msg("");SND.fx("key")}
+    if(ALPH.includes(k)&&r.g.length<L){r.g.push(k);setCell(cur,r.g.length-1);ui.msg("");SND.fx("key")}
   }
   kb.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)key(b.dataset.k)});
-  function start(){ans=WORDS[rnd(WORDS.length)];rows=Array.from({length:6},()=>({g:[],s:null}));cur=0;done=false;anim=false;ks={};ui.msg("Yeşil: harf doğru yerde. Sarı: harf var ama başka yerde. Koyu: harf yok.");drawGrid();drawKb()}
-  ui.ctl.innerHTML=`<button class="btn">Yeni kelime</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
+  function start(){L=wLenOf(wlv);const pool=WBY[L];ans=pool[rnd(pool.length)];rows=Array.from({length:6},()=>({g:[],s:null}));cur=0;done=false;anim=false;ks={};ui.msg(`Seviye ${wlv}: ${L} harfli kelime. Yeşil: doğru yerde, sarı: var ama başka yerde, koyu: yok.`);drawGrid();drawKb()}
+  ui.ctl.innerHTML=`<button class="btn wnew">Yeni kelime</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   stop=onKey(e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Enter"){e.preventDefault();key("ENTER")}else if(e.key==="Backspace")key("DEL");else if(e.key.length===1)key(e.key.toLocaleUpperCase("tr-TR"))});
   start();
 }
