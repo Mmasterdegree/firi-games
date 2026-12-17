@@ -529,6 +529,7 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .blk-wrap.mega{animation:megash 1.2s}
 @keyframes megash{0%,100%{transform:none}10%{transform:translate(-9px,6px) scale(1.04)}20%{transform:translate(9px,-6px)}30%{transform:translate(-7px,4px) scale(1.02)}45%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(2px,-1px)}}
 .blk-wrap.mega .blk{animation:bflash 1.2s}
+.volhint{text-align:center;font-size:12.5px;color:#ffffffa6;background:#ffffff12;border-radius:99px;padding:5px 12px;margin:-2px auto 10px;max-width:max-content}
 </style>
 <div id="solo" hidden></div>
 <script>
@@ -705,7 +706,7 @@ function confetti(){
 
 function screen(title,stats){
   stop&&stop();stop=null;
-  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Oyunlar</button><h2>${title}</h2>${sndBar()}</div><div class="stat" id="sStat">${stats.map(([l,id,v])=>`<div><small>${l}</small><span id="${id}">${v}</span></div>`).join("")}</div><div class="msg" id="sMsg"></div><div class="area" id="sArea"></div><div class="ctl" id="sCtl"></div>`;
+  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Oyunlar</button><h2>${title}</h2>${sndBar()}</div><div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div><div class="stat" id="sStat">${stats.map(([l,id,v])=>`<div><small>${l}</small><span id="${id}">${v}</span></div>`).join("")}</div><div class="msg" id="sMsg"></div><div class="area" id="sArea"></div><div class="ctl" id="sCtl"></div>`;
   S.querySelector("#sBack").onclick=()=>{SND.fx("tap");menu()};wireSnd();S.scrollTop=0;
   return {area:S.querySelector("#sArea"),ctl:S.querySelector("#sCtl"),msg:t=>S.querySelector("#sMsg").textContent=t||"",set:(id,v)=>{const e=S.querySelector("#"+id);if(e)e.textContent=v}};
 }
@@ -744,7 +745,7 @@ const LIST=[
 ];
 function menu(){
   stop&&stop();stop=null;
-  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${sndBar()}</div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
+  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${sndBar()}</div><div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   S.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{SND.fx("tap");LIST.find(g=>g.k===b.dataset.g).run()});
   S.scrollTop=0;
