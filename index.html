@@ -541,6 +541,17 @@ const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let stop=null,isOpen=false;
 
+// iPhone sessiz moddayken de oyun sesleri ve müzik çalsın (kapatmak isteyen ayarlardan kapatır)
+(()=>{
+  const unlock=()=>{
+    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+    if(!navigator.audioSession&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
+      try{const a=new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==");a.loop=true;a.setAttribute("playsinline","");a.volume=0.01;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch{}
+    }
+    removeEventListener("pointerdown",unlock,true);removeEventListener("keydown",unlock,true);
+  };
+  addEventListener("pointerdown",unlock,true);addEventListener("keydown",unlock,true);
+})();
 // ---------- ses: dosya yok, efektler ve müzik tarayıcıda üretilir ----------
 const VOLS=[.1,.45,1.6],RVOLS=[.12,.5,1];
 const SND={ctx:null,out:null,mus:null,sfx:store.get("sfx",true),vol:Math.min(3,Math.max(1,store.get("vol",2)|0||2)),
