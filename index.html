@@ -196,6 +196,16 @@ button.mmb:active{transform:scale(.97)}
   #partyBtn{background:linear-gradient(135deg,#ff4f81,#ff8f2e)}
   #soloBtn{background:linear-gradient(135deg,#8a4cff,#29c7e0)}
   .credit{text-align:center;color:#ffffff66;font-size:13px;margin:26px 0 6px}
+  .instbtn{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;min-height:54px;border-radius:18px;background:#fff;color:#1d3bb8;font-weight:900;font-size:18px;box-shadow:0 5px 0 #0003;margin:2px 0 8px;animation:ipulse 2s ease-in-out infinite}
+  .instbtn span{font-size:24px}.instbtn small{display:block;width:100%;font-size:12px;font-weight:600;color:#5a6084;margin-top:-6px}
+  @keyframes ipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .instsh[hidden],.instbtn[hidden]{display:none}
+  .instsh{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+  .instc{background:#fff;color:#111426;border-radius:22px 22px 0 0;padding:16px 18px calc(60px + env(safe-area-inset-bottom));width:100%;max-width:560px;text-align:left}
+  .instc ol{margin:8px 0 0;padding-left:22px;font-size:17px;line-height:1.6}.instc li b{color:#1d3bb8}
+  .instc .tip{background:#fff3c4;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+  .instar{position:fixed;bottom:8px;left:50%;margin-left:-20px;font-size:40px;color:#ffd23f;text-shadow:0 2px 6px #000;animation:iar 1s ease-in-out infinite}
+  @keyframes iar{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
   .nbBack{background:#ffd23f;color:#1a1a1a;font-weight:800;border-radius:12px;padding:8px 14px;box-shadow:0 4px 0 #c99a00;margin:0 0 12px}
   </style>
   <div class="fl" aria-hidden="true"><span style="left:6%;top:12%">🎲</span><span style="left:82%;top:9%;animation-delay:-2s">🃏</span><span style="left:12%;top:58%;animation-delay:-4s">⭐</span><span style="left:86%;top:52%;animation-delay:-1s">🎉</span><span style="left:48%;top:86%;animation-delay:-3s">🍀</span><span style="left:70%;top:30%;animation-delay:-5s">😂</span><span style="left:24%;top:32%;animation-delay:-6s">🎯</span></div>
@@ -205,7 +215,13 @@ button.mmb:active{transform:scale(.97)}
     <p class="wsub">Telefonlar elde, eğlence başlasın!</p>
     <button class="bigch" type="button" id="partyBtn"><span class="ic">🎉</span><span><b>Parti oyunları</b><small>Arkadaşlarınla, herkes kendi telefonundan: Meme savaşı, Vampir köylü, Imposter…</small></span></button>
     <button class="bigch" type="button" id="soloBtn"><span class="ic">🎮</span><span><b>Tek başına oyna</b><small>Bulmaca, Pasaparola, Blok patlat, Başkan sensin ve daha fazlası</small></span></button>
+    <button class="instbtn" type="button" id="instBtn" hidden><span>📲</span> Ana ekrana ekle <small>uygulama gibi açılsın</small></button>
   </div>
+  <div class="instsh" id="instSh" hidden><div class="instc">
+    <button class="btn ghost mini" id="instX" style="float:right">Kapat</button>
+    <h3 style="margin:4px 0 6px">📲 Ana ekrana ekle</h3>
+    <div id="instBody"></div>
+  </div><div class="instar" id="instAr">⬇</div></div>
   <div class="card" id="partyCard" hidden>
     <button class="btn mini nbBack" type="button" id="nbBack">← Geri</button>
     <h2 id="nbTitle">🎉 Parti oyunları</h2>
@@ -3010,12 +3026,32 @@ function nbErr(t){const e=$("nbErr");e.textContent=t||"";e.hidden=!t}
 function setupBox(){
   $("nbLogo").innerHTML=heroArt;
   $("soloBtn").onclick=()=>window.firiSolo&&firiSolo.open();
+  setupInstall();
   const showParty=v=>{$("welcome").hidden=v;$("partyCard").hidden=!v;window.scrollTo(0,0)};
   $("partyBtn").onclick=()=>{showParty(true);setTimeout(()=>{if(!$("nameIn").value)$("nameIn").focus()},50)};
   $("nbBack").onclick=()=>showParty(false);
   if(CODE){showParty(true);$("nbBack").hidden=true}
   $("nameIn").value=me.name||"";
   if(CODE){$("codeRow").hidden=true;$("newBtn").hidden=true;$("nbTitle").textContent=`${CODE} odasına katıl`;$("nbSub").textContent="Adını yaz ve gir. Hesap gerekmez.";$("goBtn").textContent="Oyuna gir"}
+}
+// ---------- ana ekrana ekle ----------
+let instEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;const b=$("instBtn");if(b)b.hidden=false});
+addEventListener("appinstalled",()=>{instEvt=null;const b=$("instBtn");if(b)b.hidden=true;flash("Eklendi! Artık ana ekrandan açabilirsin.")});
+function setupInstall(){
+  const ua=navigator.userAgent,standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(standalone)return;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/.test(ua),inApp=/Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
+  const b=$("instBtn");if(ios||android||instEvt)b.hidden=false;
+  const sheet=html=>{$("instBody").innerHTML=html;$("instSh").hidden=false;$("instAr").hidden=!ios||inApp};
+  $("instX").onclick=()=>{$("instSh").hidden=true};$("instSh").onclick=e=>{if(e.target.id==="instSh")$("instSh").hidden=true};
+  b.onclick=async()=>{
+    if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);instEvt=null;if(r&&r.outcome==="accepted")b.hidden=true;return}
+    if(inApp){sheet(`<p style="font-size:17px;margin:0">Bu sayfa bir uygulamanın içinde açıldı. Önce sağ üstteki <b>•••</b> menüsünden <b>${ios?"Safari'de aç":"Tarayıcıda aç"}</b> de, sonra bu düğmeye tekrar bas.</p>`);return}
+    if(ios)sheet(`<ol><li>Alttaki <b>Paylaş</b> düğmesine dokun <span style="font-size:20px">⬆️</span><br><small style="color:#5a6084">Görmüyorsan önce <b>•••</b> düğmesine, sonra <b>Paylaş</b>'a dokun.</small></li><li>Listeyi biraz kaydır, <b>Ana Ekrana Ekle</b> ➕ seçeneğine dokun.</li><li>Sağ üstteki <b>Ekle</b>'ye bas. Bitti! 🎉</li></ol><div class="tip">Simge, sincaplı FİRİ GAMES logosuyla ana ekranında uygulama gibi durur.</div>`);
+    else sheet(`<ol><li>Sağ üstteki <b>⋮</b> menüsüne dokun.</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b> seçeneğine dokun.</li><li><b>Ekle / Yükle</b> de. Bitti! 🎉</li></ol>`);
+  };
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
 }
 function takeName(){const v=$("nameIn").value.trim().slice(0,18);if(!v){nbErr("Önce adını yaz.");return false}me.name=v;ls.set("og-me",me);return true}
 function go(code,hub){
