@@ -7,14 +7,14 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7727739627850435" crossorigin="anonymous"></script>
 <title>FİRİ GAMES | Online parti oyunları: Sen Ne Yapardın, Vampir Köylü, Imposter, Bilgi Yarışması</title>
 <meta name="description" content="FİRİ GAMES: arkadaşlarınla aynı ortamda, herkes kendi telefonundan oynasın. Sen ne yapardın?, Vampir Köylü, Imposter (yalancı kim?), bilgi yarışması, tahmin yarışması ve Kim daha çok? Ücretsiz, üyelik yok, link ya da QR kodla katıl. Tek başına: satranç, sudoku, 2048, kelime oyunları.">
-<link rel="canonical" href="https://firi-games.netlify.app/">
+<link rel="canonical" href="https://firigames.net/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FİRİ GAMES">
 <meta property="og:title" content="FİRİ GAMES | Arkadaşlarla telefondan parti oyunları">
 <meta property="og:description" content="Vampir Köylü, Imposter, bilgi yarışması ve daha fazlası. Ücretsiz, üyelik yok: oda kur, linki at, oynamaya başla.">
-<meta property="og:url" content="https://firi-games.netlify.app/">
-<meta property="og:image" content="https://firi-games.netlify.app/icon-512.png">
+<meta property="og:url" content="https://firigames.net/">
+<meta property="og:image" content="https://firigames.net/icon-512.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="FİRİ GAMES">
@@ -4449,7 +4449,7 @@ function setupInstall(){
     if(ios)sheet(`<ol><li>Alttaki <b>Paylaş</b> düğmesine dokun <span style="font-size:20px">⬆️</span><br><small style="color:#5a6084">Görmüyorsan önce <b>•••</b> düğmesine, sonra <b>Paylaş</b>'a dokun.</small></li><li>Listeyi biraz kaydır, <b>Ana Ekrana Ekle</b> ➕ seçeneğine dokun.</li><li>Sağ üstteki <b>Ekle</b>'ye bas. Bitti! 🎉</li></ol><div class="tip">Simge, sincaplı FİRİ GAMES logosuyla ana ekranında uygulama gibi durur.</div>`);
     else sheet(`<ol><li>Sağ üstteki <b>⋮</b> menüsüne dokun.</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b> seçeneğine dokun.</li><li><b>Ekle / Yükle</b> de. Bitti! 🎉</li></ol>`);
   };
-  const sb=$("shareBtn"),URL0="https://firi-games.netlify.app/";
+  const sb=$("shareBtn"),URL0="https://firigames.net/";
   sb.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(URL0);ok=true}catch{}
     if(!ok){try{const t=document.createElement("textarea");t.value=URL0;t.setAttribute("readonly","");t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove()}catch{}}
     sb.classList.toggle("ok",ok);sb.innerHTML=ok?"✓ Kopyalandı! <small>Şimdi WhatsApp'a yapıştırıp gönderebilirsin</small>":`Kopyalanamadı <small>${URL0}</small>`;

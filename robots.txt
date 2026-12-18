@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://firi-games.netlify.app/sitemap.xml
+Sitemap: https://firigames.net/sitemap.xml
