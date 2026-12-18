@@ -22,7 +22,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1d3bb8">
-<meta name="firi-v" content="20261218144640">
+<meta name="firi-v" content="20261218150602">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M27%2050C14%2053%203%2045%204%2032C5%2021%2013%2016%2011%209C10%205%2014%202%2018%204C27%208%2031%2018%2028%2027C26%2033%2029%2037%2033%2040Z%22%20fill%3D%22%23c9661f%22/%3E%3Cpath%20d%3D%22M25%2046C15%2048%208%2042%208%2033C9%2025%2015%2021%2015%2014C15%2011%2017%209%2019%2010C25%2014%2027%2021%2025%2028C23%2034%2026%2038%2030%2041Z%22%20fill%3D%22%23f08a3c%22/%3E%3Cellipse%20cx%3D%2237%22%20cy%3D%2245%22%20rx%3D%2212%22%20ry%3D%2214%22%20fill%3D%22%23e07a2e%22/%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2247%22%20rx%3D%227%22%20ry%3D%229.5%22%20fill%3D%22%23fbd9b0%22/%3E%3Cpath%20d%3D%22M34%2016L36%206L41%2014Z%22%20fill%3D%22%23c9661f%22/%3E%3Cpath%20d%3D%22M35.6%2014.5L36.6%209.5L39%2013.6Z%22%20fill%3D%22%23f6b98a%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2224%22%20r%3D%2210.5%22%20fill%3D%22%23e07a2e%22/%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2227.5%22%20rx%3D%226%22%20ry%3D%224.6%22%20fill%3D%22%23fbd9b0%22/%3E%3Ccircle%20cx%3D%2255.3%22%20cy%3D%2226.4%22%20r%3D%221.9%22%20fill%3D%22%233b1d0c%22/%3E%3Ccircle%20cx%3D%2245.5%22%20cy%3D%2221.5%22%20r%3D%222.4%22%20fill%3D%22%231a0f08%22/%3E%3Ccircle%20cx%3D%2246.3%22%20cy%3D%2220.7%22%20r%3D%22.8%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M49%2031Q51%2032.5%2053%2031%22%20stroke%3D%22%233b1d0c%22%20stroke-width%3D%221%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2046Q54%2042%2056%2037%22%20stroke%3D%22%231f8a3a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20fill%3D%22%232fbf5a%22%20stroke%3D%22%231f8a3a%22%20stroke-width%3D%22.8%22%3E%3Ccircle%20cx%3D%2253.4%22%20cy%3D%2234.3%22%20r%3D%223.1%22/%3E%3Ccircle%20cx%3D%2258.8%22%20cy%3D%2234.3%22%20r%3D%223.1%22/%3E%3Ccircle%20cx%3D%2253.4%22%20cy%3D%2239.7%22%20r%3D%223.1%22/%3E%3Ccircle%20cx%3D%2258.8%22%20cy%3D%2239.7%22%20r%3D%223.1%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2256.1%22%20cy%3D%2237%22%20r%3D%221.2%22%20fill%3D%22%231f8a3a%22/%3E%3Cellipse%20cx%3D%2249.5%22%20cy%3D%2243.5%22%20rx%3D%223.2%22%20ry%3D%222.4%22%20fill%3D%22%23c9661f%22/%3E%3Cellipse%20cx%3D%2245%22%20cy%3D%2257.5%22%20rx%3D%224.5%22%20ry%3D%222.2%22%20fill%3D%22%23c9661f%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="FİRİ GAMES: arkadaşlarla aynı odada, herkesin kendi telefonundan oynadığı parti oyunları: Imposter (yalancı kim) kelime oyunu, herkesin aynı anda cevapladığı bilgi yarışması, en yakın sayıyı tahmin etme yarışması, gizli oylamalı Kim Daha Çok vampir, doktor, avcı, gözcü rolleriyle Vampir Köylü; ayrıca tek kişilik satranç, kelime bulmaca, kelime avı, 2048, sudoku, hafıza kartları ve yılan oyunları. Bir yönetici oyunu seçer ve turları başlatır; sonunda sıralama ve sonuçlar çıkar. Spyfall, Kahoot ve Most Likely To benzeri.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -475,6 +475,21 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .hlbig.go{transition:all .55s cubic-bezier(.5,0,.3,1);animation:none}
 #solo .whint span.pend{color:transparent}
 @media (prefers-reduced-motion:reduce){#solo .mwin h1,#solo .mwin .bd{animation:none}#solo .fswipe span{animation:none}}
+/* kaybettin ekranı */
+#solo .lose{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b0f2bcc;animation:adin .3s ease-out}
+#solo .lose .lbx{position:relative;background:#fff;color:#111426;border-radius:28px;padding:22px 20px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 0 #0004,0 20px 60px #0008;animation:lbin .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes lbin{from{transform:translateY(60px) scale(.8);opacity:0}}
+#solo .lose .lface{position:relative;display:inline-block;font-size:84px;line-height:1;animation:lsad 1.6s ease-in-out infinite}
+@keyframes lsad{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(3px)}}
+#solo .lose .lface::after{content:"";position:absolute;left:30%;top:58%;width:10px;height:14px;background:#4fb3ff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:ltear 1.4s ease-in infinite;opacity:0}
+@keyframes ltear{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(46px) scale(1);opacity:0}}
+#solo .lose h1{margin:6px 0 2px;font-size:clamp(34px,10vw,44px);color:#e8243c;letter-spacing:.02em}
+#solo .lose .lsub{margin:0 0 6px;font-size:18px;font-weight:700;color:#5a6084}
+#solo .lose .rec{display:inline-block;background:#3ddc97;color:#06301d;font-weight:900;border-radius:99px;padding:5px 14px;margin:2px 0 6px}
+#solo .lose .lgo{margin:10px 0 14px;font-size:22px;font-weight:900;line-height:1.25;color:#1d3bb8;animation:lgo 1.1s ease-in-out infinite alternate}
+@keyframes lgo{from{transform:scale(1)}to{transform:scale(1.06)}}
+#solo .lose .btn{width:100%;margin-top:8px}
+@media (prefers-reduced-motion:reduce){#solo .lose .lface,#solo .lose .lgo{animation:none}}
 /* hikaye */
 .st-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:560px;margin:0 auto 10px}
 .st-bar{background:var(--bg2);border-radius:14px;padding:7px 8px}
@@ -878,6 +893,17 @@ function confetti(){
   document.body.appendChild(d);setTimeout(()=>d.remove(),3500);
 }
 
+// oyun bitince: üzgün yüz + "pes etmek yok, hadi bir daha!"
+function loseScreen(o){
+  o=o||{};const old=S.querySelector(".lose");if(old)old.remove();
+  const d=document.createElement("div");d.className="lose";
+  d.innerHTML=`<div class="lbx"><div class="lface">${o.rec?"🥲":"😢"}</div><h1>${o.title||"KAYBETTİN!"}</h1>${o.sub?`<p class="lsub">${o.sub}</p>`:""}${o.rec?`<span class="rec">🏆 Yeni rekor!</span>`:""}<p class="lgo">Ama pes etmek yok! 💪<br>Hadi bir daha!</p><button class="btn adyes" data-y>🔄 ${o.btn||"Tekrar dene"}</button><button class="btn ghost" data-n>Kapat</button></div>`;
+  S.appendChild(d);
+  d.onclick=e=>{
+    if(e.target.closest("[data-y]")){d.remove();SND.fx("tap");if(o.again)o.again();else{const b=[...S.querySelectorAll("#sCtl .btn")].find(b=>/Yeni oyun/.test(b.textContent));b&&b.click()}}
+    else if(e.target.closest("[data-n]")||e.target===d)d.remove()};
+}
+const loseLater=(o,ms)=>{const sa=S.querySelector("#sArea");setTimeout(()=>{if(sa&&sa.isConnected&&S.contains(sa))loseScreen(o)},ms||700)};
 // parçacık efekti (patlama, havai fişek)
 function fxBurst(parts,rings,flash,minF){
   const c=document.createElement("canvas"),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
@@ -1077,7 +1103,7 @@ function run2048(){
       addTile();
       if(score>store.get("2048",0))store.set("2048",score);
       ui.set("s1",score);ui.set("s2",store.get("2048",0));
-      if(!canMove()){over=true;SND.fx("lose");const end=()=>ui.msg(`Oyun bitti! Skorun: ${score}`);
+      if(!canMove()){over=true;SND.fx("lose");const end=()=>{ui.msg(`Oyun bitti! Skorun: ${score}`);loseLater({title:"OYUN BİTTİ!",sub:`Skorun: ${score}`})};
         if(undone||!hist.length)end();
         else{const sc0=score;adOffer({name:"2048-geri",title:"Hamle kalmadı! 😬",text:`Skorun: ${score}. Kısa bir reklam izle, son 3 hamleyi geri al ve devam et. Bu hak bir kez kullanılır.`,yes:"Reklam izle, 3 hamle geri al",
           onYes:()=>{if(!over||score!==sc0)return;undone=true;undo(3);SND.fx("found");ui.msg("3 hamle geri alındı, devam!")},onNo:end})}}
@@ -1171,7 +1197,7 @@ function runWord(){
       if(fin){drawBar(true);prog={lv:1,n:0};ui.msg(`Bildin! Son kelimeyi de buldun!`);nextT=setTimeout(()=>{if(alive)finalWin()},1300)}
       else if(lvUp){drawBar();ui.msg(`Bildin! ${passed}. seviye bitti!`);nextT=setTimeout(()=>{if(alive)levelUp(passed)},1300)}
       else{drawBar();ui.set("s1",`${prog.n+1}/${PER}`);ui.msg(`Bildin! ${rw+1}. denemede buldun. Bu seviyede ${PER-prog.n} kelime kaldı.`);SND.fx("win");confetti();nextT=setTimeout(()=>{if(alive)start()},2800)}
-    } else if(rw===5){done=true;store.set("w-streak",0);ui.msg(`Bilemedin. Kelime: ${ans}. Yeni kelime geliyor…`);SND.fx("lose");clearTimeout(nextT);nextT=setTimeout(()=>{if(alive)start()},3800)}
+    } else if(rw===5){done=true;store.set("w-streak",0);ui.msg(`Bilemedin. Kelime: ${ans}`);SND.fx("lose");clearTimeout(nextT);loseLater({title:"BİLEMEDİN!",sub:`Kelime: ${ans}`,btn:"Yeni kelime",again:()=>{if(alive)start()}},900)}
     else{cur++;ui.msg("")}
     ui.set("s2",store.get("w-won",0));
   }
@@ -1374,7 +1400,7 @@ function runSnake(){
   function turn(d){if(offering)return;
     if(paused){if(!d||(d===OPP[dir]&&snake.length>1))return;paused=false;alive=true;next=d;ui.msg("");loop=setTimeout(tick,220);return}
     if(!alive){if(d)start();return}if(d!==OPP[dir])next=d}
-  function finish(){if(score>store.get("snake",0)){store.set("snake",score);ui.set("s2",score);ui.msg(`Yeni rekor: ${score}! Tekrar oynamak için bir yön tuşuna bas.`);setTimeout(()=>{SND.fx("win");confetti()},400)}else ui.msg(`Çarptın! Skor: ${score}. Tekrar için bir yön tuşuna bas.`)}
+  function finish(){if(score>store.get("snake",0)){store.set("snake",score);ui.set("s2",score);ui.msg(`Yeni rekor: ${score}! Tekrar oynamak için bir yön tuşuna bas.`);setTimeout(()=>{SND.fx("win");confetti()},400);loseLater({title:"OYUN BİTTİ!",sub:`Skorun: ${score}`,rec:true},1200)}else{ui.msg(`Çarptın! Skor: ${score}. Tekrar için bir yön tuşuna bas.`);loseLater({sub:`Skorun: ${score}`},800)}}
   function placeFood(){let f;do f=[rnd(N),rnd(N)];while(snake.some(s=>s[0]===f[0]&&s[1]===f[1]));food=f}
   function tick(){
     dir=next;const h=[snake[0][0]+V[dir][0],snake[0][1]+V[dir][1]];
@@ -1467,7 +1493,7 @@ function runChess(){
     cb.innerHTML=out.join("");ui.set("s3",Math.ceil(game.history().length/2));
   }
   function status(){
-    if(game.in_checkmate()){over=true;const iWon=game.turn()!==me;if(iWon){const w=store.get("chess",{});w[lv]=(w[lv]||0)+1;store.set("chess",w);ui.msg(`Şah mat! Kazandın (${CLV[lv]}).`);SND.fx("win");confetti()}else{ui.msg("Şah mat! Bilgisayar kazandı.");SND.fx("lose")}return true}
+    if(game.in_checkmate()){over=true;const iWon=game.turn()!==me;if(iWon){const w=store.get("chess",{});w[lv]=(w[lv]||0)+1;store.set("chess",w);ui.msg(`Şah mat! Kazandın (${CLV[lv]}).`);SND.fx("win");confetti()}else{ui.msg("Şah mat! Bilgisayar kazandı.");SND.fx("lose");loseLater({sub:"Şah mat! Bilgisayar kazandı."},1200)}return true}
     if(game.in_draw()||game.in_stalemate()||game.in_threefold_repetition()){over=true;ui.msg(game.in_stalemate()?"Pat! Oyun berabere.":"Oyun berabere.");SND.fx("lose");return true}
     ui.msg(think?"Bilgisayar düşünüyor…":game.in_check()?"Şah! Şahını kurtar.":"Sıra sende.");return false;
   }
@@ -1587,7 +1613,7 @@ function runBlock(){
     if(tray.every(x=>!x))newTray();
     if(!L.n&&!lvUp&&!mega)drawBoard();drawTray();
     if(!tray.some(x=>x&&anyFit(x.sh))){over=true;const sc0=score;
-      const end=()=>{SND.fx("lose");ui.msg(`Yer kalmadı! Puanın: ${score}${score>=best&&score>0?" (yeni rekor!)":""}`)};
+      const end=()=>{SND.fx("lose");ui.msg(`Yer kalmadı! Puanın: ${score}${score>=best&&score>0?" (yeni rekor!)":""}`);loseLater({title:"YER KALMADI!",sub:`Puanın: ${score}`,rec:score>=best&&score>0})};
       setTimeout(()=>{if(!alive||score!==sc0||!over)return;
         if(revived){end();return}
         adOffer({name:"blok-devam",title:"Yer kalmadı! 😱",text:`Puanın: ${score}. Kısa bir reklam izle, tahta komple patlasın ve kaldığın yerden devam et. Bu hak bir kez kullanılır.`,yes:"Reklam izle, devam et",
@@ -1786,7 +1812,7 @@ function runPp(){
     Q.querySelector("#ppx").onclick=()=>rewardAd("pasaparola-sure",()=>{if(over||!wait)return;wait=false;ext=true;left=45;F.hidden=false;PS.hidden=false;PK.hidden=false;SND.fx("good");ui.msg("+45 saniye! Devam.");setTimeout(()=>{if(!over)ui.msg("")},1600);runT();show()})}
   function runT(){clearInterval(timer);lastT=Date.now();timer=setInterval(()=>{const n=Date.now();if(ppPaused){lastT=n;return}left-=(n-lastT)/1000;lastT=n;if(left<=0){left=0;timeUp()}const t=ui.area.querySelector("#ppt");if(t)t.textContent=mmss(Math.ceil(left));ui.set("s3",mmss(Math.ceil(left)))},250)}
   function end(){if(over)return;over=true;clearInterval(timer);const d=st.filter(x=>x==="ok").length;ring();Q.innerHTML=`<div style="text-align:center;width:100%"><b style="font-size:28px">${d} doğru!</b><br>${left<=0?"Süre doldu.":"Bütün harfler bitti."} Rekorun: ${Math.max(d,store.get("pp-best",0))}</div>`;
-    if(d>store.get("pp-best",0))store.set("pp-best",d);SND.fx(d>=15?"win":"lose");if(d>=15)confetti();F.hidden=true;PS.hidden=true;PK.hidden=true;
+    if(d>store.get("pp-best",0))store.set("pp-best",d);SND.fx(d>=15?"win":"lose");if(d>=15)confetti();else loseLater({title:"BU SEFER OLMADI!",sub:`${d} doğru bildin. 15 doğruya ulaşmaya çalış!`},1200);F.hidden=true;PS.hidden=true;PK.hidden=true;
     const miss=qs.map((q,i)=>st[i]!=="ok"?`<li><b>${q[0]}</b> ${q[1]}: <b>${q[2]}</b></li>`:"").join("");if(miss)ui.msg("");
     if(miss)Q.insertAdjacentHTML("beforeend",`<details style="margin-top:10px;width:100%"><summary>Bilinemeyenlerin cevapları</summary><ul class="ppm">${miss}</ul></details>`)}
   ui.area.querySelector("#ppok").onclick=()=>answer();ui.area.querySelector("#ppp").onclick=()=>pas();
@@ -1840,7 +1866,7 @@ function runMine(){
     try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160])}catch{}
     d.onclick=e=>{d.remove();if(e.target.closest("[data-y]")){SND.fx("tap");start()}};
   }
-  function lose(i){over=true;clearInterval(timer);cells[i].o=true;SND.fx("explode");try{navigator.vibrate&&navigator.vibrate([120,60,200])}catch{}ui.msg("Bom! Mayına bastın. Yeni oyun için alttaki düğmeye bas.");draw()}
+  function lose(i){over=true;clearInterval(timer);cells[i].o=true;SND.fx("explode");try{navigator.vibrate&&navigator.vibrate([120,60,200])}catch{}ui.msg("Bom! Mayına bastın. Yeni oyun için alttaki düğmeye bas.");draw();loseLater({title:"BOM! 💥",sub:"Mayına bastın."},1600)}
   function check(){if(openCount===W*H-M){over=true;clearInterval(timer);cells.forEach(c=>{if(c.m)c.f=true});const s=Math.floor((Date.now()-t0)/1000),b=store.get("mine",{});let rec=false;if(!b[lv]||s<b[lv]){b[lv]=s;store.set("mine",b);rec=true}best();ui.msg(rec?`Yeni rekor! ${mmss(s)}`:`Temizledin! ${mmss(s)}`);draw();mineWin(s,rec)}}
   function act(i,flag){
     if(over)return;const c=cells[i];
