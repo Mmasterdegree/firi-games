@@ -2901,7 +2901,7 @@ function numReveal(){
 }
 function quizNext(){
   if(G.i+1>=arr(G.qs).length){G={...G,ph:"end"};awardRank(rankList(G).map(x=>({p:x.p,k:x.s+"|"+x.t})));push();return}
-  const c3=G.id==="num";
+  const c3=false;// sonraki soruya geçişte geri sayım yok
   G={...G,i:G.i+1,o:shuffle([0,1,2,3]),ph:"q",st:Date.now()+(c3?C3:0),c3:c3?1:0,c:null,right:[]};push();
 }
 function mostReveal(){
@@ -3036,18 +3036,18 @@ const A={
       const dl=memeDeal(base,ids);
       G={...base,id:"meme",r:base.r+1,us:[...arr(base.us),...dl.sits].slice(-HS),pl:ids,nm,sits:dl.sits,hands:dl.hands,dk:dl.dk,rd:0,i:0,j:0,ph:"pick",sc:{},cnt:{},subs:[],pt:[],st:Date.now()};
     } else {
-      A.mostNext(ids,nm,base);return;
+      A.mostNext(ids,nm,base,true);return;
     }
     G={...G,t0:Date.now()};if(G.st)G.st=Date.now()+CD;
     push();
   },
-  mostNext(ids,nm,base){
+  mostNext(ids,nm,base,first){
     const pl=players();ids=Array.isArray(ids)?ids:pl.map(p=>p.pid);
     if(!nm||typeof nm!=="object"){nm={...obj(G.nm)};pl.forEach(p=>nm[p.pid]=p.name)}
     base=base||keep(G);
     let fr=MOST.map((_,i)=>i).filter(i=>!base.um.includes(i));if(!fr.length){fr=MOST.map((_,i)=>i);base.um=[]}
     const q=pick(fr);
-    G={...base,id:"most",r:base.r+1,um:[...base.um,q].slice(-HM),pl:ids,nm,q,ph:"vote",t:{},i:0,t0:Date.now()};push();
+    G={...base,id:"most",r:base.r+1,um:[...base.um,q].slice(-HM),pl:ids,nm,q,ph:"vote",t:{},i:0,t0:first===true?Date.now():0};push();
   },
   memeNext(){if(!G||G.id!=="meme"||G.ph!=="res")return;const rd=G.rd|0;if(rd+1>=MEMERND){G={...G,ph:"end",i:(G.i|0)+1};awardRank(memeRank(G).map(x=>({p:x.p,k:x.s+"|"+x.a})));push();return}G={...G,ph:"pick",rd:rd+1,i:(G.i|0)+1,j:0,subs:[],pt:[],st:Date.now()};push()},
   numNext(){if(G&&G.id==="num"&&G.ph==="ans")quizNext()},
@@ -3099,6 +3099,7 @@ function showCd(g){
   tick();cdIv=setInterval(tick,100);
 }
 function c3Check(g){
+  return;// tahmin yarışmasında ara geri sayımlar kapalı
   if(!g||g.id!=="num")return;
   const k=vk(g)+g.ph;if(c3Seen[k])return;c3Seen[k]=1;
   if(!(g.ph==="q"&&g.c3||g.ph==="ans"))return;
