@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1d3bb8">
-<meta name="firi-v" content="20261218095919">
+<meta name="firi-v" content="20261218100918">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M27%2050C14%2053%203%2045%204%2032C5%2021%2013%2016%2011%209C10%205%2014%202%2018%204C27%208%2031%2018%2028%2027C26%2033%2029%2037%2033%2040Z%22%20fill%3D%22%23c9661f%22/%3E%3Cpath%20d%3D%22M25%2046C15%2048%208%2042%208%2033C9%2025%2015%2021%2015%2014C15%2011%2017%209%2019%2010C25%2014%2027%2021%2025%2028C23%2034%2026%2038%2030%2041Z%22%20fill%3D%22%23f08a3c%22/%3E%3Cellipse%20cx%3D%2237%22%20cy%3D%2245%22%20rx%3D%2212%22%20ry%3D%2214%22%20fill%3D%22%23e07a2e%22/%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2247%22%20rx%3D%227%22%20ry%3D%229.5%22%20fill%3D%22%23fbd9b0%22/%3E%3Cpath%20d%3D%22M34%2016L36%206L41%2014Z%22%20fill%3D%22%23c9661f%22/%3E%3Cpath%20d%3D%22M35.6%2014.5L36.6%209.5L39%2013.6Z%22%20fill%3D%22%23f6b98a%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2224%22%20r%3D%2210.5%22%20fill%3D%22%23e07a2e%22/%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2227.5%22%20rx%3D%226%22%20ry%3D%224.6%22%20fill%3D%22%23fbd9b0%22/%3E%3Ccircle%20cx%3D%2255.3%22%20cy%3D%2226.4%22%20r%3D%221.9%22%20fill%3D%22%233b1d0c%22/%3E%3Ccircle%20cx%3D%2245.5%22%20cy%3D%2221.5%22%20r%3D%222.4%22%20fill%3D%22%231a0f08%22/%3E%3Ccircle%20cx%3D%2246.3%22%20cy%3D%2220.7%22%20r%3D%22.8%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M49%2031Q51%2032.5%2053%2031%22%20stroke%3D%22%233b1d0c%22%20stroke-width%3D%221%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M50%2046Q54%2042%2056%2037%22%20stroke%3D%22%231f8a3a%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20fill%3D%22%232fbf5a%22%20stroke%3D%22%231f8a3a%22%20stroke-width%3D%22.8%22%3E%3Ccircle%20cx%3D%2253.4%22%20cy%3D%2234.3%22%20r%3D%223.1%22/%3E%3Ccircle%20cx%3D%2258.8%22%20cy%3D%2234.3%22%20r%3D%223.1%22/%3E%3Ccircle%20cx%3D%2253.4%22%20cy%3D%2239.7%22%20r%3D%223.1%22/%3E%3Ccircle%20cx%3D%2258.8%22%20cy%3D%2239.7%22%20r%3D%223.1%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2256.1%22%20cy%3D%2237%22%20r%3D%221.2%22%20fill%3D%22%231f8a3a%22/%3E%3Cellipse%20cx%3D%2249.5%22%20cy%3D%2243.5%22%20rx%3D%223.2%22%20ry%3D%222.4%22%20fill%3D%22%23c9661f%22/%3E%3Cellipse%20cx%3D%2245%22%20cy%3D%2257.5%22%20rx%3D%224.5%22%20ry%3D%222.2%22%20fill%3D%22%23c9661f%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="FİRİ GAMES: arkadaşlarla aynı odada, herkesin kendi telefonundan oynadığı parti oyunları: Imposter (yalancı kim) kelime oyunu, herkesin aynı anda cevapladığı bilgi yarışması, en yakın sayıyı tahmin etme yarışması, gizli oylamalı Kim Daha Çok vampir, doktor, avcı, gözcü rolleriyle Vampir Köylü; ayrıca tek kişilik satranç, kelime bulmaca, kelime avı, 2048, sudoku, hafıza kartları ve yılan oyunları. Bir yönetici oyunu seçer ve turları başlatır; sonunda sıralama ve sonuçlar çıkar. Spyfall, Kahoot ve Most Likely To benzeri.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -296,6 +296,7 @@ button.mmb:active{transform:scale(.97)}
 <style>
 #solo{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:40px}
 body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
+#solo [hidden]{display:none!important}
 #solo .adov{position:fixed;inset:0;z-index:60;background:#0b0f2bdd;display:grid;place-items:center;padding:20px;animation:adin .2s ease-out}
 @keyframes adin{from{opacity:0}}
 #solo .adbox{background:#fff;color:#111426;border-radius:24px;padding:22px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px #0008}
@@ -845,7 +846,7 @@ const LIST=[
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
  {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu. Takılırsan reklam izleyip ipucu al. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
- {k:"pp",t:"Pasaparola",d:"A'dan Z'ye her harfe bir soru, 3 dakika süre. Cevap o harfle başlar. Bilmediğine pas de, tur dönünce yine gelir.",b:()=>`Rekor: ${store.get("pp-best",0)} doğru`,run:runPp},
+ {k:"pp",t:"Pasaparola",d:"A'dan Z'ye her harfe bir soru, 3 dakika süre (bitince reklamla +45 sn). Cevap o harfle başlar. Bilmediğine pas de, tur dönünce yine gelir.",b:()=>`Rekor: ${store.get("pp-best",0)} doğru`,run:runPp},
  {k:"tubes",t:"Renk sıralama",d:"Bardaklardaki renkli katmanları dökerek her bardağı tek renk yap.",b:()=>`Seviye: ${store.get("tube-lv",1)}`,run:runTubes},
  {k:"mine",t:"Mayın tarlası",d:"Mayınlara basmadan bütün kareleri aç. Sayılar ipucudur.",b:()=>{const t=store.get("mine",{});return "En iyi: "+(["k","o","z"].map((d,i)=>t[d]?`${["Kolay","Orta","Zor"][i]} ${mmss(t[d])}`:"").filter(Boolean).join(" · ")||"henüz yok")},run:runMine},
  {k:"g2048",t:"2048",d:"Kaydır, aynı sayıları birleştir, 2048'e ulaş.",b:()=>`Rekor: ${store.get("2048",0)}`,run:run2048},
@@ -1319,9 +1320,11 @@ function runChess(){
   function newGame(){reqId++;think=false;over=false;game=new Chess();sel=null;tg=[];last=null;ui.set("s1",CLV[lv]);ui.set("s2",me==="w"?"Beyaz":"Siyah");draw();if(!status())ai()}
   ui.area.querySelector("#clv").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;lv=b.dataset.l;store.set("chess-lv",lv);ui.area.querySelectorAll("#clv button").forEach(x=>x.classList.toggle("on",x===b));ui.set("s1",CLV[lv]);SND.fx("tap")});
   ui.area.querySelector("#csd").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;me=b.dataset.s;store.set("chess-side",me);ui.area.querySelectorAll("#csd button").forEach(x=>x.classList.toggle("on",x===b));SND.fx("tap");newGame()});
-  ui.ctl.innerHTML=`<button class="btn" id="cNew">Yeni oyun</button><button class="btn ghost" id="cUndo">Geri al</button>`;
+  ui.ctl.innerHTML=`<button class="btn" id="cNew">Yeni oyun</button><button class="btn ghost" id="cUndo">🎬 Geri al <span class="adtag">reklam</span></button>`;
   ui.ctl.querySelector("#cNew").onclick=()=>{SND.fx("tap");newGame()};
-  ui.ctl.querySelector("#cUndo").onclick=()=>{if(!game||think)return;if(game.history().length===0)return;game.undo();if(game.turn()!==me&&game.history().length)game.undo();if(game.turn()!==me){reqId++;}over=false;sel=null;tg=[];const h=game.history({verbose:true});last=h.length?{from:h[h.length-1].from,to:h[h.length-1].to}:null;SND.fx("del");draw();status();if(game.turn()!==me)ai()};
+  ui.ctl.querySelector("#cUndo").onclick=()=>{if(!game||think)return;if(game.history().length===0)return;const g0=game,n0=game.history().length;
+    rewardAd("satranc-geri",()=>{if(game!==g0||think||game.history().length!==n0)return;doUndo()})};
+  function doUndo(){game.undo();if(game.turn()!==me&&game.history().length)game.undo();if(game.turn()!==me){reqId++;}over=false;sel=null;tg=[];const h=game.history({verbose:true});last=h.length?{from:h[h.length-1].from,to:h[h.length-1].to}:null;SND.fx("del");draw();status();if(game.turn()!==me)ai()};
   let alive=true;
   stop=()=>{alive=false;reqId++;if(worker)worker.terminate();worker=null};
   loadChess().then(()=>{
@@ -1591,7 +1594,7 @@ function runCw(){
 function runPp(){
   const PL="ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ",DUR=180;
   const ui=screen("Pasaparola",[["Doğru","s1",0],["Yanlış","s2",0],["Süre","s3",mmss(DUR)]]);
-  let qs,st,queue,cur,left,timer,over,lastT,ppPaused=false;
+  let qs,st,queue,cur,left,timer,over,lastT,ppPaused=false,wait=false,ext=false;
   pauseH=()=>{ppPaused=true};resumeH=()=>{ppPaused=false;lastT=Date.now()};
   ui.area.innerHTML=`<div class="ppr" id="ppr"></div><div class="ppq" id="ppq"></div><div class="ppf" id="ppf"><div class="ppin" id="ppi"></div></div><div class="kb" id="ppk">${["QWERTYUIOPĞÜ","ASDFGHJKLŞİ","ZXCVBNMÖÇ"].map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-c="${c}">${c}</button>`).join("")}${i===2?`<button class="w" data-c="DEL" aria-label="Sil">⌫</button>`:""}</div>`).join("")}</div><div class="ppbt" id="ppbt"><button class="btn ppas" id="ppp">PAS</button><button class="btn ppok" id="ppok">CEVAPLA</button></div>`;
   const R=ui.area.querySelector("#ppr"),Q=ui.area.querySelector("#ppq"),F=ui.area.querySelector("#ppf"),I=ui.area.querySelector("#ppi"),PS=ui.area.querySelector("#ppbt"),PK=ui.area.querySelector("#ppk");
@@ -1602,18 +1605,24 @@ function runPp(){
     R.innerHTML=[...PL].map((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=W/2+rad*Math.cos(a),y=W/2+rad*Math.sin(a);return `<span class="${st[i]}${i===cur&&!over?" cur":""}" style="left:${x}px;top:${y}px">${l}</span>`}).join("")+`<div class="ppc"><b id="ppt">${mmss(Math.ceil(left))}</b><small>${st.filter(x=>x==="ok").length} doğru</small></div>`}
   function show(){if(over)return;const q=qs[cur];Q.innerHTML=`<span class="pl">${q[0]}</span><div><small>${q[3]==="i"?`İçinde ${q[0]} geçer`:`${q[0]} ile başlar`}</small>${q[1]}</div>`;setT("");ring()}
   function next(){queue=queue.filter(i=>st[i]==="");if(!queue.length)return end();const i=queue.indexOf(cur);cur=queue[(i+1)%queue.length]??queue[0];show()}
-  function answer(){if(over)return;const v=norm(typed);if(!v){pas();return}
+  function answer(){if(over||wait)return;const v=norm(typed);if(!v){pas();return}
     const q=qs[cur],good=norm(q[2])===v;st[cur]=good?"ok":"no";
     if(good){SND.fx("good")}else{SND.fx("bad");ui.msg(`${q[0]}: doğru cevap ${q[2]}`);setTimeout(()=>{if(!over)ui.msg("")},1800)}
     ui.set("s1",st.filter(x=>x==="ok").length);ui.set("s2",st.filter(x=>x==="no").length);
     const nx=queue.indexOf(cur);queue=queue.filter(i=>st[i]==="");if(!queue.length)return end();cur=queue.find(i=>i>cur)??queue[0];show()}
-  function pas(){if(over)return;SND.fx("flip");const i=queue.indexOf(cur);cur=queue[(i+1)%queue.length];show()}
+  function pas(){if(over||wait)return;SND.fx("flip");const i=queue.indexOf(cur);cur=queue[(i+1)%queue.length];show()}
+  // süre bitti: reklam izleyip 45 saniye ekleyebilir (oyun başına bir kez)
+  function timeUp(){clearInterval(timer);if(ext||over){end();return}wait=true;SND.fx("bad");ring();F.hidden=true;PK.hidden=true;PS.hidden=true;
+    Q.innerHTML=`<div style="text-align:center;width:100%"><b style="font-size:26px">⏰ Süre bitti!</b><br>${st.filter(x=>x==="ok").length} doğru, ${queue.filter(i=>st[i]==="").length} harf kaldı.<div style="display:grid;gap:8px;margin-top:12px"><button class="btn adyes" id="ppx">🎬 Süreyi uzat (45 sn)</button><button class="btn ghost" id="ppend">Bitir</button></div></div>`;
+    Q.querySelector("#ppend").onclick=()=>{wait=false;end()};
+    Q.querySelector("#ppx").onclick=()=>rewardAd("pasaparola-sure",()=>{if(over||!wait)return;wait=false;ext=true;left=45;F.hidden=false;PS.hidden=false;PK.hidden=false;SND.fx("good");ui.msg("+45 saniye! Devam.");setTimeout(()=>{if(!over)ui.msg("")},1600);runT();show()})}
+  function runT(){clearInterval(timer);lastT=Date.now();timer=setInterval(()=>{const n=Date.now();if(ppPaused){lastT=n;return}left-=(n-lastT)/1000;lastT=n;if(left<=0){left=0;timeUp()}const t=ui.area.querySelector("#ppt");if(t)t.textContent=mmss(Math.ceil(left));ui.set("s3",mmss(Math.ceil(left)))},250)}
   function end(){if(over)return;over=true;clearInterval(timer);const d=st.filter(x=>x==="ok").length;ring();Q.innerHTML=`<div style="text-align:center;width:100%"><b style="font-size:28px">${d} doğru!</b><br>${left<=0?"Süre doldu.":"Bütün harfler bitti."} Rekorun: ${Math.max(d,store.get("pp-best",0))}</div>`;
     if(d>store.get("pp-best",0))store.set("pp-best",d);SND.fx(d>=15?"win":"lose");if(d>=15)confetti();F.hidden=true;PS.hidden=true;PK.hidden=true;
     const miss=qs.map((q,i)=>st[i]!=="ok"?`<li><b>${q[0]}</b> ${q[1]}: <b>${q[2]}</b></li>`:"").join("");if(miss)ui.msg("");
     if(miss)Q.insertAdjacentHTML("beforeend",`<details style="margin-top:10px;width:100%"><summary>Bilinemeyenlerin cevapları</summary><ul class="ppm">${miss}</ul></details>`)}
   ui.area.querySelector("#ppok").onclick=()=>answer();ui.area.querySelector("#ppp").onclick=()=>pas();
-  const typeK=c=>{if(over)return;if(c==="DEL"){setT(typed.slice(0,-1));SND.fx("del")}else if(typed.length<14){setT(typed+c);SND.fx("key")}};
+  const typeK=c=>{if(over||wait)return;if(c==="DEL"){setT(typed.slice(0,-1));SND.fx("del")}else if(typed.length<14){setT(typed+c);SND.fx("key")}};
   PK.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)typeK(b.dataset.c)});
   const offK=onKey(e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Enter"){e.preventDefault();answer()}else if(e.key==="Backspace"){e.preventDefault();typeK("DEL")}else if(e.key.length===1){const c=e.key.toLocaleUpperCase("tr-TR");if("ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ".includes(c))typeK(c)}});
   function pickQs(){
@@ -1627,8 +1636,8 @@ function runPp(){
     });
     usedAdd("pp-used",take,1000);return out;
   }
-  function start(){qs=pickQs();st=qs.map(()=>"");queue=qs.map((_,i)=>i);cur=0;left=DUR;over=false;F.hidden=false;PS.hidden=false;PK.hidden=false;ui.set("s1",0);ui.set("s2",0);ui.set("s3",mmss(DUR));ui.msg("");
-    clearInterval(timer);lastT=Date.now();timer=setInterval(()=>{const n=Date.now();if(ppPaused){lastT=n;return}left-=(n-lastT)/1000;lastT=n;if(left<=0){left=0;end()}const t=ui.area.querySelector("#ppt");if(t)t.textContent=mmss(Math.ceil(left));ui.set("s3",mmss(Math.ceil(left)))},250);show()}
+  function start(){qs=pickQs();st=qs.map(()=>"");queue=qs.map((_,i)=>i);cur=0;left=DUR;over=false;wait=false;ext=false;F.hidden=false;PS.hidden=false;PK.hidden=false;ui.set("s1",0);ui.set("s2",0);ui.set("s3",mmss(DUR));ui.msg("");
+    runT();show()}
   ui.ctl.innerHTML=`<button class="btn">Yeni oyun</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   stop=()=>{clearInterval(timer);offK()};start();
 }
@@ -1737,11 +1746,12 @@ function runTubes(){
   });
   function start(){sel=-1;hist=[];moves=0;extra=1;won=false;tubes=start0.map(x=>x.slice());ui.set("s1",level);ui.ctl.querySelector("#tNext").hidden=true;ui.ctl.querySelector("#tExtra").disabled=false;ui.msg("Bir bardağa dokun, sonra dökmek istediğin bardağa dokun. Üstteki renk ancak aynı rengin üstüne ya da boş bardağa dökülür.");draw()}
   function newLevel(){start0=gen();start()}
-  ui.ctl.innerHTML=`<button class="btn" id="tNext" hidden>Sonraki seviye</button><button class="btn ghost" id="tUndo">Geri al</button><button class="btn ghost" id="tRe">Baştan</button><button class="btn ghost" id="tExtra">+ Boş bardak (1)</button>`;
+  ui.ctl.innerHTML=`<button class="btn" id="tNext" hidden>Sonraki seviye</button><button class="btn ghost" id="tUndo">Geri al</button><button class="btn ghost" id="tRe">Baştan</button><button class="btn ghost" id="tExtra">🎬 +1 bardak <span class="adtag">reklam</span></button>`;
   ui.ctl.querySelector("#tNext").onclick=()=>{SND.fx("tap");newLevel()};
   ui.ctl.querySelector("#tUndo").onclick=()=>{if(!hist.length||won)return;tubes=hist.pop();moves++;sel=-1;SND.fx("del");draw()};
   ui.ctl.querySelector("#tRe").onclick=()=>{SND.fx("tap");start()};
-  ui.ctl.querySelector("#tExtra").onclick=e=>{if(!extra||won)return;extra=0;tubes.push([]);e.target.disabled=true;SND.fx("good");draw()};
+  ui.ctl.querySelector("#tExtra").onclick=()=>{if(!extra||won)return;const s0=start0;
+    rewardAd("bardak",()=>{if(!extra||won||start0!==s0)return;extra=0;tubes.push([]);ui.ctl.querySelector("#tExtra").disabled=true;SND.fx("good");ui.msg("+1 boş bardak eklendi!");draw()})};
   newLevel();
 }
 
