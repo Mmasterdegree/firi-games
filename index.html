@@ -415,6 +415,9 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .ws{display:grid;gap:3px;max-width:440px;margin:0 auto;touch-action:none;user-select:none;background:#fff;padding:8px;border-radius:16px}
 .ws div{aspect-ratio:1;display:grid;place-items:center;font-weight:800;font-size:clamp(13px,4.4vw,20px);color:#1d3bb8;border-radius:8px}
 .ws div.cur{background:#ffd23f;color:#1a1a1a}
+.ws div.hint{background:#ff4f81;color:#fff;animation:wsh 1s ease-in-out infinite;position:relative;z-index:1}
+@keyframes wsh{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ff4f8188}50%{transform:scale(1.18);box-shadow:0 0 0 6px #ff4f8144}}
+.wlist span.hw{outline:2px solid #ff4f81}
 .wlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px auto 0;max-width:440px}
 .wlist span{padding:6px 10px;border-radius:99px;background:#ffffff26;font-weight:700;font-size:14px}
 .wlist span.got{background:#3ddc97;color:#0b2a1c;text-decoration:line-through}
@@ -1154,7 +1157,7 @@ const LIST=[
  {k:"facts",t:"İlginç bilgiler",d:"Ortamda hava atmalık şaşırtıcı bilgiler: hayvanlar, uzay, tarih, Türkiye ve daha fazlası.",b:()=>`Okunan: ${store.get("facts-seen",[]).length}/${FACTS.length}`,run:runFacts},
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
  {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
- {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
+ {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul. Takılırsan reklam izleyip kelimenin ilk harfini gör.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
  {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu. Takılırsan reklam izleyip ipucu al. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
@@ -1553,7 +1556,7 @@ function runWheel(){
 }
 function runHunt(){
   const ui=screen("Kelime avı",[["Bulunan","s1","0/8"],["Süre","s2","0:00"],["Konu","s3","-"]]);
-  const N=10;let grid,words,found,sel,startC,t0,timer,theme,marks;
+  const N=10;let grid,words,found,sel,startC,t0,timer,theme,marks,hints=0,hcell={},hword=new Set();
   ui.area.innerHTML=`<div class="ws" id="wsg" style="grid-template-columns:repeat(${N},minmax(0,1fr))"></div><div class="wlist" id="wl"></div>`;
   const G=ui.area.querySelector("#wsg"),WL=ui.area.querySelector("#wl");
   const MC=["#ffb86b","#7fe0c4","#a9c4ff","#ff9fb8","#d7b8ff","#ffe58a","#9ee6ff","#c8f08f"];
@@ -1572,8 +1575,8 @@ function runHunt(){
     grid=grid.map(x=>x||TRL[rnd(TRL.length)]);
   }
   function draw(){
-    G.innerHTML=grid.map((ch,i)=>{const m=marks[i];return `<div data-i="${i}" class="${sel.includes(i)?"cur":""}" style="${m!==undefined&&!sel.includes(i)?`background:${MC[m%MC.length]};color:#1a1a1a`:""}">${ch}</div>`}).join("");
-    WL.innerHTML=words.map(w=>`<span class="${found.includes(w)?"got":""}">${w}</span>`).join("");
+    G.innerHTML=grid.map((ch,i)=>{const m=marks[i];return `<div data-i="${i}" class="${sel.includes(i)?"cur":hcell[i]&&m===undefined?"hint":""}" style="${m!==undefined&&!sel.includes(i)?`background:${MC[m%MC.length]};color:#1a1a1a`:""}">${ch}</div>`}).join("");
+    WL.innerHTML=words.map(w=>`<span class="${found.includes(w)?"got":hword.has(w)?"hw":""}">${w}</span>`).join("");
     ui.set("s1",`${found.length}/${words.length}`);
   }
   function line(a,b){const ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N,dr=Math.sign(br-ar),dc=Math.sign(bc-ac),n=Math.max(Math.abs(br-ar),Math.abs(bc-ac));
@@ -1583,7 +1586,7 @@ function runHunt(){
     if(sel.length<2){return}
     const s=sel.map(i=>grid[i]).join(""),r=[...s].reverse().join(""),w=words.find(x=>!found.includes(x)&&(x===s||x===r));
     if(w){found.push(w);sel.forEach(i=>{if(marks[i]===undefined)marks[i]=found.length-1});SND.fx("found");
-      if(found.length===words.length){clearInterval(timer);store.set("hunt",store.get("hunt",0)+1);{const sc=Math.floor((Date.now()-t0)/1000),pt=1000+Math.max(0,600-sc)*2;LB.submit("hunt",pt,`${fmtN(pt)} puan · ${mmss(sc)}`);ui.msg(`Hepsini buldun! Süre: ${mmss(sc)} · ${fmtN(pt)} puan`)}SND.fx("win");confetti()}}
+      if(found.length===words.length){clearInterval(timer);store.set("hunt",store.get("hunt",0)+1);{const sc=Math.floor((Date.now()-t0)/1000),pt=Math.max(100,1000+Math.max(0,600-sc)*2-hints*150);LB.submit("hunt",pt,`${fmtN(pt)} puan · ${mmss(sc)}${hints?` · ${hints} ipucu`:""}`);ui.msg(`Hepsini buldun! Süre: ${mmss(sc)} · ${fmtN(pt)} puan`)}SND.fx("win");confetti()}}
     else SND.fx("bad");
     sel=[];startC=null;draw();
   }
@@ -1595,8 +1598,18 @@ function runHunt(){
   G.addEventListener("pointermove",e=>{if(!down)return;const c=cellAt(e.clientX,e.clientY);if(c===null)return;const l=line(startC,c);if(l&&l.length!==lastLen){sel=l;lastLen=l.length;SND.fx("pick",l.length);draw()}});
   const up=()=>{if(!down)return;down=false;if(sel.length>1)finish()};
   G.addEventListener("pointerup",up);G.addEventListener("pointercancel",up);
-  function start(){clearInterval(timer);build();found=[];sel=[];startC=null;marks={};t0=0;ui.set("s2","0:00");ui.set("s3",theme);ui.msg("Kelimenin ilk harfinden son harfine parmağını sürükle. İstersen önce ilk, sonra son harfe dokun.");draw()}
-  ui.ctl.innerHTML=`<button class="btn">Yeni bulmaca</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
+  function start(){clearInterval(timer);build();found=[];sel=[];startC=null;marks={};t0=0;hints=0;hcell={};hword=new Set();ui.set("s2","0:00");ui.set("s3",theme);ui.msg("Kelimenin ilk harfinden son harfine parmağını sürükle. İstersen önce ilk, sonra son harfe dokun.");draw()}
+  // ipucu (reklamlı): bulunmamış bir kelimenin ilk harfini parlatır
+  function firstCell(w){const L=[...w],D=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[1,-1]];
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of D){let ok=true;for(let i=0;i<L.length;i++){const rr=r+dr*i,cc=c+dc*i;if(rr<0||rr>=N||cc<0||cc>=N||grid[rr*N+cc]!==L[i]){ok=false;break}}if(ok)return r*N+c}
+    return null}
+  ui.ctl.innerHTML=`<button class="btn adyes" id="hH">💡 İpucu: ilk harf <span class="adtag">reklam</span></button><button class="btn" id="hN">Yeni bulmaca</button>`;
+  ui.ctl.querySelector("#hN").onclick=()=>{SND.fx("tap");start()};
+  ui.ctl.querySelector("#hH").onclick=()=>{if(found.length===words.length)return;const g0=grid;
+    rewardAd("kelimeavi-ipucu",()=>{if(grid!==g0||found.length===words.length)return;
+      const left=words.filter(w=>!found.includes(w)),fresh=left.filter(w=>!hword.has(w)),w=(fresh.length?fresh:left)[rnd((fresh.length?fresh:left).length)];
+      const i=firstCell(w);if(i===null)return;hcell[i]=1;hword.add(w);hints++;SND.fx("found");
+      ui.msg(`İpucu: ${w} kelimesi parlayan harften başlıyor!`);draw()})};
   stop=()=>clearInterval(timer);start();
 }
 
