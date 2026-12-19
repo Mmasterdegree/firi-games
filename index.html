@@ -539,7 +539,9 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .wcr b{position:absolute;display:grid;place-items:center;border-radius:50%;font-weight:900;color:var(--c1);background:#fff;box-shadow:0 3px 0 #0002,inset 0 0 0 3px var(--c2);transition:transform .1s,background .1s;pointer-events:none}
 #solo .wcr b.on{background:var(--c2);color:#fff;transform:scale(1.12);box-shadow:0 3px 0 #0003}
 #solo .wcbtn{position:relative;flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;font-size:24px;background:#ffffff2e;color:#fff;border:2px solid #ffffff55;box-shadow:0 4px 0 #0003}
-#solo .wcbtn .adtag{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:10px;white-space:nowrap}
+#solo .wcbtn .wl{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:12px;font-weight:900;white-space:nowrap;color:#fff;background:#0004;border-radius:99px;padding:1px 8px}
+#solo .wcbtn.hint{background:#ffd23f;border-color:#fff;box-shadow:0 4px 0 #c98a00}#solo .wcbtn.hint .wl{background:#ffd23f;color:#3a2400}
+#solo .wcwh{padding-bottom:16px}
 #solo .wcwin{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:18px;background:#0b0f2bcc;animation:adin .3s ease-out}
 #solo .wcwin .lbx{width:100%;max-width:340px;text-align:center;color:#fff;border-radius:28px;padding:22px 18px 18px;background:radial-gradient(circle at 50% 0,#8a4cff,#3b2bd0 45%,#1d3bb8);box-shadow:0 10px 0 #0b1a66;animation:lbin .45s cubic-bezier(.2,1.5,.4,1) both}
 #solo .wcwin h2{margin:8px 0 4px;color:#ffd23f;font-size:28px;text-shadow:0 3px 0 #b2186a}
@@ -1001,15 +1003,28 @@ const LB={cache:{},
       const rows=await this.get(b);const would=rows&&(rows.length<10||v>rows[rows.length-1].v);
       if(would&&S.contains(S.querySelector("#sArea")))setTimeout(()=>this.toast(`${escH(l)} ${rows&&(!rows.length||v>rows[0].v)?"· Bu sonuçla <b>lider</b> olurdun!":"· Liderlik tablosuna girerdin!"}`,"Kullanıcı adı al",()=>FA.ask(null,"reg"),8000),1800);
       return}
-    try{const r=await FA.api("POST","score",{b,v,l});if(!r||!r.top)return;this.cache[b]={t:Date.now(),rows:r.top};this.bar(b);
+    try{const r=await FA.api("POST","score",{b,v,l});if(!r||!r.top)return;this.cache[b]={t:Date.now(),rows:r.top};this.bar(b);this.flush();
       if(r.improved&&r.leader)setTimeout(()=>this.crown(l),1500);
-      else if(r.improved&&r.rank)setTimeout(()=>this.toast(`🏅 Liderlik tablosunda <b>${r.rank}. sıradasın!</b> · ${escH(l)}`),1600)}catch{}},
+      else if(r.improved&&r.rank)setTimeout(()=>this.toast(`🏅 Liderlik tablosunda <b>${r.rank}. sıradasın!</b> · ${escH(l)}`),1600)}
+    catch(e){if(e&&e.st===401)return;const q=store.get("lb-pend",{});if(!q[b]||q[b].v<v){q[b]={v,l};store.set("lb-pend",q)}}},
+  // gönderilemeyen puanları ve telefondaki eski rekorları sessizce gönder
+  async flush(){if(this._fl||!(window.FA&&FA.logged()))return;this._fl=1;
+    try{const q=store.get("lb-pend",{});
+      const W={k:100,o:300,z:600,u:1000},ch=store.get("chess",{}),cp=Object.keys(W).reduce((a,k)=>a+(ch[k]||0)*W[k],0),cn=Object.values(ch).reduce((a,b)=>a+(b|0),0);
+      const loc={block:[store.get("blk",0),"puan"],g2048:[store.get("2048",0),"puan"],snake:[store.get("snake",0),"puan"],story:[store.get("story-best",0)||0,"puan"],
+        tubes:[store.get("tube-lv",1)-1,"seviye"],wheel:[store.get("wc-pts",0),"wc"],chess:[cp,"ch"]};
+      for(const[b,[v,t]]of Object.entries(loc)){if(!(v>0))continue;const l=t==="seviye"?`${v}. seviye`:t==="wc"?`${store.get("wc-lv",1)-1}. seviye · ${fmtN(v)} puan`:t==="ch"?`${fmtN(v)} puan · ${cn} galibiyet`:`${fmtN(v)} puan`;if(!q[b]||q[b].v<v)q[b]={v,l}}
+      const wb=store.get("w-best",0);if(wb>0&&(!q.word||q.word.v<wb)){const F=Math.floor(wb/1000),r=wb%1000;q.word={v:wb,l:F?`${F}× tamamladı${r?` · ${Math.floor(r/10)+1}. seviye`:""}`:`${Math.floor(r/10)+1}. seviye · ${r%10}/3`}}
+      const done=store.get("lb-sent",{});
+      for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
+      store.set("lb-pend",q);store.set("lb-sent",done)}catch{}this._fl=0},
   crown(l){S.querySelectorAll(".lose").forEach(x=>x.remove());const d=document.createElement("div");d.className="lwin";
     d.innerHTML=`<div class="lbx"><div class="bigcup">🏆</div><h1>LİDER OLDUN!</h1><div class="who">${escH(FA.name())}</div><div class="val">${escH(l)}</div><button class="btn adyes" data-x>Süper!</button></div>`;
     S.appendChild(d);SND.fx("win");confetti();let lb=0;fireworks(4,()=>{const t=Date.now();if(t-lb>350){lb=t;SND.fx("boom",1)}});
     d.onclick=e=>{if(e.target.closest("[data-x]")||e.target===d)d.remove()}}
 };
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+window.firiLBFlush=()=>LB.flush();
 function loseScreen(o){
   o=o||{};const old=S.querySelector(".lose");if(old)old.remove();
   const art=(window.firiDanceArt&&firiDanceArt())||`<div class="em">🐿️</div>`;
@@ -1126,7 +1141,7 @@ const LIST=[
  {k:"story",t:"Başkan sensin!",d:"Hayali bir ülkenin başkanısın. Zor kararlar, mini oyunlar, komşularla dalaşma ve savaş! Halkı, hazineyi, orduyu ve diplomasiyi dengede tut, cebini de unutma.",b:()=>{const s=store.get("story-best",null);return s===null?"Rekor: henüz yok":`Rekor: ${s} puan`},run:runStory},
  {k:"facts",t:"İlginç bilgiler",d:"Ortamda hava atmalık şaşırtıcı bilgiler: hayvanlar, uzay, tarih, Türkiye ve daha fazlası.",b:()=>`Okunan: ${store.get("facts-seen",[]).length}/${FACTS.length}`,run:runFacts},
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
- {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. İstanbul'dan Uludağ'a yüzlerce seviye! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
+ {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
  {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
@@ -1420,7 +1435,7 @@ const WC_CH=[["İstanbul","#1d3bb8","#7a4cff"],["Kapadokya","#c2410c","#f59e0b"]
 function runWheel(){
   let lv=store.get("wc-lv",1),pts=store.get("wc-pts",0),P,found,rev,bonus,hints,sel,busy=false,alive=true;
   const ui=screen("Kelime çarkı",[["Seviye","s1",lv],["Puan","s2",fmtN(pts)],["Ekstra","s3",0]]);
-  ui.area.innerHTML=`<div class="wcb" id="wcb"><div class="wcch" id="wcch"></div><div class="wcg" id="wcg"></div><div class="wcw" id="wcw"></div><div class="wcwh"><button class="wcbtn" id="wcS" aria-label="Harfleri karıştır">🔀</button><div class="wcr" id="wcr"><svg id="wcl"></svg></div><button class="wcbtn" id="wcH" aria-label="İpucu al">💡<span class="adtag">reklam</span></button></div></div>`;
+  ui.area.innerHTML=`<div class="wcb" id="wcb"><div class="wcch" id="wcch"></div><div class="wcg" id="wcg"></div><div class="wcw" id="wcw"></div><div class="wcwh"><button class="wcbtn" id="wcS" aria-label="Harfleri karıştır">🔀<span class="wl">Karıştır</span></button><div class="wcr" id="wcr"><svg id="wcl"></svg></div><button class="wcbtn hint" id="wcH" aria-label="İpucu al (reklam)">💡<span class="wl">İpucu 🎬</span></button></div></div>`;
   const B=ui.area.querySelector("#wcb"),Gd=ui.area.querySelector("#wcg"),Wd=ui.area.querySelector("#wcw"),Rd=ui.area.querySelector("#wcr"),Ln=ui.area.querySelector("#wcl"),CH=ui.area.querySelector("#wcch");
   const key=(r,c)=>r+","+c;
   function save(){store.set("wc-cur",{lv,found:[...found],rev:[...rev],bonus:[...bonus],hints,sec:ui.clk.sec()})}
@@ -1431,7 +1446,7 @@ function runWheel(){
     else{found=new Set();rev=new Set();bonus=new Set();hints=0;ui.clk.reset()}
     sel=[];const ch=WC_CH[Math.floor((lv-1)/10)%WC_CH.length];
     B.style.setProperty("--c1",ch[1]);B.style.setProperty("--c2",ch[2]);
-    CH.innerHTML=`<b>${ch[0]}</b> · ${lv}. seviye`;
+    CH.innerHTML=`<b>${lv}. seviye</b> · ${P.words.length} kelime`;
     ui.set("s1",lv);ui.set("s2",fmtN(pts));ui.set("s3",bonus.size);
     drawGrid();drawWheel();Wd.textContent="";Wd.className="wcw";
     if(lv===1&&!found.size){Wd.textContent="👆 Harfleri parmağınla birleştir";Wd.className="wcw on tip"}
@@ -4969,7 +4984,7 @@ render();
 // ---------- Hesap: kullanıcı adı + 4 haneli PIN, ilerleme kaydı ----------
 window.FA=(()=>{
   const LS=localStorage,TK="firi-acc-tok",NK="firi-acc-name",DK="firi-acc-dirty";
-  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","name","pname"]);
+  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","name","pname","lb-pend","lb-sent"]);
   const syncKey=k=>!SKIP.has(k)&&!/-used/.test(k)&&!/^(room|peer|party|host)/.test(k);
   let tok=LS.getItem(TK)||"",nm=LS.getItem(NK)||"",tmr=null,busy=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -4986,7 +5001,7 @@ window.FA=(()=>{
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
-  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}catch{}}
+  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
   const needAsk=()=>!tok&&!sessionStorage.getItem("firi-guest");
   // giriş penceresi
@@ -5018,7 +5033,7 @@ window.FA=(()=>{
         if(!/^\d{4}$/.test(pin)){E.textContent="PIN 4 rakam olmalı.";E.hidden=false;P.focus();return}
         G.disabled=true;G.textContent="Bekle…";
         try{const j=reg?await api("POST","register",{n,pin,data:collect()}):await api("POST","login",{n,pin});
-          set(j.token,j.name);if(!reg)apply(j.data);LS.removeItem(DK);sessionStorage.removeItem("firi-guest");
+          set(j.token,j.name);if(!reg)apply(j.data);LS.removeItem(DK);sessionStorage.removeItem("firi-guest");setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);
           d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:70px;line-height:1.1">${reg?"🎉":"👋"}</div><h3>${reg?"Hoş geldin":"Tekrar hoş geldin"}, ${esc(j.name)}!</h3><p class="sub">${reg?"Kullanıcı adın hazır. Puanların ve ilerlemen artık kaydediliyor.":"İlerlemen yüklendi, kaldığın yerden devam!"}</p><div class="row2"><button class="btn adyes" id="acOk">Oyunlara geç</button></div></div>`;
           d.querySelector("#acOk").onclick=done}
         catch(e){G.disabled=false;G.textContent=reg?"Kullanıcı adını al":"Giriş yap";E.textContent=e.message||"Bağlantı sorunu, tekrar dene.";E.hidden=false}};
