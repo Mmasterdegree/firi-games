@@ -1,0 +1,18 @@
+import { getStore } from "@netlify/blobs";
+import { makeApi } from "./core.mjs";
+
+let handle;
+function db() {
+  const s = getStore({ name: "firi-accounts", consistency: "strong" });
+  return {
+    get: k => s.get(k, { type: "json" }),
+    getE: async k => { const r = await s.getWithMetadata(k, { type: "json" }); return r ? { data: r.data, etag: r.etag } : null },
+    set: (k, v, o) => s.setJSON(k, v, o || {}).then(r => r && typeof r.modified === "boolean" ? r : { modified: true }),
+    del: k => s.delete(k),
+  };
+}
+export default async (req) => {
+  if (!handle) handle = makeApi(db());
+  return handle(req);
+};
+export const config = { path: "/api/*" };

@@ -1,0 +1,187 @@
+// FİRİ GAMES hesap + ilerleme + liderlik çekirdeği (depo dışarıdan verilir, test edilebilir)
+import crypto from "node:crypto";
+
+// Liderlik tabloları: hepsi "büyük olan iyi" (puan / seviye)
+export const BOARDS = {
+  block: { t: "Blok patlat", max: 5e7 },
+  g2048: { t: "2048", max: 5e6 },
+  snake: { t: "Yılan", max: 1e5 },
+  story: { t: "Başkan sensin!", max: 1e6 },
+  pp: { t: "Pasaparola", max: 1e5 },
+  hunt: { t: "Kelime avı", max: 1e5 },
+  word: { t: "Kelime bul", max: 1e6 },
+  tubes: { t: "Renk sıralama", max: 1e6 },
+  chess: { t: "Satranç", max: 1e8 },
+  mine: { t: "Mayın tarlası", max: 1e5 },
+  sud: { t: "Sudoku", max: 1e5 },
+  cw: { t: "Kelimeli bulmaca", max: 1e5 },
+  mem: { t: "Hafıza kartları", max: 1e5 },
+};
+const KEEP = 50, SHOW = 10, MAXDATA = 64 * 1024, MAXFAIL = 5, LOCKMS = 15 * 60 * 1000, MAXTOK = 8;
+
+// küfür / uygunsuz isim filtresi (basit)
+const BAD = ["amk", "aq", "sik", "s1k", "yarak", "yarrak", "orospu", "oruspu", "piç", "pic", "göt", "got", "amcık", "amcik", "ananı", "anani", "gavat", "kahpe", "pezevenk", "ibne", "sürtük", "sex", "seks", "porno", "fuck", "shit", "bitch", "admin", "firigames", "fırıgames", "moderator"];
+const fold = s => s.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]/g, "");
+
+export function cleanName(n) {
+  return String(n || "").normalize("NFC").replace(/\s+/g, " ").trim();
+}
+export function nameKey(n) {
+  return encodeURIComponent(cleanName(n).toLocaleLowerCase("tr-TR"));
+}
+export function checkName(n) {
+  n = cleanName(n);
+  if (n.length < 3) return "Kullanıcı adı en az 3 harf olmalı.";
+  if (n.length > 16) return "Kullanıcı adı en fazla 16 harf olabilir.";
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} _.-]*$/u.test(n)) return "Sadece harf, rakam, boşluk, nokta, alt çizgi ve tire kullanabilirsin.";
+  if (!/\p{L}/u.test(n)) return "Kullanıcı adında en az bir harf olmalı.";
+  const f = fold(n);
+  if (BAD.some(b => f.includes(fold(b)) && (fold(b).length > 3 || f === fold(b) || f.startsWith(fold(b)) ))) return "Bu kullanıcı adı uygun değil, başka bir tane dene.";
+  return "";
+}
+const pinOk = p => /^\d{4}$/.test(String(p || ""));
+const hashPin = (pin, salt) => crypto.scryptSync(String(pin), salt, 32).toString("hex");
+const sha = s => crypto.createHash("sha256").update(s).digest("hex");
+const newToken = () => crypto.randomBytes(24).toString("base64url");
+const eq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y) };
+
+function cleanData(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(d)) { if (typeof k === "string" && k.length <= 40) out[k] = v }
+  return out;
+}
+
+// db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key) }
+export function makeApi(db) {
+  async function auth(req) {
+    const h = req.headers.get("authorization") || "", t = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
+    if (!t || t.length > 100) return null;
+    const rec = await db.get("t/" + sha(t));
+    if (!rec) return null;
+    const u = await db.get("u/" + rec.k);
+    if (!u || !(u.toks || []).includes(sha(t))) return null;
+    return { u, tok: t };
+  }
+  async function issue(u) {
+    const t = newToken(), h = sha(t);
+    u.toks = [...(u.toks || []), h].slice(-MAXTOK);
+    await db.set("t/" + h, { k: u.k, c: Date.now() });
+    return t;
+  }
+  async function updUser(k, fn) {
+    for (let i = 0; i < 5; i++) {
+      const cur = await db.getE("u/" + k); if (!cur) return null;
+      const nu = fn(structuredClone(cur.data)); if (!nu) return cur.data;
+      const r = await db.set("u/" + k, nu, { onlyIfMatch: cur.etag });
+      if (r.modified) return nu;
+    }
+    throw new Error("busy");
+  }
+  async function board(b) {
+    const r = await db.getE("lb/" + b);
+    return r ? r : { data: { rows: [] }, etag: null };
+  }
+  const top = rows => rows.slice(0, SHOW).map((r, i) => ({ r: i + 1, n: r.n, v: r.v, l: r.l || "" }));
+
+  const routes = {
+    "GET check": async (req, url) => {
+      const n = cleanName(url.searchParams.get("n"));
+      const why = checkName(n); if (why) return [200, { ok: false, msg: why }];
+      const ex = await db.get("u/" + nameKey(n));
+      return [200, ex ? { ok: false, msg: "Bu kullanıcı adı alınmış, başka bir tane dene." } : { ok: true }];
+    },
+    "POST register": async (req, url, body) => {
+      const n = cleanName(body.n), why = checkName(n);
+      if (why) return [400, { msg: why }];
+      if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
+      const k = nameKey(n), salt = crypto.randomBytes(16).toString("hex");
+      const u = { k, n, salt, ph: hashPin(body.pin, salt), toks: [], fails: 0, lock: 0, data: cleanData(body.data), c: Date.now() };
+      if (JSON.stringify(u.data).length > MAXDATA) u.data = {};
+      const t = newToken(); u.toks = [sha(t)];
+      const r = await db.set("u/" + k, u, { onlyIfNew: true });
+      if (!r.modified) return [409, { msg: "Bu kullanıcı adı alınmış, başka bir tane dene." }];
+      await db.set("t/" + sha(t), { k, c: Date.now() });
+      return [200, { token: t, name: n, data: u.data }];
+    },
+    "POST login": async (req, url, body) => {
+      const n = cleanName(body.n), k = nameKey(n);
+      const u = await db.get("u/" + k);
+      const bad = [401, { msg: "Kullanıcı adı ya da PIN yanlış." }];
+      if (!u || !pinOk(body.pin)) return bad;
+      if (u.lock && u.lock > Date.now()) return [429, { msg: `Çok fazla yanlış deneme. ${Math.ceil((u.lock - Date.now()) / 60000)} dakika sonra tekrar dene.` }];
+      if (!eq(hashPin(body.pin, u.salt), u.ph)) {
+        await updUser(k, x => { x.fails = (x.lock && x.lock < Date.now() ? 0 : (x.fails || 0)) + 1; if (x.fails >= MAXFAIL) { x.lock = Date.now() + LOCKMS; x.fails = 0 } return x });
+        return bad;
+      }
+      const t = newToken(), h = sha(t);
+      const nu = await updUser(k, x => { x.fails = 0; x.lock = 0; x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
+      await db.set("t/" + h, { k, c: Date.now() });
+      return [200, { token: t, name: nu.n, data: nu.data || {} }];
+    },
+    "GET me": async (req) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
+      return [200, { name: a.u.n, data: a.u.data || {} }];
+    },
+    "POST save": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
+      const d = cleanData(body.data); if (JSON.stringify(d).length > MAXDATA) return [413, { msg: "Veri çok büyük." }];
+      await updUser(a.u.k, x => { x.data = d; x.m = Date.now(); return x });
+      return [200, { ok: true }];
+    },
+    "POST logout": async (req) => {
+      const a = await auth(req); if (!a) return [200, { ok: true }];
+      const h = sha(a.tok);
+      await updUser(a.u.k, x => { x.toks = (x.toks || []).filter(y => y !== h); return x });
+      await db.del("t/" + h);
+      return [200, { ok: true }];
+    },
+    "POST score": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Liderlik tablosu için giriş yapmalısın." }];
+      const b = String(body.b || ""), B = BOARDS[b]; if (!B) return [400, { msg: "Bilinmeyen oyun." }];
+      const v = Math.floor(Number(body.v)); if (!Number.isFinite(v) || v <= 0 || v > B.max) return [400, { msg: "Geçersiz puan." }];
+      const l = String(body.l || "").slice(0, 40);
+      for (let i = 0; i < 6; i++) {
+        const cur = await board(b), rows = cur.data.rows || [];
+        const oldIdx = rows.findIndex(r => r.k === a.u.k), old = oldIdx >= 0 ? rows[oldIdx] : null;
+        const prevLeader = rows[0] ? rows[0].k : null;
+        if (old && old.v >= v) { const rank = oldIdx + 1; return [200, { improved: false, rank: rank <= SHOW ? rank : 0, leader: rank === 1, top: top(rows) }] }
+        const nr = rows.filter(r => r.k !== a.u.k);
+        nr.push({ k: a.u.k, n: a.u.n, v, l, t: Date.now() });
+        nr.sort((x, y) => y.v - x.v || x.t - y.t);
+        const kept = nr.slice(0, KEEP), idx = kept.findIndex(r => r.k === a.u.k);
+        if (idx < 0) return [200, { improved: true, rank: 0, leader: false, top: top(rows) }];
+        const r = await db.set("lb/" + b, { rows: kept }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+        if (!r.modified) continue;
+        const rank = idx + 1;
+        return [200, { improved: true, rank: rank <= SHOW ? rank : 0, leader: rank === 1, newLeader: rank === 1 && prevLeader !== a.u.k, top: top(kept) }];
+      }
+      return [503, { msg: "Yoğunluk var, tekrar dene." }];
+    },
+    "GET top": async (req, url) => {
+      const bs = String(url.searchParams.get("b") || "").split(",").filter(b => BOARDS[b]).slice(0, 20);
+      const out = {};
+      for (const b of bs) { const cur = await board(b); out[b] = top(cur.data.rows || []) }
+      return [200, { boards: out }];
+    },
+  };
+
+  return async function handle(req) {
+    const url = new URL(req.url);
+    const name = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
+    const fn = routes[req.method + " " + name];
+    const H = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+    if (!fn) return new Response(JSON.stringify({ msg: "Bulunamadı." }), { status: 404, headers: H });
+    let body = {};
+    if (req.method === "POST") {
+      try { const txt = await req.text(); if (txt.length > MAXDATA * 2) return new Response(JSON.stringify({ msg: "Çok büyük." }), { status: 413, headers: H }); body = txt ? JSON.parse(txt) : {} } catch { return new Response(JSON.stringify({ msg: "Geçersiz istek." }), { status: 400, headers: H }) }
+    }
+    try {
+      const [st, js] = await fn(req, url, body || {});
+      return new Response(JSON.stringify(js), { status: st, headers: H });
+    } catch (e) {
+      console.error(e);
+      return new Response(JSON.stringify({ msg: "Sunucu hatası, biraz sonra tekrar dene." }), { status: 500, headers: H });
+    }
+  };
+}
