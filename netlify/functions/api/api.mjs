@@ -1,7 +1,8 @@
 import { getStore } from "@netlify/blobs";
 import { makeApi } from "./core.mjs";
 
-let handle;
+// Not: depo bağlantısı HER istekte yeniden alınır; Netlify'ın verdiği erişim anahtarı
+// isteğe özeldir, önceki istekten kalan bağlantı "Token expired" hatası verir.
 function db() {
   const s = getStore({ name: "firi-accounts", consistency: "strong" });
   return {
@@ -11,8 +12,5 @@ function db() {
     del: k => s.delete(k),
   };
 }
-export default async (req) => {
-  if (!handle) handle = makeApi(db());
-  return handle(req);
-};
+export default async (req) => makeApi(db())(req);
 export const config = { path: "/api/*" };
