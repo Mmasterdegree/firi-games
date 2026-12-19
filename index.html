@@ -1489,10 +1489,14 @@ function runWheel(){
       t.cells.forEach(([r,c],i)=>{const e=Gd.querySelector(`[data-k="${key(r,c)}"]`);if(e){e.style.animationDelay=(i*60)+"ms";e.classList.add("pop")}});
       save();if(P.words.every(x=>found.has(x.w)))setTimeout(win,500);return}
     if(t||bonus.has(w)){SND.fx("del");flash("old","Zaten buldun");return}
-    if([...w].length>=3&&isWord(w)){bonus.add(w);ui.set("s3",bonus.size);SND.fx("good");flash("bon","⭐ Ekstra: "+w);save();return}
+    if([...w].length>=3){
+      // ekstra kelime: sadece sözlük yüklendiyse ve kelime gerçekten sözlükte varsa sayılır
+      if(!WDICT){loadDict();SND.fx("del");flash("old","Sözlük yükleniyor, tekrar dene");return}
+      const V="AEIİOÖUÜ",okForm=x=>[...x].some(c=>V.includes(c))&&!new RegExp(`^[^${V}]{2}`).test(x)&&!new RegExp(`[^${V}]{3}`).test(x)&&x[0]!==x[1];
+      if(WC_COMMON().includes(w)||(WDICT.has(w)&&okForm(w))){bonus.add(w);ui.set("s3",bonus.size);SND.fx("good");flash("bon","⭐ Ekstra: "+w+" (+1)");save();return}}
     SND.fx("bad");flash("no",w);B.classList.remove("shk");void B.offsetWidth;B.classList.add("shk")}
   function win(){if(busy)return;busy=true;ui.clk.stop();const sec=ui.clk.sec();
-    const gain=Math.max(50,100+P.words.length*20+bonus.size*10+Math.max(0,180-sec)-hints*40);
+    const gain=Math.max(50,100+P.words.length*20+bonus.size+Math.max(0,180-sec)-hints*40);
     pts+=gain;lv++;store.set("wc-pts",pts);store.set("wc-lv",lv);store.set("wc-cur",null);
     ui.set("s2",fmtN(pts));SND.fx("win");confetti();
     LB.submit("wheel",pts,`${lv-1}. seviye · ${fmtN(pts)} puan`);
@@ -1508,7 +1512,7 @@ function runWheel(){
       SND.fx("found");drawGrid();const e=Gd.querySelector(`[data-k="${k}"]`);if(e)e.classList.add("hint");save();
       if(P.words.every(x=>found.has(x.w)))setTimeout(win,600)})};
   ui.ctl.innerHTML=`<button class="btn ghost" id="wcB">⭐ Ekstra kelimeler</button>`;
-  ui.ctl.querySelector("#wcB").onclick=()=>{ui.msg(bonus.size?`Bulduğun ekstra kelimeler: ${[...bonus].join(", ")}`:"Bulmacada olmayan ama gerçek bir kelime bulursan buraya eklenir, her biri +10 puan.")};
+  ui.ctl.querySelector("#wcB").onclick=()=>{ui.msg(bonus.size?`Bulduğun ekstra kelimeler: ${[...bonus].join(", ")}`:"Bulmacada olmayan ama sözlükte olan gerçek bir kelime bulursan buraya eklenir, her biri +1 puan.")};
   const rs=()=>{if(P&&alive){drawGrid();drawWheel()}};addEventListener("resize",rs);
   stop=()=>{alive=false;removeEventListener("resize",rs);if(P&&!busy)save()};
   pauseH=()=>{if(P&&!busy)save()};
