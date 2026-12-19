@@ -53,8 +53,9 @@ function cleanData(d) {
   return out;
 }
 
-// db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key) }
-export function makeApi(db) {
+// db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
+// adminKey: Netlify ortam değişkeni ADMIN_KEY (yönetim sayfası için)
+export function makeApi(db, adminKey) {
   async function auth(req) {
     const h = req.headers.get("authorization") || "", t = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
     if (!t || t.length > 100) return null;
@@ -83,6 +84,35 @@ export function makeApi(db) {
     const r = await db.getE("lb/" + b);
     return r ? r : { data: { rows: [] }, etag: null };
   }
+  async function editBoards(fn) {
+    for (const b of Object.keys(BOARDS)) {
+      for (let i = 0; i < 6; i++) {
+        const cur = await db.getE("lb/" + b); if (!cur) break;
+        const rows = cur.data.rows || [], nr = fn(rows.map(r => ({ ...r })));
+        if (!nr) break;
+        const r = await db.set("lb/" + b, { rows: nr }, { onlyIfMatch: cur.etag });
+        if (r.modified) break;
+      }
+    }
+  }
+  // kullanıcı adını değiştir: kayıt yeni anahtara taşınır, oturumlar ve liderlik satırları güncellenir
+  async function renameUser(oldK, newName, mark) {
+    const n = cleanName(newName), why = checkName(n); if (why) return [400, { msg: why }];
+    const nk = nameKey(n), u = await db.get("u/" + oldK); if (!u) return [404, { msg: "Kullanıcı bulunamadı." }];
+    if (nk === oldK) {
+      await updUser(oldK, x => { x.n = n; if (mark) x.ren = (x.ren || 0) + 1; return x });
+    } else {
+      const nu = { ...u, k: nk, n, old: [...(u.old || []), u.n].slice(-5) }; if (mark) nu.ren = (u.ren || 0) + 1;
+      const r = await db.set("u/" + nk, nu, { onlyIfNew: true });
+      if (!r.modified) return [409, { msg: "Bu kullanıcı adı alınmış, başka bir tane dene." }];
+      for (const h of u.toks || []) await db.set("t/" + h, { k: nk, c: Date.now() });
+      await db.del("u/" + oldK);
+    }
+    await editBoards(rows => { let ch = false; rows.forEach(r => { if (r.k === oldK) { r.k = nk; r.n = n; ch = true } }); return ch ? rows : null });
+    return [200, { ok: true, name: n }];
+  }
+  const isAdmin = req => { const k = req.headers.get("x-admin-key") || ""; return !!adminKey && k.length >= 8 && eq(sha(k), sha(adminKey)) };
+  const slow = () => new Promise(r => setTimeout(r, 600));
   const top = rows => rows.slice(0, SHOW).map((r, i) => ({ r: i + 1, n: r.n, v: r.v, l: r.l || "" }));
 
   const routes = {
@@ -116,13 +146,13 @@ export function makeApi(db) {
         return bad;
       }
       const t = newToken(), h = sha(t);
-      const nu = await updUser(k, x => { x.fails = 0; x.lock = 0; x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
+      const nu = await updUser(k, x => { x.fails = 0; x.lock = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
       await db.set("t/" + h, { k, c: Date.now() });
-      return [200, { token: t, name: nu.n, data: nu.data || {} }];
+      return [200, { token: t, name: nu.n, data: nu.data || {}, ren: nu.ren || 0 }];
     },
     "GET me": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
-      return [200, { name: a.u.n, data: a.u.data || {} }];
+      return [200, { name: a.u.n, data: a.u.data || {}, ren: a.u.ren || 0 }];
     },
     "POST save": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
@@ -157,6 +187,51 @@ export function makeApi(db) {
         const rank = idx + 1;
         return [200, { improved: true, rank: rank <= SHOW ? rank : 0, leader: rank === 1, newLeader: rank === 1 && prevLeader !== a.u.k, top: top(kept) }];
       }
+      return [503, { msg: "Yoğunluk var, tekrar dene." }];
+    },
+    "POST rename": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
+      if ((a.u.ren || 0) >= 1) return [403, { msg: "Kullanıcı adını sadece 1 defa değiştirebilirsin, hakkını kullandın." }];
+      const n1 = cleanName(body.n1), n2 = cleanName(body.n2);
+      if (n1 !== n2) return [400, { msg: "İki kullanıcı adı aynı değil, tekrar yaz." }];
+      if (nameKey(n1) === a.u.k && n1 === a.u.n) return [400, { msg: "Yeni kullanıcı adı eskisiyle aynı." }];
+      return renameUser(a.u.k, n1, true);
+    },
+    // ---------- yönetim (ADMIN_KEY ile) ----------
+    "POST admin/login": async (req) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return [200, { ok: true }] },
+    "GET admin/users": async (req) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const keys = (await db.list("u/")).slice(0, 2000), out = [];
+      for (const key of keys) { const u = await db.get(key); if (u) out.push({ k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
+      out.sort((x, y) => (y.c || 0) - (x.c || 0));
+      return [200, { users: out }];
+    },
+    "POST admin/rename": async (req, url, body) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return renameUser(String(body.k || ""), body.n, false) },
+    "POST admin/pin": async (req, url, body) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
+      const salt = crypto.randomBytes(16).toString("hex");
+      const nu = await updUser(String(body.k || ""), x => { x.salt = salt; x.ph = hashPin(body.pin, salt); x.fails = 0; x.lock = 0; return x });
+      return nu ? [200, { ok: true }] : [404, { msg: "Kullanıcı bulunamadı." }];
+    },
+    "POST admin/delete": async (req, url, body) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const k = String(body.k || ""), u = await db.get("u/" + k); if (!u) return [404, { msg: "Kullanıcı bulunamadı." }];
+      for (const h of u.toks || []) await db.del("t/" + h);
+      await db.del("u/" + k);
+      await editBoards(rows => { const nr = rows.filter(r => r.k !== k); return nr.length !== rows.length ? nr : null });
+      return [200, { ok: true }];
+    },
+    "GET admin/boards": async (req) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const out = {}; for (const b of Object.keys(BOARDS)) { const cur = await board(b); out[b] = { t: BOARDS[b].t, rows: (cur.data.rows || []).map((r, i) => ({ r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t })) } }
+      return [200, { boards: out }];
+    },
+    "POST admin/lbdel": async (req, url, body) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const b = String(body.b || ""), k = String(body.k || ""); if (!BOARDS[b]) return [400, { msg: "Bilinmeyen oyun." }];
+      for (let i = 0; i < 6; i++) { const cur = await db.getE("lb/" + b); if (!cur) return [200, { ok: true }]; const rows = (cur.data.rows || []).filter(r => r.k !== k);
+        const r = await db.set("lb/" + b, { rows }, { onlyIfMatch: cur.etag }); if (r.modified) return [200, { ok: true }] }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
     },
     "GET top": async (req, url) => {

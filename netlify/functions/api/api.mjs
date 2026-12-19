@@ -10,7 +10,8 @@ function db() {
     getE: async k => { const r = await s.getWithMetadata(k, { type: "json" }); return r ? { data: r.data, etag: r.etag } : null },
     set: (k, v, o) => s.setJSON(k, v, o || {}).then(r => r && typeof r.modified === "boolean" ? r : { modified: true }),
     del: k => s.delete(k),
+    list: async prefix => (await s.list({ prefix })).blobs.map(b => b.key),
   };
 }
-export default async (req) => makeApi(db())(req);
+export default async (req) => makeApi(db(), process.env.ADMIN_KEY || "")(req);
 export const config = { path: "/api/*" };

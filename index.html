@@ -521,7 +521,7 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .lwin .who{font-size:22px;font-weight:900}#solo .lwin .val{display:inline-block;margin:8px 0 14px;background:#ffd23f;color:#3a2400;border-radius:99px;padding:6px 18px;font-weight:900;font-size:18px}
 #solo .lwin .btn{width:100%}
 #solo .ubar{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
-#solo .ubar .uc{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1d3bb8;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+#solo .ubar .uc{min-height:0;box-shadow:0 3px 0 #0003;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1d3bb8;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
 #solo .ubar button{min-height:0;padding:6px 12px;border-radius:99px;font-size:13px}
 #solo .wcb{--c1:#1d3bb8;--c2:#7a4cff;position:relative;max-width:520px;margin:0 auto;padding:12px 12px 16px;border-radius:26px;background:radial-gradient(circle at 50% 0,var(--c2),var(--c1) 70%);box-shadow:0 8px 0 #0003,inset 0 0 0 2px #ffffff22;user-select:none;-webkit-user-select:none}
 #solo .wcb.shk{animation:wcs .35s}
@@ -1179,7 +1179,7 @@ function menu(){
   S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
-  S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else FA.ask(null,a)});
+  S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="ren")FA.rename();else FA.ask(null,a)});
   S.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{SND.fx("tap");startGame(b.dataset.g)});
   if(susp){const b=S.querySelector(`[data-g="${susp.k}"] b`);if(b)b.insertAdjacentHTML("beforeend",' <em class="halfb">yarım kaldı</em>')}
   S.scrollTop=0;
@@ -5043,8 +5043,8 @@ render();
 <script>
 // ---------- Hesap: kullanıcı adı + 4 haneli PIN, ilerleme kaydı ----------
 window.FA=(()=>{
-  const LS=localStorage,TK="firi-acc-tok",NK="firi-acc-name",DK="firi-acc-dirty";
-  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","name","pname","lb-pend","lb-sent"]);
+  const LS=localStorage,TK="firi-acc-tok",NK="firi-acc-name",DK="firi-acc-dirty",RK="firi-acc-ren";
+  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","name","pname","lb-pend","lb-sent"]);
   const syncKey=k=>!SKIP.has(k)&&!/-used/.test(k)&&!/^(room|peer|party|host)/.test(k);
   let tok=LS.getItem(TK)||"",nm=LS.getItem(NK)||"",tmr=null,busy=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -5055,13 +5055,13 @@ window.FA=(()=>{
     for(let i=LS.length-1;i>=0;i--){const k=LS.key(i);if(k&&k.startsWith("firi-")&&syncKey(k.slice(5))&&!(k.slice(5) in d))LS.removeItem(k)}
     for(const[k,v]of Object.entries(d)){if(syncKey(k))try{LS.setItem("firi-"+k,JSON.stringify(v))}catch{}}}
   function set(t,n){tok=t||"";nm=n||"";try{if(tok){LS.setItem(TK,tok);LS.setItem(NK,nm)}else{LS.removeItem(TK);LS.removeItem(NK)}}catch{}}
-  function drop(){set("","");try{LS.removeItem(DK)}catch{}}
+  function drop(){set("","");try{LS.removeItem(DK);LS.removeItem(RK)}catch{}}
   async function push(){if(!tok||busy)return;busy=true;try{await api("POST","save",{data:collect()});LS.removeItem(DK)}catch{}busy=false}
   function dirty(){if(!tok)return;try{LS.setItem(DK,"1")}catch{}clearTimeout(tmr);tmr=setTimeout(push,2500)}
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
-  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
+  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0))}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
   const needAsk=()=>!tok&&!sessionStorage.getItem("firi-guest");
   // giriş penceresi
@@ -5093,7 +5093,7 @@ window.FA=(()=>{
         if(!/^\d{4}$/.test(pin)){E.textContent="PIN 4 rakam olmalı.";E.hidden=false;P.focus();return}
         G.disabled=true;G.textContent="Bekle…";
         try{const j=reg?await api("POST","register",{n,pin,data:collect()}):await api("POST","login",{n,pin});
-          set(j.token,j.name);if(!reg)apply(j.data);LS.removeItem(DK);sessionStorage.removeItem("firi-guest");setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);
+          set(j.token,j.name);if(!reg)apply(j.data);try{LS.setItem(RK,String(j.ren||0))}catch{}LS.removeItem(DK);sessionStorage.removeItem("firi-guest");setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);
           d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:70px;line-height:1.1">${reg?"🎉":"👋"}</div><h3>${reg?"Hoş geldin":"Tekrar hoş geldin"}, ${esc(j.name)}!</h3><p class="sub">${reg?"Kullanıcı adın hazır. Puanların ve ilerlemen artık kaydediliyor.":"İlerlemen yüklendi, kaldığın yerden devam!"}</p><div class="row2"><button class="btn adyes" id="acOk">Oyunlara geç</button></div></div>`;
           d.querySelector("#acOk").onclick=done}
         catch(e){G.disabled=false;G.textContent=reg?"Kullanıcı adını al":"Giriş yap";E.textContent=e.message||"Bağlantı sorunu, tekrar dene.";E.hidden=false}};
@@ -5102,11 +5102,40 @@ window.FA=(()=>{
     d.addEventListener("click",e=>{if(e.target===d)close()});
     if(mode==="reg"||mode==="login")form(mode);else home();
   }
+  // kullanıcı adını 1 defaya mahsus değiştir
+  function rename(){
+    document.querySelectorAll(".acov").forEach(x=>x.remove());
+    const d=document.createElement("div");d.className="acov";document.body.appendChild(d);const close=()=>d.remove();
+    d.addEventListener("click",e=>{if(e.target===d)close()});
+    if(LS.getItem(RK)>="1"){d.innerHTML=`<div class="acc" style="text-align:center"><button class="x" data-x aria-label="Kapat">✕</button><div style="font-size:56px;line-height:1.1">🔒</div><h3>Kullanıcı adını değiştir</h3><p class="sub">Kullanıcı adını daha önce değiştirdin. Kullanıcı adı sadece <b>1 defa</b> değiştirilebilir.</p><div class="row2"><button class="btn ghost" data-x>Tamam</button></div></div>`;d.querySelectorAll("[data-x]").forEach(b=>b.onclick=close);return}
+    d.innerHTML=`<div class="acc"><button class="x" data-x aria-label="Kapat">✕</button><h3>✏️ Kullanıcı adını değiştir</h3><p class="sub">Şu anki adın: <b>${esc(nm)}</b></p>
+      <div class="note" style="margin:0 0 4px">⚠️ Kullanıcı adını sadece <b>1 defa</b> değiştirebilirsin. Puanların ve ilerlemen yeni adına taşınır.</div>
+      <label for="rn1">Yeni kullanıcı adı</label><input id="rn1" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="hint" id="rnH"></p>
+      <label for="rn2">Yeni kullanıcı adını tekrar yaz</label><input id="rn2" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"><p class="hint" id="rnH2"></p>
+      <p class="err" id="rnE" hidden></p>
+      <div class="row2"><button class="btn adyes" id="rnGo">Kullanıcı adını değiştir</button><button class="btn lnk" data-x>Vazgeç</button></div></div>`;
+    const A=d.querySelector("#rn1"),B=d.querySelector("#rn2"),H=d.querySelector("#rnH"),H2=d.querySelector("#rnH2"),E=d.querySelector("#rnE"),G=d.querySelector("#rnGo");
+    d.querySelectorAll("[data-x]").forEach(b=>b.onclick=close);
+    const norm=v=>v.replace(/\s+/g," ").trim();
+    let ct=null;A.addEventListener("input",()=>{clearTimeout(ct);const v=norm(A.value);H.className="hint";match();if(v.length<3){H.textContent="3-16 harf.";return}
+      H.textContent="Kontrol ediliyor…";ct=setTimeout(async()=>{try{const j=await api("GET","check?n="+encodeURIComponent(v));if(norm(A.value)!==v)return;H.className="hint "+(j.ok?"ok":"bad");H.textContent=j.ok?"✓ Bu kullanıcı adı boşta!":j.msg}catch{H.textContent=""}},450)});
+    const match=()=>{const a=norm(A.value),b=norm(B.value);if(!b){H2.textContent="";return}H2.className="hint "+(a===b?"ok":"bad");H2.textContent=a===b?"✓ İkisi aynı":"İki ad birbirini tutmuyor"};
+    B.addEventListener("input",match);
+    G.onclick=async()=>{const a=norm(A.value),b=norm(B.value);E.hidden=true;
+      if(a.length<3){E.textContent="Yeni kullanıcı adını yaz (en az 3 harf).";E.hidden=false;A.focus();return}
+      if(a!==b){E.textContent="İki kullanıcı adı aynı değil, tekrar yaz.";E.hidden=false;B.focus();return}
+      G.disabled=true;G.textContent="Bekle…";
+      try{const j=await api("POST","rename",{n1:a,n2:b});nm=j.name;LS.setItem(NK,nm);LS.setItem(RK,"1");
+        d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:64px;line-height:1.1">🎉</div><h3>Yeni adın: ${esc(nm)}</h3><p class="sub">Kullanıcı adın değişti. Puanların ve liderlik tablosundaki yerin yeni adına taşındı.</p><div class="row2"><button class="btn adyes" id="rnOk">Tamam</button></div></div>`;
+        d.querySelector("#rnOk").onclick=()=>{close();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}}
+      catch(e){G.disabled=false;G.textContent="Kullanıcı adını değiştir";E.textContent=e.message||"Bağlantı sorunu, tekrar dene.";E.hidden=false;if(e.st===403)LS.setItem(RK,"1")}};
+    setTimeout(()=>A.focus(),200);
+  }
   async function logout(){if(!confirm("Çıkış yapılsın mı? Bu telefondaki ilerleme silinmez ama hesabına kaydedilmez."))return;
     try{if(LS.getItem(DK))await push();await api("POST","logout",{})}catch{}drop();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}
-  function bar(){return tok?`<div class="ubar"><span class="uc">👤 ${esc(nm)}</span><button class="btn ghost" data-acc="out">Çıkış</button></div>`
+  function bar(){return tok?`<div class="ubar"><button class="uc" data-acc="ren" title="Kullanıcı adını değiştir">👤 ${esc(nm)} <span class="ued">✏️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div>`
     :`<div class="ubar"><span class="uc">👤 Misafir</span><button class="btn adyes" data-acc="reg">Kullanıcı adı al</button><button class="btn ghost" data-acc="login">Giriş yap</button></div>`}
-  return {api,ask,needAsk,dirty,logout,bar,logged:()=>!!tok,name:()=>nm};
+  return {api,ask,needAsk,dirty,logout,bar,rename,logged:()=>!!tok,name:()=>nm};
 })();
 </script>
 </body>
