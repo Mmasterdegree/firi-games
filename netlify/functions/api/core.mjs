@@ -100,8 +100,11 @@ export function makeApi(db, adminKey) {
     }
   }
   // kullanıcı adını değiştir: kayıt yeni anahtara taşınır, oturumlar ve liderlik satırları güncellenir
-  async function renameUser(oldK, newName, mark) {
-    const n = cleanName(newName), why = checkName(n); if (why) return [400, { msg: why }];
+  // force: yönetici özel izinle (emoji vb.) isim verebilir; sadece uzunluk ve görünmez karakter kontrolü
+  async function renameUser(oldK, newName, mark, force) {
+    const n = cleanName(newName);
+    const why = force ? ([...n].length < 2 || [...n].length > 20 ? "İsim 2-20 karakter olmalı." : /[\u0000-\u001f\u007f<>]/.test(n) ? "İsimde geçersiz karakter var." : "") : checkName(n);
+    if (why) return [400, { msg: why }];
     const nk = nameKey(n), u = await db.get("u/" + oldK); if (!u) return [404, { msg: "Kullanıcı bulunamadı." }];
     if (nk === oldK) {
       await updUser(oldK, x => { x.n = n; if (mark) x.ren = (x.ren || 0) + 1; return x });
@@ -241,7 +244,7 @@ export function makeApi(db, adminKey) {
       out.sort((x, y) => (y.c || 0) - (x.c || 0));
       return [200, { users: out }];
     },
-    "POST admin/rename": async (req, url, body) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return renameUser(String(body.k || ""), body.n, false) },
+    "POST admin/rename": async (req, url, body) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return renameUser(String(body.k || ""), body.n, false, !!body.force) },
     "POST admin/pin": async (req, url, body) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];

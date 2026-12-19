@@ -87,7 +87,9 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
   $("#q").addEventListener("input",drawUsers);$("#rf").onclick=loadUsers;
   $("#ul").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const u=users.find(x=>x.k===b.dataset.k);if(!u)return;
     try{
-      if(b.dataset.a==="ren"){const n=prompt(`"${u.n}" için yeni kullanıcı adı:`,u.n);if(!n||n.trim()===u.n)return;await api("POST","admin/rename",{k:u.k,n:n.trim()});toast("İsim değiştirildi.");loadUsers()}
+      if(b.dataset.a==="ren"){const n=prompt(`"${u.n}" için yeni kullanıcı adı:`,u.n);if(!n||n.trim()===u.n)return;
+        try{await api("POST","admin/rename",{k:u.k,n:n.trim()})}catch(er){if(!/harf|uygun/.test(er.message)||!confirm(er.message+"\n\nÖzel izinle (emoji vb. ile) yine de bu ismi verelim mi?"))throw er;await api("POST","admin/rename",{k:u.k,n:n.trim(),force:true})}
+        toast("İsim değiştirildi.");loadUsers()}
       if(b.dataset.a==="pin"){const p=prompt(`"${u.n}" için yeni 4 haneli PIN:`);if(!p)return;if(!/^\d{4}$/.test(p.trim()))return alert("PIN 4 rakam olmalı.");await api("POST","admin/pin",{k:u.k,pin:p.trim()});toast(`Yeni PIN: ${p.trim()} — oyuncuya bunu söyle.`);loadUsers()}
       if(b.dataset.a==="del"){if(!confirm(`"${u.n}" hesabı ve liderlik tablosundaki puanları kalıcı olarak silinsin mi? Bu geri alınamaz.`))return;await api("POST","admin/delete",{k:u.k});toast("Hesap silindi.");loadUsers()}
     }catch(err){alert(err.message)}});
