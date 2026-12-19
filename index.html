@@ -1179,7 +1179,7 @@ function menu(){
   S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
-  S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="ren")FA.rename();else FA.ask(null,a)});
+  S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
   S.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{SND.fx("tap");startGame(b.dataset.g)});
   if(susp){const b=S.querySelector(`[data-g="${susp.k}"] b`);if(b)b.insertAdjacentHTML("beforeend",' <em class="halfb">yarım kaldı</em>')}
   S.scrollTop=0;
@@ -4985,7 +4985,7 @@ render();
 <script>
 (()=>{
   const T={oyun:"Oyun önerisi",oneri:"Geliştirme önerisi",sikayet:"Şikayet"},IC={oyun:"🎮",oneri:"💡",sikayet:"⚠️"},DS={oyun:"Uygulamada görmek istediğin bir oyunu anlat",oneri:"Uygulamayı nasıl daha iyi yaparız?",sikayet:"Bir sorun mu var? Hata, takılma, beğenmediğin bir şey"};
-  function open(kind,from){
+  function open(kind,from,text,note){
     kind=T[kind]?kind:"";
     const d=document.createElement("div");d.className="fbov";
     d.innerHTML=`<div class="fbc" role="dialog" aria-label="Öneri ve şikayet"><h3>💬 Öneri ve şikayet</h3><p class="l">Uygulamayı geliştirmek için öneri ve şikayetinizi bekliyoruz.</p>
@@ -5001,7 +5001,7 @@ render();
       $q("#fbL").textContent=v==="oyun"?"İstediğin oyunu tarif et":v==="sikayet"?"Şikayetin ne?":"Önerin ne?";
       $q("#fbM").placeholder=v==="oyun"?"Örn. Herkesin bir kelime yazdığı, en komik cümleyi kuranın kazandığı bir parti oyunu…":v==="sikayet"?"Ne oldu? Hangi oyunda, hangi telefonda?":"Aklına geleni yaz…";
       $q("#fbG").hidden=v!=="oyun"};
-    setK(k);
+    setK(k);if(text){$q("#fbM").value=text}if(note){$q("#fbG").hidden=false;$q("#fbG").textContent=note}
     d.querySelector(".fbt").onclick=e=>{const b=e.target.closest("[data-k]");if(b){setK(b.dataset.k);setTimeout(()=>$q("#fbM").focus(),60)}};
     const close=()=>d.remove();
     d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))close()});
@@ -5014,7 +5014,7 @@ render();
       catch{b.disabled=false;b.textContent="Gönder";E.textContent="Gönderilemedi. İnternetini kontrol edip tekrar dene.";E.hidden=false}};
     if(k)setTimeout(()=>$q("#fbM").focus(),250);
   }
-  window.firiFeedback=(kind)=>open(kind||"",window.firiSolo&&firiSolo.isOpen()?"tek kişilik oyunlar":"ana ekran");
+  window.firiFeedback=(kind,text,note)=>open(kind||"",window.firiSolo&&firiSolo.isOpen()?"tek kişilik oyunlar":"ana ekran",text,note);
   const b=document.getElementById("fbBtn");if(b)b.onclick=()=>window.firiFeedback("");
 })();
 </script>
@@ -5038,6 +5038,9 @@ render();
 .acc .row2{display:grid;gap:9px;margin-top:16px}
 .acc .row2 .btn{width:100%}
 .acc .lnk{background:none;box-shadow:none;color:#dfe3ff;text-decoration:underline;font-weight:700;min-height:36px;font-size:15px}
+.acc .rcode{margin:6px auto 0;display:inline-block;background:#fff;color:#111426;font-weight:900;font-size:clamp(28px,9vw,38px);letter-spacing:.14em;border-radius:16px;padding:10px 18px;font-variant-numeric:tabular-nums;user-select:all;box-shadow:0 5px 0 #0003}
+.acc .btn:disabled{opacity:.45;filter:grayscale(.5)}
+.acc .rck{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0 0;color:#fff;font-size:15px;font-weight:800;cursor:pointer}.acc .rck input{width:24px;height:24px;flex:none;accent-color:#3ddc97}
 .acc .x{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#ffffff26;color:#fff;font-size:18px;box-shadow:none}
 </style>
 <script>
@@ -5061,7 +5064,7 @@ window.FA=(()=>{
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
-  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0))}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
+  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
   const needAsk=()=>!tok&&!sessionStorage.getItem("firi-guest");
   // giriş penceresi
@@ -5082,9 +5085,9 @@ window.FA=(()=>{
         <label for="acP">${reg?"4 haneli PIN belirle":"PIN"}</label><input id="acP" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${reg?"new-password":"current-password"}" placeholder="••••">
         ${reg?`<div class="note">🔒 PIN, başka bir telefondan girerken lazım olacak; bir yere not al. Bu telefonda bir daha sormayacağız.<br>✅ Şu ana kadarki rekorların ve seviyelerin hesabına taşınır.</div>`:""}
         <p class="err" id="acE" hidden></p>
-        <div class="row2"><button class="btn adyes" id="acGo">${reg?"Kullanıcı adını al":"Giriş yap"}</button><button class="btn lnk" data-b>← Geri</button></div></div>`;
+        <div class="row2"><button class="btn adyes" id="acGo">${reg?"Kullanıcı adını al":"Giriş yap"}</button>${reg?"":`<button class="btn lnk" data-fg>PIN'imi unuttum</button>`}<button class="btn lnk" data-b>← Geri</button></div></div>`;
       const N=d.querySelector("#acN"),P=d.querySelector("#acP"),E=d.querySelector("#acE"),H=d.querySelector("#acH"),G=d.querySelector("#acGo");
-      d.querySelector("[data-x]").onclick=close;d.querySelector("[data-b]").onclick=home;
+      d.querySelector("[data-x]").onclick=close;d.querySelector("[data-b]").onclick=home;{const fg=d.querySelector("[data-fg]");if(fg)fg.onclick=()=>forgot(N.value.trim())}
       P.addEventListener("input",()=>{P.value=P.value.replace(/\D/g,"").slice(0,4)});
       let ct=null;if(reg)N.addEventListener("input",()=>{clearTimeout(ct);const v=N.value.trim();H.className="hint";if(v.length<3){H.textContent="3-16 harf. Herkes bu adı liderlik tablosunda görür.";return}
         H.textContent="Kontrol ediliyor…";ct=setTimeout(async()=>{try{const j=await api("GET","check?n="+encodeURIComponent(v));if(N.value.trim()!==v)return;H.className="hint "+(j.ok?"ok":"bad");H.textContent=j.ok?"✓ Bu kullanıcı adı boşta!":j.msg}catch{H.textContent=""}},450)});
@@ -5093,15 +5096,73 @@ window.FA=(()=>{
         if(!/^\d{4}$/.test(pin)){E.textContent="PIN 4 rakam olmalı.";E.hidden=false;P.focus();return}
         G.disabled=true;G.textContent="Bekle…";
         try{const j=reg?await api("POST","register",{n,pin,data:collect()}):await api("POST","login",{n,pin});
+          if(reg&&j.code){set(j.token,j.name);LS.removeItem(DK);sessionStorage.removeItem("firi-guest");try{LS.setItem(RK,"0")}catch{}setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);showCode(j.code,done,d,true);return}
           set(j.token,j.name);if(!reg)apply(j.data);try{LS.setItem(RK,String(j.ren||0))}catch{}LS.removeItem(DK);sessionStorage.removeItem("firi-guest");setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);
           d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:70px;line-height:1.1">${reg?"🎉":"👋"}</div><h3>${reg?"Hoş geldin":"Tekrar hoş geldin"}, ${esc(j.name)}!</h3><p class="sub">${reg?"Kullanıcı adın hazır. Puanların ve ilerlemen artık kaydediliyor.":"İlerlemen yüklendi, kaldığın yerden devam!"}</p><div class="row2"><button class="btn adyes" id="acOk">Oyunlara geç</button></div></div>`;
           d.querySelector("#acOk").onclick=done}
         catch(e){G.disabled=false;G.textContent=reg?"Kullanıcı adını al":"Giriş yap";E.textContent=e.message||"Bağlantı sorunu, tekrar dene.";E.hidden=false}};
       G.onclick=go;[N,P].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")go()}));
       setTimeout(()=>N.focus(),200)}
+    function forgot(n0){
+      d.innerHTML=`<div class="acc"><button class="x" data-x aria-label="Kapat">✕</button><h3>🔑 PIN'imi unuttum</h3><p class="sub">Kayıt olurken verilen <b>kurtarma kodu</b> ile yeni PIN belirle.</p>
+        <label for="fgN">Kullanıcı adı</label><input id="fgN" maxlength="16" autocomplete="username" spellcheck="false" value="${esc(n0||"")}">
+        <label for="fgC">Kurtarma kodu</label><input id="fgC" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Örn. K7M2-9XQ4" style="text-transform:uppercase;letter-spacing:.12em;text-align:center">
+        <label for="fgP">Yeni 4 haneli PIN</label><input id="fgP" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+        <p class="err" id="fgE" hidden></p>
+        <div class="row2"><button class="btn adyes" id="fgGo">Yeni PIN'i kaydet</button><button class="btn ghost" data-nocode>😕 Kurtarma kodum da yok</button><button class="btn lnk" data-b>← Geri</button></div></div>`;
+      const N=d.querySelector("#fgN"),C=d.querySelector("#fgC"),P=d.querySelector("#fgP"),E=d.querySelector("#fgE"),G=d.querySelector("#fgGo");
+      d.querySelector("[data-x]").onclick=close;d.querySelector("[data-b]").onclick=()=>form("login");
+      P.addEventListener("input",()=>{P.value=P.value.replace(/\D/g,"").slice(0,4)});
+      d.querySelector("[data-nocode]").onclick=()=>{const n=N.value.trim();close();window.firiFeedback&&firiFeedback("sikayet",`PIN'imi ve kurtarma kodumu unuttum, hesabıma giremiyorum.\nKullanıcı adım: ${n||"(buraya kullanıcı adını yaz)"}`,"Yönetici yeni PIN verip sana bildirecek. Sana ulaşabilmemiz için alttaki iletişim kısmını mutlaka doldur.")};
+      G.onclick=async()=>{const n=N.value.trim(),code=C.value.trim(),pin=P.value;E.hidden=true;
+        if(n.length<3){E.textContent="Kullanıcı adını yaz.";E.hidden=false;return}
+        if(code.replace(/[^A-Za-z0-9]/g,"").length<8){E.textContent="Kurtarma kodunu eksiksiz yaz (8 karakter).";E.hidden=false;return}
+        if(!/^\d{4}$/.test(pin)){E.textContent="Yeni PIN 4 rakam olmalı.";E.hidden=false;return}
+        G.disabled=true;G.textContent="Bekle…";
+        try{const j=await api("POST","recover",{n,code,pin});set(j.token,j.name);apply(j.data);LS.removeItem(DK);sessionStorage.removeItem("firi-guest");try{LS.setItem(RK,String(j.ren||0))}catch{}
+          d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:64px;line-height:1.1">✅</div><h3>Yeni PIN'in kaydedildi!</h3><p class="sub">Tekrar hoş geldin, ${esc(j.name)}. İlerlemen yüklendi. Kurtarma kodun aynı kaldı, onu saklamaya devam et.</p><div class="row2"><button class="btn adyes" id="fgOk">Oyunlara geç</button></div></div>`;
+          d.querySelector("#fgOk").onclick=done}
+        catch(e){G.disabled=false;G.textContent="Yeni PIN'i kaydet";E.textContent=e.message||"Bağlantı sorunu, tekrar dene.";E.hidden=false}};
+      setTimeout(()=>(N.value?C:N).focus(),200)}
     d.addEventListener("click",e=>{if(e.target===d)close()});
     if(mode==="reg"||mode==="login")form(mode);else home();
   }
+  function sheet(){document.querySelectorAll(".acov").forEach(x=>x.remove());const d=document.createElement("div");d.className="acov";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.remove()});return d}
+  // kurtarma kodunu göster: kaydettiğini onaylamadan geçilmez
+  function showCode(code,after,d,isNew){d=d||sheet();
+    d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:54px;line-height:1.1">🧾</div><h3>${isNew?"Hoş geldin, "+esc(nm)+"!":"Kurtarma kodun"}</h3>
+      <p class="sub">${isNew?"Kullanıcı adın hazır. ":""}PIN'ini unutursan ve telefonun seni tanımazsa bu kodla yeni PIN alırsın.</p>
+      <div class="rcode" id="rcC">${esc(code)}</div><button class="btn ghost" id="rcCp" style="margin:8px auto 0;display:block">📋 Kopyala</button>
+      <div class="note" style="text-align:left">📸 <b>Şimdi ekran görüntüsü al</b> ya da kodu bir yere yaz. Bu kod bir daha gösterilmez; kaybedersen hesabına sadece yönetici yardımıyla girebilirsin.</div>
+      <label class="rck"><input type="checkbox" id="rcK"> Ekran görüntüsünü aldım / kodu not ettim</label>
+      <div class="row2"><button class="btn adyes" id="rcOk" disabled>Devam et</button></div></div>`;
+    const K=d.querySelector("#rcK"),O=d.querySelector("#rcOk");K.onchange=()=>O.disabled=!K.checked;
+    d.querySelector("#rcCp").onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>{d.querySelector("#rcCp").textContent="✓ Kopyalandı"})}catch{}};
+    O.onclick=()=>{d.remove();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();after&&after()};
+    d.onclick=null}
+  async function giveCode(){if(!tok)return;try{const j=await api("POST","newcode",{});const d=sheet();d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:54px;line-height:1.1">🛟</div><h3>Yeni: kurtarma kodu</h3><p class="sub">Artık PIN'ini unutursan kendi kendine yeni PIN alabilirsin. Bunun için sana özel bir kurtarma kodu oluşturduk.</p><div class="row2"><button class="btn adyes" id="gcGo">Kodumu göster</button></div></div>`;d.querySelector("#gcGo").onclick=()=>showCode(j.code,null,d,false)}catch{}}
+  // hesabım menüsü
+  function menu(){const d=sheet();
+    d.innerHTML=`<div class="acc"><button class="x" data-x aria-label="Kapat">✕</button><h3>👤 ${esc(nm)}</h3><p class="sub">Hesabım</p>
+      <button class="ch" data-m="ren"><i>✏️</i><span><b>Kullanıcı adını değiştir</b><small>${LS.getItem(RK)>="1"?"Hakkını kullandın":"Sadece 1 defa değiştirilebilir"}</small></span></button>
+      <button class="ch" data-m="pin"><i>🔑</i><span><b>PIN'i değiştir</b><small>Eski PIN'i bilmen gerekmez.</small></span></button>
+      <button class="ch" data-m="code"><i>🧾</i><span><b>Yeni kurtarma kodu al</b><small>Kodunu kaybettiysen yenisini al; eskisi geçersiz olur.</small></span></button>
+      <button class="ch" data-m="out"><i>🚪</i><span><b>Çıkış yap</b><small>Bu telefonda oturumu kapatır.</small></span></button></div>`;
+    d.querySelector("[data-x]").onclick=()=>d.remove();
+    d.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const m=b.dataset.m;
+      if(m==="ren")rename();else if(m==="pin")pinChange();else if(m==="out"){d.remove();logout()}
+      else if(m==="code"){if(!confirm("Yeni kurtarma kodu alınsın mı? Eski kodun artık çalışmaz."))return;try{const j=await api("POST","newcode",{});showCode(j.code,null,d,false)}catch(e){alert(e.message)}}})}
+  function pinChange(){const d=sheet();
+    d.innerHTML=`<div class="acc"><button class="x" data-x aria-label="Kapat">✕</button><h3>🔑 PIN'i değiştir</h3><p class="sub">Yeni 4 haneli PIN'ini iki kez yaz.</p>
+      <label for="pc1">Yeni PIN</label><input id="pc1" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+      <label for="pc2">Yeni PIN (tekrar)</label><input id="pc2" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+      <p class="err" id="pcE" hidden></p><div class="row2"><button class="btn adyes" id="pcGo">PIN'i kaydet</button><button class="btn lnk" data-x>Vazgeç</button></div></div>`;
+    const A=d.querySelector("#pc1"),B=d.querySelector("#pc2"),E=d.querySelector("#pcE"),G=d.querySelector("#pcGo");
+    d.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>d.remove());[A,B].forEach(x=>x.addEventListener("input",()=>{x.value=x.value.replace(/\D/g,"").slice(0,4)}));
+    G.onclick=async()=>{E.hidden=true;if(!/^\d{4}$/.test(A.value)){E.textContent="PIN 4 rakam olmalı.";E.hidden=false;return}if(A.value!==B.value){E.textContent="İki PIN aynı değil.";E.hidden=false;return}
+      G.disabled=true;try{await api("POST","pin",{pin:A.value});d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:64px;line-height:1.1">✅</div><h3>PIN'in değişti</h3><p class="sub">Başka bir telefondan girerken yeni PIN'ini kullan.</p><div class="row2"><button class="btn adyes" data-x>Tamam</button></div></div>`;d.querySelector("[data-x]").onclick=()=>d.remove()}
+      catch(e){G.disabled=false;E.textContent=e.message;E.hidden=false}};
+    setTimeout(()=>A.focus(),200)}
   // kullanıcı adını 1 defaya mahsus değiştir
   function rename(){
     document.querySelectorAll(".acov").forEach(x=>x.remove());
@@ -5133,9 +5194,9 @@ window.FA=(()=>{
   }
   async function logout(){if(!confirm("Çıkış yapılsın mı? Bu telefondaki ilerleme silinmez ama hesabına kaydedilmez."))return;
     try{if(LS.getItem(DK))await push();await api("POST","logout",{})}catch{}drop();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}
-  function bar(){return tok?`<div class="ubar"><button class="uc" data-acc="ren" title="Kullanıcı adını değiştir">👤 ${esc(nm)} <span class="ued">✏️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div>`
+  function bar(){return tok?`<div class="ubar"><button class="uc" data-acc="menu" title="Hesabım">👤 ${esc(nm)} <span class="ued">⚙️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div>`
     :`<div class="ubar"><span class="uc">👤 Misafir</span><button class="btn adyes" data-acc="reg">Kullanıcı adı al</button><button class="btn ghost" data-acc="login">Giriş yap</button></div>`}
-  return {api,ask,needAsk,dirty,logout,bar,rename,logged:()=>!!tok,name:()=>nm};
+  return {api,ask,needAsk,dirty,logout,bar,rename,menu,logged:()=>!!tok,name:()=>nm};
 })();
 </script>
 </body>

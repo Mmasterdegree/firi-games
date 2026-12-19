@@ -44,6 +44,10 @@ const pinOk = p => /^\d{4}$/.test(String(p || ""));
 const hashPin = (pin, salt) => crypto.scryptSync(String(pin), salt, 32).toString("hex");
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const newToken = () => crypto.randomBytes(24).toString("base64url");
+const CA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newCode = () => { const b = crypto.randomBytes(8); let c = ""; for (let i = 0; i < 8; i++) c += CA[b[i] % CA.length]; return c.slice(0, 4) + "-" + c.slice(4) };
+const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const hashCode = (c, salt) => crypto.scryptSync(normCode(c), "kod:" + salt, 32).toString("hex");
 const eq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y) };
 
 function cleanData(d) {
@@ -127,13 +131,14 @@ export function makeApi(db, adminKey) {
       if (why) return [400, { msg: why }];
       if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
       const k = nameKey(n), salt = crypto.randomBytes(16).toString("hex");
-      const u = { k, n, salt, ph: hashPin(body.pin, salt), toks: [], fails: 0, lock: 0, data: cleanData(body.data), c: Date.now() };
+      const code = newCode();
+      const u = { k, n, salt, ph: hashPin(body.pin, salt), rh: hashCode(code, salt), toks: [], fails: 0, lock: 0, data: cleanData(body.data), c: Date.now() };
       if (JSON.stringify(u.data).length > MAXDATA) u.data = {};
       const t = newToken(); u.toks = [sha(t)];
       const r = await db.set("u/" + k, u, { onlyIfNew: true });
       if (!r.modified) return [409, { msg: "Bu kullanıcı adı alınmış, başka bir tane dene." }];
       await db.set("t/" + sha(t), { k, c: Date.now() });
-      return [200, { token: t, name: n, data: u.data }];
+      return [200, { token: t, name: n, data: u.data, code }];
     },
     "POST login": async (req, url, body) => {
       const n = cleanName(body.n), k = nameKey(n);
@@ -152,7 +157,7 @@ export function makeApi(db, adminKey) {
     },
     "GET me": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
-      return [200, { name: a.u.n, data: a.u.data || {}, ren: a.u.ren || 0 }];
+      return [200, { name: a.u.n, data: a.u.data || {}, ren: a.u.ren || 0, hasCode: !!a.u.rh }];
     },
     "POST save": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
@@ -189,6 +194,36 @@ export function makeApi(db, adminKey) {
       }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
     },
+    // açık telefondan (oturum varken) PIN değiştir: eski PIN gerekmez
+    "POST pin": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
+      if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
+      await updUser(a.u.k, x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; return x });
+      return [200, { ok: true }];
+    },
+    // yeni kurtarma kodu üret (eskisi geçersiz olur)
+    "POST newcode": async (req) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
+      const code = newCode();
+      await updUser(a.u.k, x => { x.rh = hashCode(code, x.salt); return x });
+      return [200, { code }];
+    },
+    // PIN'imi unuttum: kullanıcı adı + kurtarma kodu ile yeni PIN
+    "POST recover": async (req, url, body) => {
+      const n = cleanName(body.n), k = nameKey(n), u = await db.get("u/" + k);
+      const bad = [401, { msg: "Kullanıcı adı ya da kurtarma kodu yanlış." }];
+      if (!u || !u.rh) return bad;
+      if (!pinOk(body.pin)) return [400, { msg: "Yeni PIN 4 rakam olmalı." }];
+      if (u.lock && u.lock > Date.now()) return [429, { msg: `Çok fazla yanlış deneme. ${Math.ceil((u.lock - Date.now()) / 60000)} dakika sonra tekrar dene.` }];
+      if (!eq(hashCode(body.code, u.salt), u.rh)) {
+        await updUser(k, x => { x.fails = (x.lock && x.lock < Date.now() ? 0 : (x.fails || 0)) + 1; if (x.fails >= MAXFAIL) { x.lock = Date.now() + LOCKMS; x.fails = 0 } return x });
+        return bad;
+      }
+      const t = newToken(), h = sha(t);
+      const nu = await updUser(k, x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
+      await db.set("t/" + h, { k, c: Date.now() });
+      return [200, { token: t, name: nu.n, data: nu.data || {}, ren: nu.ren || 0 }];
+    },
     "POST rename": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
       if ((a.u.ren || 0) >= 1) return [403, { msg: "Kullanıcı adını sadece 1 defa değiştirebilirsin, hakkını kullandın." }];
@@ -202,7 +237,7 @@ export function makeApi(db, adminKey) {
     "GET admin/users": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const keys = (await db.list("u/")).slice(0, 2000), out = [];
-      for (const key of keys) { const u = await db.get(key); if (u) out.push({ k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
+      for (const key of keys) { const u = await db.get(key); if (u) out.push({ k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, code: !!u.rh, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
       out.sort((x, y) => (y.c || 0) - (x.c || 0));
       return [200, { users: out }];
     },
