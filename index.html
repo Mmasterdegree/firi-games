@@ -1489,13 +1489,15 @@ function runWheel(){
     CH.innerHTML=P.hard?`<span class="wchard">🔥 ZOR SEVİYE</span> <b>${lv}. seviye</b> · ${P.words.length} kelime · puan ×1,5`:`<b>${lv}. seviye</b> · ${P.words.length} kelime`;
     if(P.hard&&!found.size&&!rev.size)hardIntro();
     ui.set("s1",lv);ui.set("s2",fmtN(pts));ui.set("s3",bonus.size);
-    drawGrid();drawWheel();Wd.textContent="";Wd.className="wcw";
+    autoFound();drawGrid();drawWheel();Wd.textContent="";Wd.className="wcw";if(found.size&&P.words.every(x=>found.has(x.w)))setTimeout(win,700);
     if(lv===1&&!found.size){Wd.textContent="👆 Harfleri parmağınla birleştir";Wd.className="wcw on tip"}
     loadDict();
     requestAnimationFrame(()=>{const o=B.getBoundingClientRect().bottom-innerHeight+10;if(o>0)S.scrollBy({top:o,behavior:"smooth"})});
   }
   function hardIntro(){const d=document.createElement("div");d.className="wchi";d.innerHTML=`<div><div class="f">🔥</div><b>ZOR SEVİYE!</b><span>Daha çok harf, daha çok kelime.<br>Bu seviyede puanlar 1,5 kat!</span></div>`;S.appendChild(d);SND.fx("warn");
     const off=()=>{d.classList.add("out");setTimeout(()=>d.remove(),400)};d.onclick=off;setTimeout(off,2600)}
+  function autoFound(){let ch=false;const vis=new Set();P.words.forEach(x=>{if(found.has(x.w))x.cells.forEach(([r,c])=>vis.add(key(r,c)))});rev.forEach(k=>vis.add(k));
+    P.words.forEach(x=>{if(!found.has(x.w)&&x.cells.every(([r,c])=>vis.has(key(r,c)))){found.add(x.w);ch=true}});return ch}
   function cellSize(){const w=(B.clientWidth||340)-24,mh=Math.max(150,innerHeight*(P.H>7?.33:.28));return Math.max(22,Math.min(40,Math.floor((w-(P.W-1)*4)/P.W),Math.floor((mh-(P.H-1)*4)/P.H)))}
   function drawGrid(){
     const s=cellSize(),shown=new Map();
@@ -1530,7 +1532,7 @@ function runWheel(){
     const t=P.words.find(x=>x.w===w);
     if(t&&!found.has(w)){found.add(w);SND.fx("found");flash("ok",w);drawGrid();
       t.cells.forEach(([r,c],i)=>{const e=Gd.querySelector(`[data-k="${key(r,c)}"]`);if(e){e.style.animationDelay=(i*60)+"ms";e.classList.add("pop")}});
-      save();if(P.words.every(x=>found.has(x.w)))setTimeout(win,500);return}
+      autoFound();drawGrid();save();if(P.words.every(x=>found.has(x.w)))setTimeout(win,500);return}
     if(t||bonus.has(w)){SND.fx("del");flash("old","Zaten buldun");return}
     if([...w].length>=3){
       // ekstra kelime: sadece sözlük yüklendiyse ve kelime gerçekten sözlükte varsa sayılır
@@ -1552,7 +1554,7 @@ function runWheel(){
       const cand=[];P.words.forEach(x=>{if(!found.has(x.w))x.cells.forEach(([r,c])=>{const k=key(r,c);if(!rev.has(k))cand.push(k)})});
       if(!cand.length)return;const k=cand[rnd(cand.length)];rev.add(k);hints++;
       P.words.forEach(x=>{if(!found.has(x.w)&&x.cells.every(([r,c])=>rev.has(key(r,c))))found.add(x.w)});
-      SND.fx("found");drawGrid();const e=Gd.querySelector(`[data-k="${k}"]`);if(e)e.classList.add("hint");save();
+      autoFound();SND.fx("found");drawGrid();const e=Gd.querySelector(`[data-k="${k}"]`);if(e)e.classList.add("hint");save();
       if(P.words.every(x=>found.has(x.w)))setTimeout(win,600)})};
   ui.ctl.innerHTML=`<button class="btn ghost" id="wcB">⭐ Ekstra kelimeler</button>`;
   ui.ctl.querySelector("#wcB").onclick=()=>{ui.msg(bonus.size?`Bulduğun ekstra kelimeler: ${[...bonus].join(", ")}`:"Bulmacada olmayan ama sözlükte olan gerçek bir kelime bulursan buraya eklenir, her biri +1 puan.")};
