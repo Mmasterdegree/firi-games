@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="google-adsense-account" content="ca-pub-7727739627850435">
+<script>
+// İlk açılışta reklam yok: otomatik reklamlar ilk oyun bitip menüye/lobiye dönülünce başlar.
+(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;
+window.firiAutoAds=function(){if(window.firiAdsOn)return;window.firiAdsOn=1;(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=0};
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7727739627850435" crossorigin="anonymous"></script>
 <title>FİRİ GAMES | Online parti oyunları: Sen Ne Yapardın, Vampir Köylü, Imposter, Bilgi Yarışması</title>
 <meta name="description" content="FİRİ GAMES: arkadaşlarınla aynı ortamda, herkes kendi telefonundan oynasın. Sen ne yapardın?, Vampir Köylü, Imposter (yalancı kim?), bilgi yarışması, tahmin yarışması ve Kim daha çok? Ücretsiz, üyelik yok, link ya da QR kodla katıl. Tek başına: satranç, sudoku, 2048, kelime oyunları.">
@@ -1155,6 +1160,7 @@ const LIST=[
  {k:"snake",t:"Yılan",d:"Yemleri ye, uza ama kendine ve duvara çarpma.",b:()=>`Rekor: ${store.get("snake",0)}`,run:runSnake}
 ];
 function menu(){
+  if(inGame)window.firiAutoAds&&firiAutoAds();
   stop&&stop();stop=null;inGame=false;
   S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
@@ -4570,6 +4576,7 @@ function shareCard(){
 }
 function draw(){
   const named=!!me.name&&!!room;
+  {const g0=typeof G!=="undefined"?G:null;if(g0&&g0.id!=="lobby")window.firiPlayed=1;else if(window.firiPlayed&&window.firiAutoAds)firiAutoAds()}// ilk parti oyunu bitince reklamlar açılır
   $("nameBox").hidden=named;
   const app=$("app"),bar=$("bar"),barIn=$("barIn");
   if(!named){app.innerHTML="";bar.hidden=true;return}
