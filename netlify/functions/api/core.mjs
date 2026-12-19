@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 
 // Liderlik tabloları: hepsi "büyük olan iyi" (puan / seviye)
 export const BOARDS = {
+  wheel: { t: "Kelime çarkı", max: 1e8 },
   block: { t: "Blok patlat", max: 5e7 },
   g2048: { t: "2048", max: 5e6 },
   snake: { t: "Yılan", max: 1e5 },

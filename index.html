@@ -515,6 +515,37 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .ubar{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
 #solo .ubar .uc{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1d3bb8;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
 #solo .ubar button{min-height:0;padding:6px 12px;border-radius:99px;font-size:13px}
+#solo .wcb{--c1:#1d3bb8;--c2:#7a4cff;position:relative;max-width:520px;margin:0 auto;padding:12px 12px 16px;border-radius:26px;background:radial-gradient(circle at 50% 0,var(--c2),var(--c1) 70%);box-shadow:0 8px 0 #0003,inset 0 0 0 2px #ffffff22;user-select:none;-webkit-user-select:none}
+#solo .wcb.shk{animation:wcs .35s}
+@keyframes wcs{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#solo .wcch{text-align:center;color:#fff;font-weight:700;font-size:14px;opacity:.92;margin:0 0 10px;text-shadow:0 1px 0 #0004}
+#solo .wcch b{font-size:17px;color:#ffe58a}
+#solo .wcg{display:grid;gap:4px;justify-content:center;margin:0 auto 12px;font-weight:900}
+#solo .wcg i{display:grid;place-items:center;font-style:normal;border-radius:7px;background:#ffffffe6;color:#111426;box-shadow:0 2px 0 #0003}
+#solo .wcg i.e{background:none;box-shadow:none}
+#solo .wcg i.o{background:var(--c2);background:linear-gradient(180deg,#fff3,#0000),var(--c2);color:#fff;text-shadow:0 2px 0 #0003;box-shadow:0 2px 0 #0004,inset 0 0 0 2px #ffffff55}
+#solo .wcg i.pop{animation:wcp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wcp{0%{transform:scale(.3)}100%{transform:scale(1)}}
+#solo .wcg i.hint{animation:wch 1s ease-out}
+@keyframes wch{0%{box-shadow:0 0 0 0 #ffd23f}50%{box-shadow:0 0 0 8px #ffd23f88}100%{box-shadow:0 2px 0 #0004}}
+#solo .wcw{min-height:38px;margin:0 auto 6px;text-align:center}
+#solo .wcw.on{display:table;padding:4px 18px;border-radius:99px;background:#fff;color:#111426;font-weight:900;font-size:24px;letter-spacing:.06em;box-shadow:0 3px 0 #0003}
+#solo .wcw.tip{font-size:16px;letter-spacing:0;background:#ffd23f;color:#3a2400}#solo .wcw.ok{background:#3ddc97;color:#06301d}#solo .wcw.no{background:#ff4f81;color:#fff}#solo .wcw.old{background:#ffd23f;font-size:18px}#solo .wcw.bon{background:#ffd23f;font-size:18px}
+#solo .wcwh{display:flex;align-items:center;justify-content:center;gap:8px}
+#solo .wcr{position:relative;flex:none;border-radius:50%;background:#ffffffe0;box-shadow:0 6px 0 #0003,inset 0 0 0 4px #ffffff;touch-action:none}
+#solo .wcr.spin{animation:wcsp .4s ease-in-out}
+@keyframes wcsp{50%{transform:rotate(25deg) scale(.95)}}
+#solo .wcr svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#solo .wcr b{position:absolute;display:grid;place-items:center;border-radius:50%;font-weight:900;color:var(--c1);background:#fff;box-shadow:0 3px 0 #0002,inset 0 0 0 3px var(--c2);transition:transform .1s,background .1s;pointer-events:none}
+#solo .wcr b.on{background:var(--c2);color:#fff;transform:scale(1.12);box-shadow:0 3px 0 #0003}
+#solo .wcbtn{position:relative;flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;font-size:24px;background:#ffffff2e;color:#fff;border:2px solid #ffffff55;box-shadow:0 4px 0 #0003}
+#solo .wcbtn .adtag{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:10px;white-space:nowrap}
+#solo .wcwin{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:18px;background:#0b0f2bcc;animation:adin .3s ease-out}
+#solo .wcwin .lbx{width:100%;max-width:340px;text-align:center;color:#fff;border-radius:28px;padding:22px 18px 18px;background:radial-gradient(circle at 50% 0,#8a4cff,#3b2bd0 45%,#1d3bb8);box-shadow:0 10px 0 #0b1a66;animation:lbin .45s cubic-bezier(.2,1.5,.4,1) both}
+#solo .wcwin h2{margin:8px 0 4px;color:#ffd23f;font-size:28px;text-shadow:0 3px 0 #b2186a}
+#solo .wcwin p{margin:0 0 10px;font-weight:700;color:#dfe3ff}
+#solo .wcwin .gain{display:inline-block;background:#ffd23f;color:#3a2400;font-weight:900;font-size:22px;border-radius:99px;padding:6px 20px;margin:0 0 14px}
+#solo .wcwin .btn{width:100%}
 #solo .lose{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:18px;background:#0b0f2bd9;animation:adin .3s ease-out}
 #solo .lose .lbx{position:relative;overflow:hidden;color:#fff;border-radius:30px;padding:20px 20px 16px;max-width:360px;width:100%;text-align:center;background:radial-gradient(circle at 50% 18%,#8a4cff 0%,#3b2bd0 42%,#1d3bb8 70%,#16308f 100%);border:3px solid #ffffff33;box-shadow:0 10px 0 #0b1a66,0 24px 60px #000a;animation:lbin .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes lbin{from{transform:translateY(70px) scale(.75);opacity:0}}
@@ -1059,8 +1090,8 @@ function adOffer(o){
   d.querySelector("[data-n]").onclick=()=>{d.remove();o.onNo()};
 }
 
-const LBMAP={block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",hunt:"hunt",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem"};
-const CLOCKG=new Set(["block","g2048","snake","word","tubes","chess","story"]);
+const LBMAP={wheel:"wheel",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",hunt:"hunt",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem"};
+const CLOCKG=new Set(["wheel","block","g2048","snake","word","tubes","chess","story"]);
 let clkIv=null;
 function screen(title,stats){
   stop&&stop();stop=null;if(!inGame){inGame=true;try{history.pushState({firi:"game"},"")}catch{}}
@@ -1074,6 +1105,7 @@ function screen(title,stats){
   return {area:S.querySelector("#sArea"),ctl:S.querySelector("#sCtl"),clk,msg:t=>S.querySelector("#sMsg").textContent=t||"",set:(id,v)=>{const e=S.querySelector("#"+id);if(e)e.textContent=v}};
 }
 const ICONS={
+ wheel:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#7a4cff"/><circle cx="32" cy="34" r="20" fill="#fff"/><path d="M32 20L44 38L22 40" stroke="#ff4f81" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Rubik,sans-serif" font-weight="900" font-size="11" fill="#fff" text-anchor="middle"><circle cx="32" cy="20" r="7" fill="#ff4f81"/><text x="32" y="24">K</text><circle cx="44" cy="38" r="7" fill="#ff4f81"/><text x="44" y="42">E</text><circle cx="22" cy="40" r="7" fill="#ff4f81"/><text x="22" y="44">L</text></g></svg>`,
  g2048:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffd23f"/><rect x="12" y="12" width="18" height="18" rx="4" fill="#fff"/><rect x="34" y="12" width="18" height="18" rx="4" fill="#ff8f6b"/><rect x="12" y="34" width="18" height="18" rx="4" fill="#ff4f81"/><rect x="34" y="34" width="18" height="18" rx="4" fill="#1d3bb8"/></svg>`,
  word:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#3ddc97"/><rect x="10" y="22" width="13" height="20" rx="3" fill="#fff"/><rect x="25.5" y="22" width="13" height="20" rx="3" fill="#ffd23f"/><rect x="41" y="22" width="13" height="20" rx="3" fill="#1d3bb8"/></svg>`,
  hunt:`<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#fff"/><g fill="#1d3bb8" font-family="Rubik,sans-serif" font-weight="800" font-size="11"><text x="13" y="24">K</text><text x="28" y="24">E</text><text x="43" y="24">L</text><text x="13" y="39">A</text><text x="28" y="39">S</text><text x="43" y="39">İ</text><text x="13" y="54">M</text><text x="28" y="54">E</text><text x="43" y="54">R</text></g><rect x="9" y="13" width="44" height="14" rx="7" fill="none" stroke="#ff4f81" stroke-width="3"/></svg>`,
@@ -1094,6 +1126,7 @@ const LIST=[
  {k:"story",t:"Başkan sensin!",d:"Hayali bir ülkenin başkanısın. Zor kararlar, mini oyunlar, komşularla dalaşma ve savaş! Halkı, hazineyi, orduyu ve diplomasiyi dengede tut, cebini de unutma.",b:()=>{const s=store.get("story-best",null);return s===null?"Rekor: henüz yok":`Rekor: ${s} puan`},run:runStory},
  {k:"facts",t:"İlginç bilgiler",d:"Ortamda hava atmalık şaşırtıcı bilgiler: hayvanlar, uzay, tarih, Türkiye ve daha fazlası.",b:()=>`Okunan: ${store.get("facts-seen",[]).length}/${FACTS.length}`,run:runFacts},
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
+ {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. İstanbul'dan Uludağ'a yüzlerce seviye! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
  {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
@@ -1226,6 +1259,57 @@ const wLenOf=lv=>lv<=5?lv+2:[4,5,6,7][rnd(4)];
 let WDICT=null,WDICTP=null;
 function loadDict(){if(!WDICTP)WDICTP=fetch("kelimeler.txt").then(r=>r.ok?r.text():Promise.reject()).then(t=>{WDICT=new Set(t.split(/\s+/))}).catch(()=>{WDICTP=null});return WDICTP}
 const isWord=w=>!WDICT||WDICT.has(w)||Object.values(WBY).some(l=>l.includes(w));
+// ---------- Kelime çarkı: seviye üretici ----------
+const WC_COMMON=(()=>{let c=null;return()=>c||(c=[...new Set(Object.values(WBY).flat())].filter(w=>[...w].length>=3))})();
+function wcRng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function wcTier(lv){return lv<=3?{L:4,min:3,max:4}:lv<=12?{L:5,min:4,max:5}:lv<=30?{L:6,min:5,max:7}:{L:7,min:6,max:8}}
+function wcLayout(words,R){
+  // kelimeleri bulmaca gibi kesiştirerek yerleştir
+  let best=null;
+  for(let at=0;at<40;at++){
+    const ws=[...words].sort((a,b)=>[...b].length-[...a].length||R()-.5);
+    if(at>0){for(let i=ws.length-1;i>1;i--){const j=1+Math.floor(R()*i);[ws[i],ws[j]]=[ws[j],ws[i]]}}
+    const G=new Map(),key=(r,c)=>r+","+c,pl=[];
+    const put=(w,r,c,d)=>{[...w].forEach((ch,i)=>G.set(key(r+(d?i:0),c+(d?0:i)),ch));pl.push({w,r,c,d})};
+    put(ws[0],0,0,0);
+    const can=(w,r,c,d)=>{const a=[...w],n=a.length,dr=d?1:0,dc=d?0:1;let cross=0;
+      if(G.has(key(r-dr,c-dc))||G.has(key(r+dr*n,c+dc*n)))return -1;
+      for(let i=0;i<n;i++){const rr=r+dr*i,cc=c+dc*i,g=G.get(key(rr,cc));
+        if(g){if(g!==a[i])return -1;cross++}
+        else{if(G.has(key(rr+dc,cc+dr))||G.has(key(rr-dc,cc-dr)))return -1}}
+      return cross};
+    for(const w of ws.slice(1)){const a=[...w];let opts=[];
+      for(const p of pl){const pa=[...p.w];for(let i=0;i<pa.length;i++)for(let j=0;j<a.length;j++){if(pa[i]!==a[j])continue;
+        const d=p.d?0:1,r=p.d?p.r+i:p.r-j,c=p.d?p.c-j:p.c+i,x=can(w,r,c,d);if(x>0)opts.push({r,c,d,x})}}
+      if(!opts.length)continue;
+      // en sıkı (küçük alan) yerleşimi seç
+      const area=o=>{let r0=1e9,r1=-1e9,c0=1e9,c1=-1e9;for(const k of G.keys()){const[r,c]=k.split(",").map(Number);r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}
+        const n=a.length;r0=Math.min(r0,o.r);c0=Math.min(c0,o.c);r1=Math.max(r1,o.r+(o.d?n-1:0));c1=Math.max(c1,o.c+(o.d?0:n-1));return{w:c1-c0+1,h:r1-r0+1}};
+      opts=opts.map(o=>({...o,a:area(o)})).filter(o=>o.a.w<=10&&o.a.h<=10);if(!opts.length)continue;
+      opts.sort((p,q)=>(q.x-p.x)||(p.a.w*p.a.h-q.a.w*q.a.h)||(R()-.5));put(w,opts[0].r,opts[0].c,opts[0].d)}
+    if(!best||pl.length>best.pl.length||(pl.length===best.pl.length&&R()<.3))best={pl,G};
+    if(best.pl.length===words.length)break;
+  }
+  let r0=1e9,c0=1e9,r1=-1e9,c1=-1e9;for(const k of best.G.keys()){const[r,c]=k.split(",").map(Number);r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}
+  return{W:c1-c0+1,H:r1-r0+1,words:best.pl.map(p=>({w:p.w,cells:[...p.w].map((ch,i)=>[p.r-r0+(p.d?i:0),p.c-c0+(p.d?0:i)])}))};
+}
+function wcLevel(lv){
+  const T=wcTier(lv),R=wcRng(lv*7919+13),C=WC_COMMON();
+  const cnt=w=>{const m={};for(const c of w)m[c]=(m[c]||0)+1;return m},fits=(w,m)=>{const x={};for(const c of w){x[c]=(x[c]||0)+1;if(x[c]>(m[c]||0))return false}return true};
+  const bases=WBY[T.L].slice();for(let i=bases.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[bases[i],bases[j]]=[bases[j],bases[i]]}
+  const start=Math.floor(R()*bases.length);
+  for(let k=0;k<bases.length;k++){const base=bases[(start+k)%bases.length],m=cnt(base);
+    let subs=C.filter(w=>w!==base&&[...w].length<=T.L&&fits(w,m));if(subs.length+1<T.min)continue;
+    subs.sort((a,b)=>[...b].length-[...a].length||R()-.5);
+    const pick=[base,...subs.slice(0,T.max*2)].slice(0,T.max+2);
+    const lay=wcLayout(pick,R);if(lay.words.length<T.min)continue;
+    lay.words=lay.words.slice(0,T.max);
+    // çark harfleri: kelimenin harfleri, karışık
+    const letters=[...base];for(let i=letters.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[letters[i],letters[j]]=[letters[j],letters[i]]}
+    return{lv,base,letters,...lay};
+  }
+  return null;
+}
 function runWord(){
   loadDict();
   // 6 seviye: 3,4,5,6,7,8 harf; her seviyede 3 kelime
@@ -1331,6 +1415,90 @@ const HUNT={
  "Yemekler":"KEBAP DÖNER MANTI LAHMACUN BÖREK PİLAV ÇORBA KÖFTE BAKLAVA SİMİT DOLMA SARMA MENEMEN PİDE"
 };
 const TRL="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
+// ---------- Kelime çarkı ----------
+const WC_CH=[["İstanbul","#1d3bb8","#7a4cff"],["Kapadokya","#c2410c","#f59e0b"],["Ege","#0369a1","#22d3ee"],["Karadeniz","#166534","#4ade80"],["Antalya","#0e7490","#f97316"],["Mardin","#92400e","#fbbf24"],["Pamukkale","#0284c7","#e0f2fe"],["Nemrut","#7c2d12","#fb923c"],["Van Gölü","#1e3a8a","#38bdf8"],["Uludağ","#334155","#cbd5e1"]];
+function runWheel(){
+  let lv=store.get("wc-lv",1),pts=store.get("wc-pts",0),P,found,rev,bonus,hints,sel,busy=false,alive=true;
+  const ui=screen("Kelime çarkı",[["Seviye","s1",lv],["Puan","s2",fmtN(pts)],["Ekstra","s3",0]]);
+  ui.area.innerHTML=`<div class="wcb" id="wcb"><div class="wcch" id="wcch"></div><div class="wcg" id="wcg"></div><div class="wcw" id="wcw"></div><div class="wcwh"><button class="wcbtn" id="wcS" aria-label="Harfleri karıştır">🔀</button><div class="wcr" id="wcr"><svg id="wcl"></svg></div><button class="wcbtn" id="wcH" aria-label="İpucu al">💡<span class="adtag">reklam</span></button></div></div>`;
+  const B=ui.area.querySelector("#wcb"),Gd=ui.area.querySelector("#wcg"),Wd=ui.area.querySelector("#wcw"),Rd=ui.area.querySelector("#wcr"),Ln=ui.area.querySelector("#wcl"),CH=ui.area.querySelector("#wcch");
+  const key=(r,c)=>r+","+c;
+  function save(){store.set("wc-cur",{lv,found:[...found],rev:[...rev],bonus:[...bonus],hints,sec:ui.clk.sec()})}
+  function load(){
+    P=wcLevel(lv);if(!P){lv=1;P=wcLevel(1)}
+    const cur=store.get("wc-cur",null);
+    if(cur&&cur.lv===lv){found=new Set(cur.found);rev=new Set(cur.rev);bonus=new Set(cur.bonus);hints=cur.hints|0;ui.clk.reset();ui.clk.acc=(cur.sec|0)*1000}
+    else{found=new Set();rev=new Set();bonus=new Set();hints=0;ui.clk.reset()}
+    sel=[];const ch=WC_CH[Math.floor((lv-1)/10)%WC_CH.length];
+    B.style.setProperty("--c1",ch[1]);B.style.setProperty("--c2",ch[2]);
+    CH.innerHTML=`<b>${ch[0]}</b> · ${lv}. seviye`;
+    ui.set("s1",lv);ui.set("s2",fmtN(pts));ui.set("s3",bonus.size);
+    drawGrid();drawWheel();Wd.textContent="";Wd.className="wcw";
+    if(lv===1&&!found.size){Wd.textContent="👆 Harfleri parmağınla birleştir";Wd.className="wcw on tip"}
+    loadDict();
+    requestAnimationFrame(()=>{const o=B.getBoundingClientRect().bottom-innerHeight+10;if(o>0)S.scrollBy({top:o,behavior:"smooth"})});
+  }
+  function cellSize(){const w=(B.clientWidth||340)-24,mh=Math.max(140,innerHeight*.28);return Math.max(22,Math.min(40,Math.floor((w-(P.W-1)*4)/P.W),Math.floor((mh-(P.H-1)*4)/P.H)))}
+  function drawGrid(){
+    const s=cellSize(),shown=new Map();
+    P.words.forEach(x=>x.cells.forEach(([r,c],i)=>{const k=key(r,c),ch=[...x.w][i],o=found.has(x.w)||rev.has(k);if(!shown.has(k)||o)shown.set(k,{ch,o:o||(shown.get(k)||{}).o})}));
+    Gd.style.gridTemplateColumns=`repeat(${P.W},${s}px)`;Gd.style.gridTemplateRows=`repeat(${P.H},${s}px)`;Gd.style.fontSize=Math.round(s*.58)+"px";
+    let h="";for(let r=0;r<P.H;r++)for(let c=0;c<P.W;c++){const v=shown.get(key(r,c));h+=v?`<i data-k="${key(r,c)}" class="${v.o?"o":""}">${v.o?v.ch:""}</i>`:"<i class='e'></i>"}
+    Gd.innerHTML=h;
+  }
+  let pos=[];
+  function drawWheel(){
+    const n=P.letters.length,W=Math.max(190,Math.min(240,(B.clientWidth||300)-120,Math.round(innerHeight*.28))),rad=W/2-30,lsz=Math.max(42,Math.min(56,Math.floor(rad*0.62)));
+    Rd.style.width=Rd.style.height=W+"px";Ln.setAttribute("viewBox",`0 0 ${W} ${W}`);
+    pos=P.letters.map((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return{x:W/2+rad*Math.cos(a),y:W/2+rad*Math.sin(a),l}});
+    Rd.querySelectorAll("b").forEach(e=>e.remove());
+    pos.forEach((p,i)=>Rd.insertAdjacentHTML("beforeend",`<b data-i="${i}" style="left:${p.x}px;top:${p.y}px;width:${lsz}px;height:${lsz}px;margin:${-lsz/2}px 0 0 ${-lsz/2}px;font-size:${Math.round(lsz*.55)}px">${p.l}</b>`));
+    lines()}
+  function lines(px,py){const pts=sel.map(i=>pos[i]);let d="";pts.forEach((p,i)=>d+=(i?"L":"M")+p.x+" "+p.y);if(pts.length&&px!=null)d+=`L${px} ${py}`;
+    Ln.innerHTML=d?`<path d="${d}" fill="none" stroke="var(--c2)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:"";
+    Rd.querySelectorAll("b").forEach(e=>e.classList.toggle("on",sel.includes(+e.dataset.i)));
+    Wd.textContent=sel.map(i=>P.letters[i]).join("");Wd.className="wcw"+(sel.length?" on":"")}
+  const word=()=>sel.map(i=>P.letters[i]).join("");
+  // sürükleme
+  let drag=false;
+  const hit=(x,y)=>{const r=Rd.getBoundingClientRect(),s=Rd.clientWidth/r.width,lx=(x-r.left)*s,ly=(y-r.top)*s;let bi=-1,bd=1e9;pos.forEach((p,i)=>{const d=Math.hypot(p.x-lx,p.y-ly);if(d<bd){bd=d;bi=i}});const lsz=(Rd.querySelector("b")||{}).offsetWidth||48;return{i:bd<lsz*.62?bi:-1,lx,ly}};
+  Rd.addEventListener("pointerdown",e=>{if(busy)return;const h=hit(e.clientX,e.clientY);if(h.i<0)return;e.preventDefault();drag=true;sel=[h.i];SND.fx("pick",0);try{Rd.setPointerCapture(e.pointerId)}catch{}lines(h.lx,h.ly)});
+  Rd.addEventListener("pointermove",e=>{if(!drag)return;const h=hit(e.clientX,e.clientY);
+    if(h.i>=0){if(sel.length>1&&sel[sel.length-2]===h.i){sel.pop();SND.fx("del")}else if(!sel.includes(h.i)){sel.push(h.i);SND.fx("pick",sel.length)}}lines(h.lx,h.ly)});
+  const up=()=>{if(!drag)return;drag=false;const w=word();sel=[];lines();if([...w].length>=2)check(w)};
+  Rd.addEventListener("pointerup",up);Rd.addEventListener("pointercancel",up);
+  function flash(cls,txt){Wd.textContent=txt;Wd.className="wcw on "+cls;setTimeout(()=>{if(Wd.className.includes(cls)){Wd.className="wcw";Wd.textContent=""}},900)}
+  function check(w){
+    const t=P.words.find(x=>x.w===w);
+    if(t&&!found.has(w)){found.add(w);SND.fx("found");flash("ok",w);drawGrid();
+      t.cells.forEach(([r,c],i)=>{const e=Gd.querySelector(`[data-k="${key(r,c)}"]`);if(e){e.style.animationDelay=(i*60)+"ms";e.classList.add("pop")}});
+      save();if(P.words.every(x=>found.has(x.w)))setTimeout(win,500);return}
+    if(t||bonus.has(w)){SND.fx("del");flash("old","Zaten buldun");return}
+    if([...w].length>=3&&isWord(w)){bonus.add(w);ui.set("s3",bonus.size);SND.fx("good");flash("bon","⭐ Ekstra: "+w);save();return}
+    SND.fx("bad");flash("no",w);B.classList.remove("shk");void B.offsetWidth;B.classList.add("shk")}
+  function win(){if(busy)return;busy=true;ui.clk.stop();const sec=ui.clk.sec();
+    const gain=Math.max(50,100+P.words.length*20+bonus.size*10+Math.max(0,180-sec)-hints*40);
+    pts+=gain;lv++;store.set("wc-pts",pts);store.set("wc-lv",lv);store.set("wc-cur",null);
+    ui.set("s2",fmtN(pts));SND.fx("win");confetti();
+    LB.submit("wheel",pts,`${lv-1}. seviye · ${fmtN(pts)} puan`);
+    const d=document.createElement("div");d.className="wcwin";
+    d.innerHTML=`<div class="lbx"><div style="font-size:64px;line-height:1">🎉</div><h2>${lv-1}. seviye tamam!</h2><p>⏱ ${mmss(sec)} · 💡 ${hints} ipucu · ⭐ ${bonus.size} ekstra</p><div class="gain">+${fmtN(gain)} puan</div><button class="btn adyes" data-n>Sonraki seviye →</button></div>`;
+    S.appendChild(d);d.querySelector("[data-n]").onclick=()=>{d.remove();SND.fx("tap");busy=false;load()}}
+  ui.area.querySelector("#wcS").onclick=()=>{if(busy)return;for(let i=P.letters.length-1;i>0;i--){const j=rnd(i+1);[P.letters[i],P.letters[j]]=[P.letters[j],P.letters[i]]}SND.fx("slide");Rd.classList.remove("spin");void Rd.offsetWidth;Rd.classList.add("spin");drawWheel()};
+  ui.area.querySelector("#wcH").onclick=()=>{if(busy)return;const lv0=lv;
+    rewardAd("carki-ipucu",()=>{if(!alive||busy||lv!==lv0)return;
+      const cand=[];P.words.forEach(x=>{if(!found.has(x.w))x.cells.forEach(([r,c])=>{const k=key(r,c);if(!rev.has(k))cand.push(k)})});
+      if(!cand.length)return;const k=cand[rnd(cand.length)];rev.add(k);hints++;
+      P.words.forEach(x=>{if(!found.has(x.w)&&x.cells.every(([r,c])=>rev.has(key(r,c))))found.add(x.w)});
+      SND.fx("found");drawGrid();const e=Gd.querySelector(`[data-k="${k}"]`);if(e)e.classList.add("hint");save();
+      if(P.words.every(x=>found.has(x.w)))setTimeout(win,600)})};
+  ui.ctl.innerHTML=`<button class="btn ghost" id="wcB">⭐ Ekstra kelimeler</button>`;
+  ui.ctl.querySelector("#wcB").onclick=()=>{ui.msg(bonus.size?`Bulduğun ekstra kelimeler: ${[...bonus].join(", ")}`:"Bulmacada olmayan ama gerçek bir kelime bulursan buraya eklenir, her biri +10 puan.")};
+  const rs=()=>{if(P&&alive){drawGrid();drawWheel()}};addEventListener("resize",rs);
+  stop=()=>{alive=false;removeEventListener("resize",rs);if(P&&!busy)save()};
+  pauseH=()=>{if(P&&!busy)save()};
+  load();
+}
 function runHunt(){
   const ui=screen("Kelime avı",[["Bulunan","s1","0/8"],["Süre","s2","0:00"],["Konu","s3","-"]]);
   const N=10;let grid,words,found,sel,startC,t0,timer,theme,marks;
