@@ -725,9 +725,10 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .cwg{display:grid;justify-content:center;gap:0;margin:0 auto;user-select:none}
 .cwg i{display:block}
 .cwg b{position:relative;display:grid;place-items:center;background:#fff;color:#111426;border:2.5px solid #111426;font-weight:800;line-height:1;cursor:pointer;margin:0 -2.5px -2.5px 0;box-sizing:border-box}
-.cwg b small{position:absolute;left:2px;top:1px;font-size:9px;font-weight:700;color:#5a6084}
+.cwg b small{position:absolute;left:1px;top:1px;font-size:max(11.5px,.66em);font-weight:900;color:#1d3bb8;line-height:1;background:#ffffffd9;border-radius:3px;padding:0 1px}
+.cwg b.ok small{background:#ffffff99;color:#0b5a36}.cwg b.cur small,.cwg b.sl small{background:#fff7}
 .cwg b.sl{background:#ffe58a}.cwg b.cur{background:#ffd23f;box-shadow:inset 0 0 0 2px #1d3bb8}.cwg b.ok{background:#b8f3d6;color:#0b2a1c}.cwg b.ok.sl{background:#8fe8c0}
-.cwbar{display:flex;gap:8px;max-width:560px;margin:14px auto 0;background:#fff;border-radius:18px;padding:8px;box-shadow:0 6px 0 #0003;border:3px solid #ffd23f}
+.cwbar{display:flex;flex-wrap:wrap;gap:8px;max-width:560px;margin:14px auto 0;background:#fff;border-radius:18px;padding:8px;box-shadow:0 6px 0 #0003;border:3px solid #ffd23f}
 .cwbar button{min-height:46px;border-radius:10px;font-size:15px}
 .cwbar #cwq{flex:1;background:none;color:#111426;text-align:left;padding:6px 8px;font-weight:800;font-size:18px;line-height:1.3}
 .cwbar #cwq .n{display:inline-block;background:#1d3bb8;color:#fff;border-radius:8px;padding:1px 8px;margin-right:8px;font-weight:900}
@@ -735,6 +736,9 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .cwbar #cwh{background:#ffd23f;color:#111426;font-weight:800;padding:0 10px;flex:none}
 .cwbar.tip #cwh{animation:tap .4s 2}
 .cwbar #cwh:disabled{opacity:.4}
+.cwbar .cwnav{display:flex;gap:8px;width:100%}
+.cwbar .cwnav button{flex:1;min-height:40px;background:#eef1fb;color:#1d3bb8;font-weight:900;font-size:15px;border-radius:10px}
+.cwbar .cwnav button.nx{background:#1d3bb8;color:#fff}
 .cwl{max-width:560px;margin:14px auto 0;background:#fff;color:#111426;border-radius:16px;padding:10px 14px}
 .cwl h4{margin:10px 0 6px;color:#fff;background:#1d3bb8;border-radius:10px;padding:8px 12px;font-size:17px}
 .cwl ol{list-style:none;margin:0;padding:0}
@@ -2076,7 +2080,7 @@ function runCw(){
       const good=o.ws.some(w=>done.has(w)),cls=[good?"ok":"",selCells.has(k)?"sl":"",sw&&key(...sw.cells[pos])===k?"cur":""].join(" ");
       h+=`<b class="${cls}" data-k="${k}">${nums[k]?`<small>${nums[k]}</small>`:""}${inp[k]||""}</b>`}
     G.style.gridTemplateColumns=`repeat(${P.w},${sz}px)`;G.style.gridAutoRows=sz+"px";G.style.fontSize=Math.round(sz*.55)+"px";G.innerHTML=h;
-    B.innerHTML=sw?`<button id="cwq"><span class="n">${sw.n} ${sw.d?"↓":"→"}</span>${sw.q} <em>(${[...sw.a].length} harf)</em></button><button id="cwh" ${!done.has(sw)?"":"disabled"}>🎬 İpucu <span class="adtag">reklam</span></button>`:`<span style="padding:10px">Bir kareye ya da soruya dokun.</span>`;
+    B.innerHTML=sw?`<button id="cwq"><span class="n">${sw.n} ${sw.d?"↓":"→"}</span>${sw.q} <em>(${[...sw.a].length} harf)</em></button><button id="cwh" ${!done.has(sw)?"":"disabled"}>🎬 İpucu <span class="adtag">reklam</span></button><div class="cwnav"><button id="cwp">‹ Önceki soru</button><button id="cwn" class="nx">Sonraki soru ›</button></div>`:`<span style="padding:10px">Bir kareye ya da soruya dokun.</span>`;
     const list=d=>P.words.map((w,i)=>w.d===d?`<li data-w="${i}" class="${done.has(w)?"ok":""}${sel===i?" on":""}"><b>${w.n}.</b> ${w.q} <em>(${[...w.a].length})</em></li>`:"").join("");
     LST.innerHTML=`<h4>Soldan sağa →</h4><ol>${list(0)}</ol><h4>Yukarıdan aşağı ↓</h4><ol>${list(1)}</ol>`;
     ui.set("s1",`${done.size}/${P.words.length}`);ui.set("s2",hints);
@@ -2086,7 +2090,12 @@ function runCw(){
     const ws=P.words.map((w,i)=>w.cells.some(([r,c])=>key(r,c)===k)?i:-1).filter(i=>i>=0);
     const i=ws.length>1&&ws.includes(sel)&&key(...P.words[sel].cells[pos])===k?ws.find(x=>x!==sel):ws.includes(sel)?sel:ws[0];choose(i,k)});
   LST.addEventListener("click",e=>{const li=e.target.closest("[data-w]");if(!li||fin)return;choose(+li.dataset.w);G.scrollIntoView({block:"nearest",behavior:"smooth"})});
-  B.addEventListener("click",e=>{if(fin||sel==null)return;const w=P.words[sel];
+  // bilemediğin soruyu geç: sıradaki çözülmemiş soruya atla (istersen kareye dokunarak da seçebilirsin)
+  const prevOpen=from=>{const o=order(),j=o.indexOf(from);for(let t=1;t<=o.length;t++){const i=o[(j-t+o.length*2)%o.length];if(!done.has(P.words[i]))return i}return -1};
+  B.addEventListener("click",e=>{if(fin||sel==null)return;
+    if(e.target.closest("#cwn")){const i=nextOpen(sel);if(i>=0)choose(i);return}
+    if(e.target.closest("#cwp")){const i=prevOpen(sel);if(i>=0)choose(i);return}
+    const w=P.words[sel];
     if(e.target.closest("#cwq")){B.classList.toggle("tip");if(!done.has(w))ui.msg("İpucu istersen 🎬 düğmesine bas: kısa bir reklam izle, kelimenin yarısı açılsın.");return}
     if(e.target.closest("#cwh")){if(done.has(w))return;const P0=P;
       rewardAd("bulmaca-ipucu",()=>{if(fin||P!==P0||done.has(w))return;hints++;const a=[...w.a],empty=w.cells.map(([r,c],i)=>i).filter(i=>inp[key(...w.cells[i])]!==a[i]);
