@@ -3,22 +3,29 @@ import crypto from "node:crypto";
 
 // Liderlik tabloları: hepsi "büyük olan iyi" (puan / seviye)
 export const BOARDS = {
-  wheel: { t: "Kelime çarkı", max: 1e8 },
+  wheel: { t: "Kelime çarkı", max: 1e8, cum: true },
   block: { t: "Blok patlat", max: 5e7 },
   g2048: { t: "2048", max: 5e6 },
   snake: { t: "Yılan", max: 1e5 },
   story: { t: "Başkan sensin!", max: 1e6 },
   pp: { t: "Pasaparola", max: 1e5 },
-  hunt: { t: "Kelime avı", max: 1e5 },
+  hunt: { t: "Kelime avı (eski)", max: 1e5, old: true },
+  hunt2: { t: "Kelime avı", max: 1000 },
   word: { t: "Kelime bul", max: 1e6 },
   tubes: { t: "Renk sıralama", max: 1e6 },
-  chess: { t: "Satranç", max: 1e8 },
+  chess: { t: "Satranç", max: 1e8, cum: true },
   mine: { t: "Mayın tarlası", max: 1e5 },
   sud: { t: "Sudoku", max: 1e5 },
   cw: { t: "Kelimeli bulmaca", max: 1e5 },
   mem: { t: "Hafıza kartları", max: 1e5 },
 };
-const KEEP = 50, SHOW = 10, MAXDATA = 64 * 1024, MAXFAIL = 5, LOCKMS = 15 * 60 * 1000, MAXTOK = 8;
+// hafta: Pazartesi 00:00 (Türkiye saati, UTC+3) başlar
+export function weekInfo(now = Date.now()) {
+  const day = Math.floor((now + 3 * 3600e3) / 864e5), start = day - ((day + 3) % 7);
+  return { id: start, end: (start + 7) * 864e5 - 3 * 3600e3 };
+}
+const fmtN = n => Number(n).toLocaleString("tr-TR");
+const KEEP = 50, SHOW = 10, LEG = 3, MAXDATA = 64 * 1024, MAXFAIL = 5, LOCKMS = 15 * 60 * 1000, MAXTOK = 8;
 
 // küfür / uygunsuz isim filtresi (basit)
 const BAD = ["amk", "aq", "sik", "s1k", "yarak", "yarrak", "orospu", "oruspu", "piç", "pic", "göt", "got", "amcık", "amcik", "ananı", "anani", "gavat", "kahpe", "pezevenk", "ibne", "sürtük", "sex", "seks", "porno", "fuck", "shit", "bitch", "admin", "firigames", "fırıgames", "moderator"];
@@ -89,12 +96,13 @@ export function makeApi(db, adminKey) {
     return r ? r : { data: { rows: [] }, etag: null };
   }
   async function editBoards(fn) {
-    for (const b of Object.keys(BOARDS)) {
+    const wid = weekInfo().id;
+    for (const key of Object.keys(BOARDS).flatMap(b => ["lb/" + b, `lbw/${b}/${wid}`])) {
       for (let i = 0; i < 6; i++) {
-        const cur = await db.getE("lb/" + b); if (!cur) break;
+        const cur = await db.getE(key); if (!cur) break;
         const rows = cur.data.rows || [], nr = fn(rows.map(r => ({ ...r })));
         if (!nr) break;
-        const r = await db.set("lb/" + b, { rows: nr }, { onlyIfMatch: cur.etag });
+        const r = await db.set(key, { rows: nr }, { onlyIfMatch: cur.etag });
         if (r.modified) break;
       }
     }
@@ -177,23 +185,37 @@ export function makeApi(db, adminKey) {
     },
     "POST score": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Liderlik tablosu için giriş yapmalısın." }];
-      const b = String(body.b || ""), B = BOARDS[b]; if (!B) return [400, { msg: "Bilinmeyen oyun." }];
+      const b = String(body.b || ""), B = BOARDS[b]; if (!B || B.old) return [400, { msg: "Bilinmeyen oyun." }];
       const v = Math.floor(Number(body.v)); if (!Number.isFinite(v) || v <= 0 || v > B.max) return [400, { msg: "Geçersiz puan." }];
-      const l = String(body.l || "").slice(0, 40);
-      for (let i = 0; i < 6; i++) {
-        const cur = await board(b), rows = cur.data.rows || [];
-        const oldIdx = rows.findIndex(r => r.k === a.u.k), old = oldIdx >= 0 ? rows[oldIdx] : null;
-        const prevLeader = rows[0] ? rows[0].k : null;
-        if (old && old.v >= v) { const rank = oldIdx + 1; return [200, { improved: false, rank: rank <= SHOW ? rank : 0, leader: rank === 1, top: top(rows) }] }
-        const nr = rows.filter(r => r.k !== a.u.k);
-        nr.push({ k: a.u.k, n: a.u.n, v, l, t: Date.now() });
-        nr.sort((x, y) => y.v - x.v || x.t - y.t);
+      const l = String(body.l || "").slice(0, 40), W = weekInfo(), wkey = `lbw/${b}/${W.id}`;
+      // 1) tüm zamanlar (Efsaneler): kişinin en iyi değeri
+      let allOld = 0, allRes = null;
+      for (let i = 0; i < 6 && !allRes; i++) {
+        const cur = await board(b), rows = cur.data.rows || [], oi = rows.findIndex(r => r.k === a.u.k), old = oi >= 0 ? rows[oi] : null;
+        allOld = old ? old.v : 0;
+        if (old && old.v >= v) { allRes = { rank: oi + 1, top: rows.slice(0, LEG), legend: false }; break }
+        const prevIn = oi >= 0 && oi < LEG;
+        const nr = rows.filter(r => r.k !== a.u.k); nr.push({ k: a.u.k, n: a.u.n, v, l, t: Date.now() }); nr.sort((x, y) => y.v - x.v || x.t - y.t);
         const kept = nr.slice(0, KEEP), idx = kept.findIndex(r => r.k === a.u.k);
-        if (idx < 0) return [200, { improved: true, rank: 0, leader: false, top: top(rows) }];
         const r = await db.set("lb/" + b, { rows: kept }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
         if (!r.modified) continue;
+        allRes = { rank: idx + 1, top: kept.slice(0, LEG), legend: idx >= 0 && idx < LEG && !prevIn };
+      }
+      // 2) bu hafta: puan biriktiren oyunlarda bu hafta kazanılan, diğerlerinde haftanın en iyisi
+      for (let i = 0; i < 6; i++) {
+        const cur = await db.getE(wkey), rows = (cur && cur.data.rows) || [], oi = rows.findIndex(r => r.k === a.u.k), old = oi >= 0 ? rows[oi] : null;
+        const prevLeader = rows[0] ? rows[0].k : null;
+        let vw = v, base = 0, lw = l;
+        if (B.cum) { base = old ? old.base : allOld; vw = v - base; lw = `+${fmtN(vw)} puan`; }
+        const all = { rank: allRes ? allRes.rank : 0, top: top(allRes ? allRes.top : []), legend: !!(allRes && allRes.legend) };
+        if (vw <= 0 || (old && old.v >= vw)) { const rank = oi + 1; return [200, { improved: false, rank: oi >= 0 && rank <= SHOW ? rank : 0, leader: oi === 0, top: top(rows), all, end: W.end }] }
+        const nr = rows.filter(r => r.k !== a.u.k); nr.push({ k: a.u.k, n: a.u.n, v: vw, l: lw, t: Date.now(), base }); nr.sort((x, y) => y.v - x.v || x.t - y.t);
+        const kept = nr.slice(0, KEEP), idx = kept.findIndex(r => r.k === a.u.k);
+        if (idx < 0) return [200, { improved: true, rank: 0, leader: false, top: top(rows), all, end: W.end }];
+        const r = await db.set(wkey, { rows: kept }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+        if (!r.modified) continue;
         const rank = idx + 1;
-        return [200, { improved: true, rank: rank <= SHOW ? rank : 0, leader: rank === 1, newLeader: rank === 1 && prevLeader !== a.u.k, top: top(kept) }];
+        return [200, { improved: true, rank: rank <= SHOW ? rank : 0, leader: rank === 1, newLeader: rank === 1 && prevLeader !== a.u.k, top: top(kept), all, end: W.end }];
       }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
     },
@@ -262,21 +284,24 @@ export function makeApi(db, adminKey) {
     },
     "GET admin/boards": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
-      const out = {}; for (const b of Object.keys(BOARDS)) { const cur = await board(b); out[b] = { t: BOARDS[b].t, rows: (cur.data.rows || []).map((r, i) => ({ r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t })) } }
+      const out = {}, W = weekInfo(), m = rows => rows.map((r, i) => ({ r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t }));
+      for (const b of Object.keys(BOARDS)) { const cur = await board(b), wk = await db.get(`lbw/${b}/${W.id}`); out[b] = { t: BOARDS[b].t, rows: m(cur.data.rows || []), wrows: m((wk && wk.rows) || []) } }
       return [200, { boards: out }];
     },
     "POST admin/lbdel": async (req, url, body) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const b = String(body.b || ""), k = String(body.k || ""); if (!BOARDS[b]) return [400, { msg: "Bilinmeyen oyun." }];
-      for (let i = 0; i < 6; i++) { const cur = await db.getE("lb/" + b); if (!cur) return [200, { ok: true }]; const rows = (cur.data.rows || []).filter(r => r.k !== k);
-        const r = await db.set("lb/" + b, { rows }, { onlyIfMatch: cur.etag }); if (r.modified) return [200, { ok: true }] }
+      const lk = body.w ? `lbw/${b}/${weekInfo().id}` : "lb/" + b;
+      for (let i = 0; i < 6; i++) { const cur = await db.getE(lk); if (!cur) return [200, { ok: true }]; const rows = (cur.data.rows || []).filter(r => r.k !== k);
+        const r = await db.set(lk, { rows }, { onlyIfMatch: cur.etag }); if (r.modified) return [200, { ok: true }] }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
     },
     "GET top": async (req, url) => {
       const bs = String(url.searchParams.get("b") || "").split(",").filter(b => BOARDS[b]).slice(0, 20);
       const out = {};
-      for (const b of bs) { const cur = await board(b); out[b] = top(cur.data.rows || []) }
-      return [200, { boards: out }];
+      const W = weekInfo();
+      for (const b of bs) { const cur = await board(b), wk = await db.get(`lbw/${b}/${W.id}`); out[b] = { w: top((wk && wk.rows) || []), a: top((cur.data.rows || []).slice(0, LEG)) } }
+      return [200, { boards: out, end: W.end }];
     },
   };
 

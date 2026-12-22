@@ -55,7 +55,7 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
 
     <div id="tb" hidden>
       <div class="card">
-        <div class="row" style="margin-bottom:8px"><select id="bs" style="flex:1"></select><button class="g" id="brf">↻ Yenile</button></div>
+        <div class="row" style="margin-bottom:8px"><select id="bs" style="flex:1"></select><select id="bw"><option value="w">Bu hafta</option><option value="a">Tüm zamanlar</option></select><button class="g" id="brf">↻ Yenile</button></div>
         <table><thead><tr><th>#</th><th>Oyuncu</th><th>Sonuç</th><th></th></tr></thead><tbody id="bl"></tbody></table>
       </div>
     </div>
@@ -95,14 +95,14 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
     }catch(err){alert(err.message)}});
 
   async function loadBoards(){$("#bl").innerHTML=`<tr><td colspan="4" class="empty">Yükleniyor…</td></tr>`;
-    try{boards=(await api("GET","admin/boards")).boards;const cur=$("#bs").value;$("#bs").innerHTML=Object.entries(boards).map(([b,x])=>`<option value="${b}">${esc(x.t)} (${x.rows.length})</option>`).join("");if(cur&&boards[cur])$("#bs").value=cur;drawBoard()}
+    try{boards=(await api("GET","admin/boards")).boards;const cur=$("#bs").value;$("#bs").innerHTML=Object.entries(boards).map(([b,x])=>`<option value="${b}">${esc(x.t)} (hafta ${(x.wrows||[]).length} · tüm ${x.rows.length})</option>`).join("");if(cur&&boards[cur])$("#bs").value=cur;drawBoard()}
     catch(e){$("#bl").innerHTML=`<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`}}
-  function drawBoard(){const b=$("#bs").value,rows=(boards[b]||{}).rows||[];
+  function drawBoard(){const b=$("#bs").value,wk=$("#bw").value==="w",rows=(boards[b]||{})[wk?"wrows":"rows"]||[];
     $("#bl").innerHTML=rows.length?rows.map(r=>`<tr><td>${r.r===1?"🏆":r.r}</td><td><div class="nm">${esc(r.n)}</div><div class="sm">${dt(r.t)}</div></td><td>${esc(r.l||r.v)}</td><td class="act"><button class="r" data-k="${esc(r.k)}">Tablodan sil</button></td></tr>`).join(""):`<tr><td colspan="4" class="empty">Bu tabloda kimse yok.</td></tr>`}
-  $("#bs").onchange=drawBoard;$("#brf").onclick=loadBoards;
-  $("#bl").addEventListener("click",async e=>{const btn=e.target.closest("[data-k]");if(!btn)return;const b=$("#bs").value,r=boards[b].rows.find(x=>x.k===btn.dataset.k);
+  $("#bs").onchange=drawBoard;$("#bw").onchange=drawBoard;$("#brf").onclick=loadBoards;
+  $("#bl").addEventListener("click",async e=>{const btn=e.target.closest("[data-k]");if(!btn)return;const b=$("#bs").value,wk=$("#bw").value==="w",r=boards[b][wk?"wrows":"rows"].find(x=>x.k===btn.dataset.k);
     if(!confirm(`"${r.n}" adlı oyuncunun "${boards[b].t}" puanı tablodan silinsin mi?`))return;
-    try{await api("POST","admin/lbdel",{b,k:r.k});toast("Tablodan silindi.");loadBoards()}catch(err){alert(err.message)}});
+    try{await api("POST","admin/lbdel",{b,k:r.k,w:wk});toast("Tablodan silindi.");loadBoards()}catch(err){alert(err.message)}});
 
   if(key){$("#login").hidden=true;$("#app").hidden=false;loadUsers()}
 })();

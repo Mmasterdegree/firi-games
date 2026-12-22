@@ -512,6 +512,8 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .lbm li.g1{background:linear-gradient(90deg,#ffe46b,#ffc21a);color:#3a2400;box-shadow:0 4px 0 #c98a00;padding:13px 12px}
 #solo .lbm li.g1 .rk{font-size:28px}#solo .lbm li.g1 .nm{font-size:18px}#solo .lbm li.g1 .tag{display:block;font-size:11px;font-weight:900;letter-spacing:.08em;opacity:.75}
 #solo .lbm li.me{outline:3px solid #3ddc97}
+#solo .lbm .lgh{margin-top:18px;color:#fff;text-shadow:0 3px 0 #7a4cff}
+#solo .lbm ol.lg li{background:#ffffff14}#solo .lbm li.lg1{background:linear-gradient(90deg,#c9b8ff,#8a6cff);color:#1a0b4a;box-shadow:0 4px 0 #4a2fb0}
 #solo .lbm .emp{text-align:center;padding:18px 6px;color:#dfe3ff;font-weight:700}
 #solo .lbm .lbb{display:grid;gap:8px;margin-top:14px}
 #solo .lbtoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:63;max-width:min(92vw,420px);background:#111426;color:#fff;border:2px solid #ffd23f;border-radius:16px;padding:11px 14px;font-weight:700;font-size:15px;line-height:1.3;box-shadow:0 8px 30px #0009;display:flex;gap:10px;align-items:center;animation:fbup .25s ease-out}
@@ -520,7 +522,7 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .lwin .lbx{text-align:center;color:#fff;max-width:360px;width:100%}
 #solo .lwin .bigcup{font-size:clamp(96px,30vw,150px);line-height:1;animation:lcup 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 30px #ffd23fcc)}
 @keyframes lcup{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.08)}}
-#solo .lwin h1{margin:6px 0 4px;font-size:clamp(38px,12vw,56px);color:#ffd23f;text-shadow:0 5px 0 #b2186a,0 0 30px #ffd23f99;animation:mst .55s cubic-bezier(.2,1.6,.4,1) both}
+#solo .lwin h1{margin:6px 0 4px;font-size:clamp(30px,9.5vw,48px);color:#ffd23f;text-shadow:0 5px 0 #b2186a,0 0 30px #ffd23f99;animation:mst .55s cubic-bezier(.2,1.6,.4,1) both}
 #solo .lwin .who{font-size:22px;font-weight:900}#solo .lwin .val{display:inline-block;margin:8px 0 14px;background:#ffd23f;color:#3a2400;border-radius:99px;padding:6px 18px;font-weight:900;font-size:18px}
 #solo .lwin .btn{width:100%}
 #solo .ubar{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
@@ -1005,29 +1007,38 @@ function confetti(){
 // oyun bitince: üzgün yüz + "pes etmek yok, hadi bir daha!"
 // ---------- Liderlik tablosu ----------
 const fmtN=n=>Number(n).toLocaleString("tr-TR");
+// Haftanın liderleri (Pazartesi 00:00 sıfırlanır) + Efsaneler (tüm zamanların ilk 3'ü)
 const LB={cache:{},
-  async get(b,force){const c=this.cache[b];if(!force&&c&&Date.now()-c.t<30000)return c.rows;
-    try{const r=await fetch("/api/top?b="+b,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();const rows=(j.boards&&j.boards[b])||[];this.cache[b]={t:Date.now(),rows};return rows}catch{return c?c.rows:null}},
-  async bar(b){const el=S.querySelector("#sLdr .lt");if(!el)return;const rows=await this.get(b);if(!el.isConnected)return;
-    if(rows===null){el.textContent="Liderlik tablosuna şu an ulaşılamıyor";return}
-    if(!rows.length){el.innerHTML="Henüz lider yok. <b>İlk lider sen ol!</b>";return}
-    const r=rows[0];el.innerHTML=`<em>LİDER</em><b>${escH(r.n)}</b> · ${escH(r.l||fmtN(r.v))}`},
-  async show(b){const rows=await this.get(b,true);const me=window.FA&&FA.name();const d=document.createElement("div");d.className="lbm";
+  async get(b,force){const c=this.cache[b];if(!force&&c&&Date.now()-c.t<30000)return c.d;
+    try{const r=await fetch("/api/top?b="+b,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();const x=(j.boards&&j.boards[b])||{};const d={w:Array.isArray(x.w)?x.w:[],a:Array.isArray(x.a)?x.a:[],end:j.end||0};this.cache[b]={t:Date.now(),d};return d}catch{return c?c.d:null}},
+  left(end){const ms=Math.max(0,end-Date.now()),g=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return g?`${g} gün ${h} saat`:`${h} saat ${Math.floor(ms%36e5/6e4)} dk`},
+  async bar(b){const el=S.querySelector("#sLdr .lt");if(!el)return;const d=await this.get(b);if(!el.isConnected)return;
+    if(d===null){el.textContent="Liderlik tablosuna şu an ulaşılamıyor";return}
+    if(!d.w.length){el.innerHTML="Bu hafta henüz lider yok. <b>İlk sen ol!</b>";return}
+    const r=d.w[0];el.innerHTML=`<em>HAFTANIN LİDERİ</em><b>${escH(r.n)}</b> · ${escH(r.l||fmtN(r.v))}`},
+  async show(b){const d=await this.get(b,true);const me=window.FA&&FA.name();const m=document.createElement("div");m.className="lbm";
     const t=(LIST.find(g=>LBMAP[g.k]===b)||{}).t||"";
-    const med=["🏆","🥈","🥉"];
-    d.innerHTML=`<div class="lbk"><h3>🏆 Liderlik tablosu</h3><div class="lbs">${escH(t)} · en iyi 10 oyuncu</div>${rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${i===0?"g1":""}${me&&r.n===me?" me":""}"><span class="rk">${med[i]||i+1}</span><span class="nm">${i===0?`<span class="tag">LİDER</span>`:""}${escH(r.n)}</span><span class="vl">${escH(r.l||fmtN(r.v))}</span></li>`).join("")}</ol>`:`<div class="emp">${rows===null?"Şu an ulaşılamıyor, internetini kontrol et.":"Henüz kimse yok. İlk lider sen ol! 🏆"}</div>`}<div class="lbb">${me?"":`<button class="btn adyes" data-acc>👤 Kullanıcı adı al, sen de gir</button>`}<button class="btn ghost" data-x>Kapat</button></div></div>`;
-    S.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest("[data-x]"))d.remove();else if(e.target.closest("[data-acc]")){d.remove();FA.ask(null,"reg")}}},
+    const med=["🏆","🥈","🥉"],lm=["👑","⭐","⭐"];
+    const li=(r,i,cls,ic)=>`<li class="${cls}${me&&r.n===me?" me":""}"><span class="rk">${ic[i]||i+1}</span><span class="nm">${cls==="g1"?`<span class="tag">HAFTANIN LİDERİ</span>`:""}${escH(r.n)}</span><span class="vl">${escH(r.l||fmtN(r.v))}</span></li>`;
+    m.innerHTML=`<div class="lbk"><h3>🏆 Haftanın liderleri</h3><div class="lbs">${escH(t)} · bu haftanın ilk 10'u${d&&d.end?`<br>⏳ Pazartesi 00:00'da sıfırlanır (${this.left(d.end)} kaldı)`:""}</div>
+      ${d&&d.w.length?`<ol>${d.w.map((r,i)=>li(r,i,i===0?"g1":"",med)).join("")}</ol>`:`<div class="emp">${d===null?"Şu an ulaşılamıyor, internetini kontrol et.":"Bu hafta henüz kimse yok. İlk lider sen ol! 🏆"}</div>`}
+      <h3 class="lgh">⭐ Efsaneler</h3><div class="lbs">Tüm zamanların en yüksek 3 sonucu · hiç sıfırlanmaz</div>
+      ${d&&d.a.length?`<ol class="lg">${d.a.map((r,i)=>li(r,i,i===0?"lg1":"lg",lm)).join("")}</ol>`:`<div class="emp">Henüz efsane yok.</div>`}
+      <div class="lbb">${me?"":`<button class="btn adyes" data-acc>👤 Kullanıcı adı al, sen de gir</button>`}<button class="btn ghost" data-x>Kapat</button></div></div>`;
+    S.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.closest("[data-x]"))m.remove();else if(e.target.closest("[data-acc]")){m.remove();FA.ask(null,"reg")}}},
   toast(html,btn,fn,ms){S.querySelectorAll(".lbtoast").forEach(x=>x.remove());const d=document.createElement("div");d.className="lbtoast";d.innerHTML=`<span>${html}</span>${btn?`<button class="btn adyes">${btn}</button>`:""}`;S.appendChild(d);
     if(btn)d.querySelector("button").onclick=()=>{d.remove();fn&&fn()};setTimeout(()=>d.remove(),ms||6000)},
   // v: büyük olan iyi; l: tabloda görünen yazı
   async submit(b,v,l){v=Math.floor(v);if(!(v>0))return;
     if(!(window.FA&&FA.logged())){
-      const rows=await this.get(b);const would=rows&&(rows.length<10||v>rows[rows.length-1].v);
-      if(would&&S.contains(S.querySelector("#sArea")))setTimeout(()=>this.toast(`${escH(l)} ${rows&&(!rows.length||v>rows[0].v)?"· Bu sonuçla <b>lider</b> olurdun!":"· Liderlik tablosuna girerdin!"}`,"Kullanıcı adı al",()=>FA.ask(null,"reg"),8000),1800);
+      const d=await this.get(b),rows=d?d.w:null;const would=rows&&(rows.length<10||v>rows[rows.length-1].v);
+      if(would&&S.contains(S.querySelector("#sArea")))setTimeout(()=>this.toast(`${escH(l)} ${rows&&(!rows.length||v>rows[0].v)?"· Bu sonuçla <b>haftanın lideri</b> olurdun!":"· Haftanın liderleri listesine girerdin!"}`,"Kullanıcı adı al",()=>FA.ask(null,"reg"),8000),1800);
       return}
-    try{const r=await FA.api("POST","score",{b,v,l});if(!r||!r.top)return;this.cache[b]={t:Date.now(),rows:r.top};this.bar(b);this.flush();
-      if(r.improved&&r.leader)setTimeout(()=>this.crown(l),1500);
-      else if(r.improved&&r.rank)setTimeout(()=>this.toast(`🏅 Liderlik tablosunda <b>${r.rank}. sıradasın!</b> · ${escH(l)}`),1600)}
+    try{const r=await FA.api("POST","score",{b,v,l});if(!r||!r.top)return;this.cache[b]={t:Date.now(),d:{w:r.top,a:(r.all&&r.all.top)||[],end:r.end||0}};this.bar(b);this.flush();
+      const wl=(r.top.find(x=>x.n===FA.name())||{}).l||l;
+      if(r.improved&&r.leader)setTimeout(()=>this.crown(wl,r.all&&r.all.legend),1500);
+      else if(r.all&&r.all.legend)setTimeout(()=>this.toast(`⭐ <b>Efsaneler</b> listesine girdin! Tüm zamanların ${r.all.rank}.'sisin.`),1600);
+      else if(r.improved&&r.rank)setTimeout(()=>this.toast(`🏅 Haftanın liderleri listesinde <b>${r.rank}. sıradasın!</b> · ${escH(wl)}`),1600)}
     catch(e){if(e&&e.st===401)return;const q=store.get("lb-pend",{});if(!q[b]||q[b].v<v){q[b]={v,l};store.set("lb-pend",q)}}},
   // gönderilemeyen puanları ve telefondaki eski rekorları sessizce gönder
   async flush(){if(this._fl||!(window.FA&&FA.logged()))return;this._fl=1;
@@ -1040,8 +1051,8 @@ const LB={cache:{},
       const done=store.get("lb-sent",{});
       for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
       store.set("lb-pend",q);store.set("lb-sent",done)}catch{}this._fl=0},
-  crown(l){S.querySelectorAll(".lose").forEach(x=>x.remove());const d=document.createElement("div");d.className="lwin";
-    d.innerHTML=`<div class="lbx"><div class="bigcup">🏆</div><h1>LİDER OLDUN!</h1><div class="who">${escH(FA.name())}</div><div class="val">${escH(l)}</div><button class="btn adyes" data-x>Süper!</button></div>`;
+  crown(l,leg){S.querySelectorAll(".lose").forEach(x=>x.remove());const d=document.createElement("div");d.className="lwin";
+    d.innerHTML=`<div class="lbx"><div class="bigcup">🏆</div><h1>HAFTANIN LİDERİ OLDUN!</h1><div class="who">${escH(FA.name())}</div><div class="val">${escH(l)}</div>${leg?`<div class="who" style="font-size:18px;margin:-4px 0 12px">⭐ Efsaneler listesine de girdin!</div>`:""}<button class="btn adyes" data-x>Süper!</button></div>`;
     S.appendChild(d);SND.fx("win");confetti();let lb=0;fireworks(4,()=>{const t=Date.now();if(t-lb>350){lb=t;SND.fx("boom",1)}});
     d.onclick=e=>{if(e.target.closest("[data-x]")||e.target===d)d.remove()}}
 };
@@ -1129,7 +1140,7 @@ function adOffer(o){
   d.querySelector("[data-n]").onclick=()=>{d.remove();o.onNo()};
 }
 
-const LBMAP={wheel:"wheel",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",hunt:"hunt",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem"};
+const LBMAP={wheel:"wheel",hunt:"hunt2",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem"};
 const CLOCKG=new Set(["wheel","block","g2048","snake","word","tubes","chess","story"]);
 let clkIv=null;
 function screen(title,stats){
@@ -1166,7 +1177,7 @@ const LIST=[
  {k:"facts",t:"İlginç bilgiler",d:"Ortamda hava atmalık şaşırtıcı bilgiler: hayvanlar, uzay, tarih, Türkiye ve daha fazlası.",b:()=>`Okunan: ${store.get("facts-seen",[]).length}/${FACTS.length}`,run:runFacts},
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
  {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
- {k:"hunt",t:"Kelime avı",d:"Harf tablosuna saklanmış kelimeleri parmağınla çizerek bul. Takılırsan reklam izleyip kelimenin ilk harfini gör.",b:()=>`Çözülen bulmaca: ${store.get("hunt",0)}`,run:runHunt},
+ {k:"hunt",t:"Kelime avı",d:"2 dakikada bulabildiğin kadar kelime bul! Bulmaca bitince yenisi gelir. Süre bitince reklamla +15 saniye, takılınca reklamla ilk harf ipucu.",b:()=>`Rekor: ${store.get("hunt-best",0)} kelime`,run:runHunt},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
  {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu. Takılırsan reklam izleyip ipucu al. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
@@ -1480,11 +1491,14 @@ function runWheel(){
   ui.area.innerHTML=`<div class="wcb" id="wcb"><div class="wcch" id="wcch"></div><div class="wcg" id="wcg"></div><div class="wcw" id="wcw"></div><div class="wcwh"><button class="wcbtn" id="wcS" aria-label="Harfleri karıştır">🔀<span class="wl">Karıştır</span></button><div class="wcr" id="wcr"><svg id="wcl"></svg></div><button class="wcbtn hint" id="wcH" aria-label="İpucu al (reklam)">💡<span class="wl">İpucu 🎬</span></button></div></div>`;
   const B=ui.area.querySelector("#wcb"),Gd=ui.area.querySelector("#wcg"),Wd=ui.area.querySelector("#wcw"),Rd=ui.area.querySelector("#wcr"),Ln=ui.area.querySelector("#wcl"),CH=ui.area.querySelector("#wcch");
   const key=(r,c)=>r+","+c;
-  function save(){store.set("wc-cur",{lv,found:[...found],rev:[...rev],bonus:[...bonus],hints,sec:ui.clk.sec()})}
+  const sigOf=()=>P.base+":"+P.words.map(x=>x.w).join(",");
+  function save(){store.set("wc-cur",{lv,sig:sigOf(),found:[...found],rev:[...rev],bonus:[...bonus],hints,sec:ui.clk.sec()})}
   function load(){
     P=wcLevel(lv);if(!P){lv=1;P=wcLevel(1)}
     const cur=store.get("wc-cur",null);
-    if(cur&&cur.lv===lv){found=new Set(cur.found);rev=new Set(cur.rev);bonus=new Set(cur.bonus);hints=cur.hints|0;ui.clk.reset();ui.clk.acc=(cur.sec|0)*1000}
+    if(cur&&cur.lv===lv&&(!cur.sig||cur.sig===sigOf())){const gw=new Set(P.words.map(x=>x.w)),ok=new Set(P.words.flatMap(x=>x.cells.map(([r,c])=>key(r,c))));
+      // kayıt bu bulmacaya ait değilse ya da kelime hem ekstra hem bulmaca kelimesiyse temizle
+      found=new Set(cur.found.filter(w=>gw.has(w)));rev=new Set((cur.rev||[]).filter(k=>ok.has(k)));bonus=new Set((cur.bonus||[]).filter(w=>!gw.has(w)));hints=cur.hints|0;ui.clk.reset();ui.clk.acc=(cur.sec|0)*1000}
     else{found=new Set();rev=new Set();bonus=new Set();hints=0;ui.clk.reset()}
     sel=[];const ch=WC_CH[Math.floor((lv-1)/10)%WC_CH.length];
     B.style.setProperty("--c1",ch[1]);B.style.setProperty("--c2",ch[2]);
@@ -1535,7 +1549,8 @@ function runWheel(){
     if(t&&!found.has(w)){found.add(w);SND.fx("found");flash("ok",w);drawGrid();
       t.cells.forEach(([r,c],i)=>{const e=Gd.querySelector(`[data-k="${key(r,c)}"]`);if(e){e.style.animationDelay=(i*60)+"ms";e.classList.add("pop")}});
       autoFound();drawGrid();save();if(P.words.every(x=>found.has(x.w)))setTimeout(win,500);return}
-    if(t||bonus.has(w)){SND.fx("del");flash("old","Zaten buldun");return}
+    if(t){SND.fx("del");flash("old","Zaten buldun");return}
+    if(bonus.has(w)){SND.fx("del");flash("old","Bu ekstra kelimeyi zaten buldun");return}
     if([...w].length>=3){
       // ekstra kelime: sadece sözlük yüklendiyse ve kelime gerçekten sözlükte varsa sayılır
       if(!WDICT){loadDict();SND.fx("del");flash("old","Sözlük yükleniyor, tekrar dene");return}
@@ -1566,8 +1581,9 @@ function runWheel(){
   load();
 }
 function runHunt(){
-  const ui=screen("Kelime avı",[["Bulunan","s1","0/8"],["Süre","s2","0:00"],["Konu","s3","-"]]);
-  const N=10;let grid,words,found,sel,startC,t0,timer,theme,marks,hints=0,hcell={},hword=new Set();
+  // geri sayım: süre bitene kadar en çok kelimeyi bulan kazanır; bulmaca bitince yenisi gelir
+  const DUR=120,N=10;let grid,words,found,sel,startC,t0,timer,theme,marks,hints=0,hcell={},hword=new Set(),total=0,left=DUR,over=false,ext=false,run=false,lastT=0;
+  const ui=screen("Kelime avı",[["Kelime","s1","0"],["Kalan süre","s2",mmss(DUR)],["Rekor","s3",store.get("hunt-best",0)]]);
   ui.area.innerHTML=`<div class="ws" id="wsg" style="grid-template-columns:repeat(${N},minmax(0,1fr))"></div><div class="wlist" id="wl"></div>`;
   const G=ui.area.querySelector("#wsg"),WL=ui.area.querySelector("#wl");
   const MC=["#ffb86b","#7fe0c4","#a9c4ff","#ff9fb8","#d7b8ff","#ffe58a","#9ee6ff","#c8f08f"];
@@ -1588,40 +1604,53 @@ function runHunt(){
   function draw(){
     G.innerHTML=grid.map((ch,i)=>{const m=marks[i];return `<div data-i="${i}" class="${sel.includes(i)?"cur":hcell[i]&&m===undefined?"hint":""}" style="${m!==undefined&&!sel.includes(i)?`background:${MC[m%MC.length]};color:#1a1a1a`:""}">${ch}</div>`}).join("");
     WL.innerHTML=words.map(w=>`<span class="${found.includes(w)?"got":hword.has(w)?"hw":""}">${w}</span>`).join("");
-    ui.set("s1",`${found.length}/${words.length}`);
+    ui.set("s1",String(total));
   }
+  function tick(){const now=Date.now();if(!run)return;left-=(now-lastT)/1000;lastT=now;if(left<=0){left=0;timeUp()}ui.set("s2",mmss(Math.ceil(left)));if(left>0&&left<=10&&Math.ceil(left)!==tick.l){tick.l=Math.ceil(left);SND.fx("tick",tick.l)}}
+  function go(){if(run||over)return;run=true;lastT=Date.now();clearInterval(timer);timer=setInterval(tick,250)}
+  function timeUp(){run=false;clearInterval(timer);over=true;sel=[];startC=null;draw();SND.fx("warn");
+    if(!ext){ext=true;adOffer({name:"kelimeavi-sure",title:"⏰ Süre bitti!",text:`${total} kelime buldun. Kısa bir reklam izle, 15 saniye ek süre kazan! Bu hak bir kez kullanılır.`,yes:"Reklam izle, +15 saniye",
+      onYes:()=>{if(!over)return;over=false;left=15;ui.msg("+15 saniye! Hızlı ol!");SND.fx("good");go()},onNo:finalize});return}
+    finalize()}
+  function finalize(){over=true;run=false;clearInterval(timer);const best=store.get("hunt-best",0),rec=total>best;if(rec){store.set("hunt-best",total);ui.set("s3",total)}
+    store.set("hunt",store.get("hunt",0)+1);
+    if(total>0)LB.submit("hunt2",total,`${total} kelime`);
+    ui.msg(`⏰ Süre bitti! ${total} kelime buldun.${rec?" Yeni rekor! 🎉":""} Tekrar için "Yeni oyun"a bas.`);
+    if(rec&&total>0){SND.fx("win");confetti()}else loseLater({title:"SÜRE BİTTİ!",sub:`${total} kelime buldun`,btn:"TEKRAR OYNA",again:start},900)}
   function line(a,b){const ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N,dr=Math.sign(br-ar),dc=Math.sign(bc-ac),n=Math.max(Math.abs(br-ar),Math.abs(bc-ac));
     if(!(ar===br||ac===bc||Math.abs(br-ar)===Math.abs(bc-ac)))return null;const out=[];for(let i=0;i<=n;i++)out.push((ar+dr*i)*N+ac+dc*i);return out}
   function cellAt(x,y){const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest("#wsg [data-i]")?+e.closest("[data-i]").dataset.i:null}
   function finish(){
     if(sel.length<2){return}
     const s=sel.map(i=>grid[i]).join(""),r=[...s].reverse().join(""),w=words.find(x=>!found.includes(x)&&(x===s||x===r));
-    if(w){found.push(w);sel.forEach(i=>{if(marks[i]===undefined)marks[i]=found.length-1});SND.fx("found");
-      if(found.length===words.length){clearInterval(timer);store.set("hunt",store.get("hunt",0)+1);{const sc=Math.floor((Date.now()-t0)/1000),pt=Math.max(100,1000+Math.max(0,600-sc)*2-hints*150);LB.submit("hunt",pt,`${fmtN(pt)} puan · ${mmss(sc)}${hints?` · ${hints} ipucu`:""}`);ui.msg(`Hepsini buldun! Süre: ${mmss(sc)} · ${fmtN(pt)} puan`)}SND.fx("win");confetti()}}
+    if(w){found.push(w);total++;sel.forEach(i=>{if(marks[i]===undefined)marks[i]=found.length-1});SND.fx("found");
+      if(found.length===words.length){ui.msg("🎉 Bulmaca bitti! Yenisi geliyor, süre devam ediyor…");SND.fx("good");setTimeout(()=>{if(!over&&G.isConnected){build();found=[];marks={};hcell={};hword=new Set();sel=[];startC=null;ui.set("s3",store.get("hunt-best",0));draw()}},900)}}
     else SND.fx("bad");
     sel=[];startC=null;draw();
   }
   let down=false,lastLen=0;
-  G.addEventListener("pointerdown",e=>{const c=cellAt(e.clientX,e.clientY);if(c===null||found.length===words.length)return;e.preventDefault();
-    if(!t0){t0=Date.now();timer=setInterval(()=>ui.set("s2",mmss(Math.floor((Date.now()-t0)/1000))),500)}
+  G.addEventListener("pointerdown",e=>{const c=cellAt(e.clientX,e.clientY);if(c===null||over||found.length===words.length)return;e.preventDefault();go();
     if(startC!==null&&!down&&sel.length===1){const l=line(startC,c);if(l&&c!==startC){sel=l;draw();finish();return}}
     down=true;startC=c;sel=[c];lastLen=1;SND.fx("pick",0);draw()});
   G.addEventListener("pointermove",e=>{if(!down)return;const c=cellAt(e.clientX,e.clientY);if(c===null)return;const l=line(startC,c);if(l&&l.length!==lastLen){sel=l;lastLen=l.length;SND.fx("pick",l.length);draw()}});
   const up=()=>{if(!down)return;down=false;if(sel.length>1)finish()};
   G.addEventListener("pointerup",up);G.addEventListener("pointercancel",up);
-  function start(){clearInterval(timer);build();found=[];sel=[];startC=null;marks={};t0=0;hints=0;hcell={};hword=new Set();ui.set("s2","0:00");ui.set("s3",theme);ui.msg("Kelimenin ilk harfinden son harfine parmağını sürükle. İstersen önce ilk, sonra son harfe dokun.");draw()}
+  function start(){clearInterval(timer);build();found=[];sel=[];startC=null;marks={};hints=0;hcell={};hword=new Set();total=0;left=DUR;over=false;ext=false;run=false;ui.set("s2",mmss(DUR));ui.msg(`${DUR/60} dakikada bulabildiğin kadar kelime bul! Süre ilk dokunuşta başlar. Bulmaca bitince yenisi gelir.`);draw()}
   // ipucu (reklamlı): bulunmamış bir kelimenin ilk harfini parlatır
   function firstCell(w){const L=[...w],D=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[1,-1]];
     for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of D){let ok=true;for(let i=0;i<L.length;i++){const rr=r+dr*i,cc=c+dc*i;if(rr<0||rr>=N||cc<0||cc>=N||grid[rr*N+cc]!==L[i]){ok=false;break}}if(ok)return r*N+c}
     return null}
-  ui.ctl.innerHTML=`<button class="btn adyes" id="hH">💡 İpucu: ilk harf <span class="adtag">reklam</span></button><button class="btn" id="hN">Yeni bulmaca</button>`;
+  ui.ctl.innerHTML=`<button class="btn adyes" id="hH">💡 İpucu: ilk harf <span class="adtag">reklam</span></button><button class="btn" id="hN">Yeni oyun</button>`;
   ui.ctl.querySelector("#hN").onclick=()=>{SND.fx("tap");start()};
-  ui.ctl.querySelector("#hH").onclick=()=>{if(found.length===words.length)return;const g0=grid;
-    rewardAd("kelimeavi-ipucu",()=>{if(grid!==g0||found.length===words.length)return;
+  ui.ctl.querySelector("#hH").onclick=()=>{if(over||found.length===words.length)return;const g0=grid,wasRun=run;if(run){run=false}
+    const resume=()=>{if(wasRun&&!over){lastT=Date.now();run=true}};
+    rewardAd("kelimeavi-ipucu",()=>{resume();if(grid!==g0||found.length===words.length)return;
       const left=words.filter(w=>!found.includes(w)),fresh=left.filter(w=>!hword.has(w)),w=(fresh.length?fresh:left)[rnd((fresh.length?fresh:left).length)];
       const i=firstCell(w);if(i===null)return;hcell[i]=1;hword.add(w);hints++;SND.fx("found");
-      ui.msg(`İpucu: ${w} kelimesi parlayan harften başlıyor!`);draw()})};
-  stop=()=>clearInterval(timer);start();
+      ui.msg(`İpucu: ${w} kelimesi parlayan harften başlıyor!`);draw()},resume)};
+  // ekrandan çıkınca/arka plana alınınca süre durur
+  const vis=()=>{if(document.hidden&&run){run=false;vis.p=1}else if(!document.hidden&&vis.p){vis.p=0;lastT=Date.now();run=true}};document.addEventListener("visibilitychange",vis);
+  stop=()=>{clearInterval(timer);document.removeEventListener("visibilitychange",vis)};start();
 }
 
 // ---------- Hafıza ----------
@@ -5097,7 +5126,7 @@ render();
 // ---------- Hesap: kullanıcı adı + 4 haneli PIN, ilerleme kaydı ----------
 window.FA=(()=>{
   const LS=localStorage,TK="firi-acc-tok",NK="firi-acc-name",DK="firi-acc-dirty",RK="firi-acc-ren";
-  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","name","pname","lb-pend","lb-sent"]);
+  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","acc-t","_t","name","pname","lb-pend","lb-sent"]);
   const syncKey=k=>!SKIP.has(k)&&!/-used/.test(k)&&!/^(room|peer|party|host)/.test(k);
   let tok=LS.getItem(TK)||"",nm=LS.getItem(NK)||"",tmr=null,busy=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -5109,12 +5138,15 @@ window.FA=(()=>{
     for(const[k,v]of Object.entries(d)){if(syncKey(k))try{LS.setItem("firi-"+k,JSON.stringify(v))}catch{}}}
   function set(t,n){tok=t||"";nm=n||"";try{if(tok){LS.setItem(TK,tok);LS.setItem(NK,nm)}else{LS.removeItem(TK);LS.removeItem(NK)}}catch{}}
   function drop(){set("","");try{LS.removeItem(DK);LS.removeItem(RK)}catch{}}
-  async function push(){if(!tok||busy)return;busy=true;try{await api("POST","save",{data:collect()});LS.removeItem(DK)}catch{}busy=false}
-  function dirty(){if(!tok)return;try{LS.setItem(DK,"1")}catch{}clearTimeout(tmr);tmr=setTimeout(push,2500)}
+  // her değişiklik bir sıra numarası alır; gönderim sırasında yeni değişiklik olursa işaret silinmez, tekrar gönderilir
+  let seq=0;
+  async function push(){if(!tok)return;if(busy){clearTimeout(tmr);tmr=setTimeout(push,1500);return}busy=true;const my=seq;
+    try{const d=collect();d._t=+LS.getItem("firi-acc-t")||Date.now();await api("POST","save",{data:d});if(seq===my)LS.removeItem(DK);else{clearTimeout(tmr);tmr=setTimeout(push,1500)}}catch{clearTimeout(tmr);tmr=setTimeout(push,15000)}busy=false}
+  function dirty(){if(!tok)return;seq++;try{LS.setItem(DK,"1");LS.setItem("firi-acc-t",String(Date.now()))}catch{}clearTimeout(tmr);tmr=setTimeout(push,2500)}
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
-  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){apply(j.data);if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
+  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){const lt=+LS.getItem("firi-acc-t")||0,st=+j.data._t||0;if(lt&&st&&lt>st){await push()}else{apply(j.data);if(st)LS.setItem("firi-acc-t",String(st))}if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
   const needAsk=()=>!tok&&!sessionStorage.getItem("firi-guest");
   // giriş penceresi
@@ -5147,7 +5179,7 @@ window.FA=(()=>{
         G.disabled=true;G.textContent="Bekle…";
         try{const j=reg?await api("POST","register",{n,pin,data:collect()}):await api("POST","login",{n,pin});
           if(reg&&j.code){set(j.token,j.name);LS.removeItem(DK);sessionStorage.removeItem("firi-guest");try{LS.setItem(RK,"0")}catch{}setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);showCode(j.code,done,d,true);return}
-          set(j.token,j.name);if(!reg)apply(j.data);try{LS.setItem(RK,String(j.ren||0))}catch{}LS.removeItem(DK);sessionStorage.removeItem("firi-guest");setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);
+          set(j.token,j.name);if(!reg){apply(j.data);try{LS.setItem("firi-acc-t",String(+((j.data||{})._t)||Date.now()))}catch{}}try{LS.setItem(RK,String(j.ren||0))}catch{}LS.removeItem(DK);sessionStorage.removeItem("firi-guest");setTimeout(()=>window.firiLBFlush&&firiLBFlush(),800);
           d.innerHTML=`<div class="acc" style="text-align:center"><div style="font-size:70px;line-height:1.1">${reg?"🎉":"👋"}</div><h3>${reg?"Hoş geldin":"Tekrar hoş geldin"}, ${esc(j.name)}!</h3><p class="sub">${reg?"Kullanıcı adın hazır. Puanların ve ilerlemen artık kaydediliyor.":"İlerlemen yüklendi, kaldığın yerden devam!"}</p><div class="row2"><button class="btn adyes" id="acOk">Oyunlara geç</button></div></div>`;
           d.querySelector("#acOk").onclick=done}
         catch(e){G.disabled=false;G.textContent=reg?"Kullanıcı adını al":"Giriş yap";E.textContent=e.message||"Bağlantı sorunu, tekrar dene.";E.hidden=false}};
