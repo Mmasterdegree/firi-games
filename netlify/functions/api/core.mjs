@@ -54,6 +54,17 @@ Puanların hesabında kalır, sadece haftalık liste yenilenir.
 
 Bol şans! 🎮
 FİRİ GAMES` }];
+// bir kereye mahsus belirli oyuncuya özel mesaj (isim gevşek eşleşir: büyük/küçük harf, boşluk, Türkçe harf fark etmez)
+const loose = s => String(s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâî]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[c])).replace(/[^a-z0-9]/g, "");
+const DM_SEED = [{ id: "dm-omerkerem-1", who: "omerkerem", x: `🎉 Merhaba Ömer Kerem!
+
+Oyun önerin bize ulaştı, çok teşekkür ederiz 🙏💛 Fikrini çok beğendik!
+
+Müjdeli haber: Önerdiğin oyun yakında FİRİ GAMES'in 🎈 Parti oyunları bölümüne geliyor! Arkadaşlarınla oynamaya hazır ol 🥳
+
+Böyle güzel fikirlerin olursa "Oyun önermek istiyorum" bölümünden yazmaya devam et, her öneriyi okuyoruz 💡
+
+Sevgiyle, FİRİ GAMES 🎮` }];
 const KEEP = 50, SHOW = 10, LEG = 3, MAXDATA = 64 * 1024, MAXFAIL = 5, LOCKMS = 15 * 60 * 1000, MAXTOK = 8;
 
 // küfür / uygunsuz isim filtresi (basit)
@@ -96,6 +107,11 @@ function cleanData(d) {
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
 // adminKey: Netlify ortam değişkeni ADMIN_KEY (yönetim sayfası için)
 export function makeApi(db, adminKey) {
+  async function seedDm(u) {
+    const due = DM_SEED.filter(m => loose(u.n) === m.who && !(u.dms || []).includes(m.id));
+    if (!due.length) return u;
+    return (await updUser(u.k, y => { const now = Date.now(); y.dms = [...(y.dms || []), ...due.map(m => m.id)]; y.inbox = [...due.map(m => ({ id: m.id, t: now, x: m.x })), ...(y.inbox || [])].slice(0, 30); return y })) || u;
+  }
   async function allMsgs() {
     for (let i = 0; i < 6; i++) {
       const cur = await db.getE("msg/all"), d = cur ? cur.data : { list: [] }, done = d.seeded || [], add = SEED.filter(m => !done.includes(m.id));
@@ -323,6 +339,7 @@ export function makeApi(db, adminKey) {
     // --- mesajlar: yönetici yazar, oyuncu sadece okur ---
     "GET inbox": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      a.u = await seedDm(a.u);
       const gl = await allMsgs(), since = (a.u.c || 0) - 7 * 864e5;
       const msgs = [...gl.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
       return [200, { msgs, mr: a.u.mr || 0, rd: a.u.rd || [] }];
@@ -348,7 +365,7 @@ export function makeApi(db, adminKey) {
     "GET admin/msgs": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const out = (await allMsgs()).map(m => ({ ...m, to: "*", n: "Herkes" }));
-      for (const key of (await db.list("u/")).slice(0, 2000)) { const u = await db.get(key); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
+      for (const key of (await db.list("u/")).slice(0, 2000)) { let u = await db.get(key); if (u) u = await seedDm(u); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
       out.sort((x, y) => y.t - x.t); return [200, { msgs: out.slice(0, 200) }];
     },
     "POST admin/msgdel": async (req, url, body) => {
