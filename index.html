@@ -367,7 +367,7 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 /* mahjong */
-#solo:has(.mjw){padding-bottom:6px}#solo:has(.mjw) .volhint{display:none}#solo:has(.mjw) .top{padding:8px 12px;gap:6px}#solo:has(.mjw) .top h2{font-size:19px}#solo:has(.mjw) .ldr{padding:5px 12px;margin-bottom:6px;font-size:14px}#solo:has(.mjw) .top .btn.mini{min-height:36px;padding:4px 12px}#solo:has(.mjw) .sndrow{width:auto;flex:none;margin:0}#solo:has(.mjw) .sndrow button{width:40px;min-height:36px;overflow:hidden;white-space:nowrap;text-align:left;padding:4px 0 4px 10px;border-right:10px solid #fff;display:block}@media(max-height:600px){.mjh button{min-height:46px}.mjh .adtag{margin-top:0}.mjbar button{min-height:32px}}#solo:has(.mjw) .stat{margin-bottom:6px;gap:6px;padding:0 12px}#solo:has(.mjw) .stat div{padding:4px 6px;font-size:16px;display:flex;gap:6px;justify-content:center;align-items:baseline}#solo:has(.mjw) .area{padding:0 8px}#solo:has(.mjw) .ctl{display:none}
+#solo:has(.mjw){padding-bottom:6px}#solo:has(.mjw) .volhint{display:none}#solo:has(.mjw) .top{padding:8px 12px;gap:6px}#solo:has(.mjw) .top h2{font-size:19px}#solo:has(.mjw) .ldr{padding:5px 12px;margin-bottom:6px;font-size:14px}#solo:has(.mjw) .top .btn.mini{min-height:36px;padding:4px 12px}#solo:has(.mjw) .sndrow{width:auto;flex:none;margin:0}#solo:has(.mjw) .sndrow button{width:40px;min-height:36px;overflow:hidden;white-space:nowrap;text-align:left;padding:4px 0 4px 10px;border-right:10px solid #fff;display:block}@media(max-height:600px){#solo:has(.mjw) .ldr{display:none}.mjh button{min-height:46px}.mjh .adtag{margin-top:0}.mjbar button{min-height:32px}}#solo:has(.mjw) .stat{display:none;margin-bottom:6px;gap:6px;padding:0 12px}#solo:has(.mjw) .stat div{padding:4px 6px;font-size:16px;display:flex;gap:6px;justify-content:center;align-items:baseline}#solo:has(.mjw) .area{padding:0 8px}#solo:has(.mjw) .ctl{display:none}
 .mjw{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .mjbar{display:flex;gap:6px;align-items:center;margin:0 4px 6px}
 .mjbar button{min-height:36px;padding:4px 10px;font-size:13px;font-weight:800;border-radius:11px;background:#ffffff26;color:#fff;white-space:nowrap}
@@ -375,10 +375,9 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .mjpr i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3ddc97,#29c7e0);border-radius:99px;transition:width .3s}
 .mjpr b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#fff;text-shadow:0 1px 2px #0008;white-space:nowrap}
 .mjb{position:relative;isolation:isolate;z-index:0;border-radius:22px;touch-action:none;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3fb3a0,#1c7d86 60%,#155f73);box-shadow:inset 0 0 0 3px #ffffff22,inset 0 0 40px #0004}
-.mjt{position:absolute;width:var(--w);height:var(--h);box-sizing:border-box;border-radius:calc(var(--w)*.17);background:linear-gradient(160deg,#fffef8,#f6ecd4);border:1px solid #cdbb93;box-shadow:1px 1px 0 #e2d2aa,calc(var(--d)*.5) calc(var(--d)*.5) 0 #d9c69a,calc(var(--d)*.55) calc(var(--d)*.6) 0 #2f9c6d,var(--d) var(--d) 0 #217a54,calc(var(--d)*1.3) calc(var(--d)*1.6) 5px #0005;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.mjt{position:absolute;width:var(--w);height:var(--h);box-sizing:border-box;border-radius:calc(var(--w)*.17);background:linear-gradient(160deg,#fffef8,#f6ecd4);border:1px solid #cdbb93;box-shadow:1px 1px 0 #e2d2aa,calc(var(--d)*.5) calc(var(--d)*.5) 0 #d9c69a,calc(var(--d)*.55) calc(var(--d)*.6) 0 #2f9c6d,var(--d) var(--d) 0 #217a54,calc(var(--d)*1.3) calc(var(--d)*1.6) 5px #0005;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:left .23s cubic-bezier(.3,.8,.4,1),top .23s cubic-bezier(.3,.8,.4,1),width .23s,height .23s}.mjb.nt .mjt{transition:none}
 .mjt svg{width:84%;height:88%;pointer-events:none;display:block}
 .mjt.lk{background:linear-gradient(160deg,#d3cdbd,#bdb49c);border-color:#a39a80;cursor:default}.mjt.lk svg{opacity:.62}
-.mjt.sel{background:linear-gradient(160deg,#fff6c4,#ffdf6b);border-color:#f0a800;transform:translate(-2px,-5px) scale(1.05);outline:3px solid #ffb800}
 .mjt.hi{background:linear-gradient(160deg,#d8ffe9,#7df0b6);outline:3px solid #3ddc97;animation:mjhi .7s ease-in-out infinite alternate}
 .mjt.no{animation:mjno .28s}
 .mjt.in{animation:mjin .32s ease-out backwards}
@@ -387,7 +386,10 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 @keyframes mjno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes mjin{from{transform:translateY(-26px) scale(.8);opacity:0}}
 @keyframes mjgo{35%{transform:scale(1.18);opacity:1}to{transform:scale(.45) rotate(8deg);opacity:0}}
-.mjn{position:absolute;left:50%;bottom:8px;transform:translate(-50%,10px);max-width:92%;width:max-content;background:#111426ee;color:#fff;font-weight:800;font-size:14px;padding:8px 14px;border-radius:14px;text-align:center;opacity:0;transition:.2s;pointer-events:none;z-index:100000}.mjn.up{bottom:auto;top:8px}.mjn.on{opacity:1;transform:translate(-50%,0)}
+.mjy{position:absolute;display:flex;border-radius:16px;background:#0b3b4acc;box-shadow:inset 0 2px 8px #0007,0 0 0 2px #ffffff33;transition:box-shadow .2s;z-index:80000;box-sizing:content-box}
+.mjy i{display:block;border-radius:11px;background:#ffffff1a;box-shadow:inset 0 0 0 2px #ffffff26;box-sizing:border-box}
+.mjy.warn{box-shadow:inset 0 2px 8px #0007,0 0 0 3px #ffb800,0 0 16px #ffb80099}.mjy.full{box-shadow:inset 0 2px 8px #0007,0 0 0 3px #ff4f6d,0 0 18px #ff4f6dcc;animation:mjno .28s 2}
+.mjn{position:absolute;left:50%;bottom:8px;transform:translate(-50%,10px);max-width:92%;width:max-content;background:#111426ee;color:#fff;font-weight:800;font-size:14px;padding:8px 14px;border-radius:14px;text-align:center;opacity:0;transition:.2s;pointer-events:none;z-index:100000}.mjn.up{bottom:auto;top:82px;font-size:13px;width:86%}.mjn.on{opacity:1;transform:translate(-50%,0)}
 .mjh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 4px 0}
 .mjh button{min-height:58px;padding:5px 4px;border-radius:16px;background:#fff;color:#1d3bb8;font-weight:900;font-size:14px;box-shadow:0 4px 0 #0003;line-height:1.25}.mjh button i{font-style:normal;margin-right:4px;font-size:17px}.mjh button.off{opacity:.55}.mjh .adtag{font-size:11px;padding:1px 8px;margin:2px auto 0;display:table}
 .mjst{display:flex;gap:8px;margin:10px 0 14px}.mjst div{flex:1;background:#ffffff1f;border-radius:14px;padding:8px 4px;font-size:21px;font-weight:900}.mjst small{display:block;font-size:12px;font-weight:700;color:#d9defc}
@@ -1265,7 +1267,7 @@ const LIST=[
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
  {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
  {k:"hunt",t:"Kelime avı",d:"2 dakikada bulabildiğin kadar kelime bul! Bulmaca bitince yenisi gelir. Süre bitince reklamla +15 saniye, takılınca reklamla ilk harf ipucu.",b:()=>`Rekor: ${store.get("hunt-best",0)} kelime`,run:runHunt},
- {k:"mj",t:"Mahjong",d:"Üst üste dizili taşlardan aynı olan ikisini bul, tahtayı temizle. Kolaydan çok zora yüzlerce bölüm! Takılırsan reklamla ipucu, geri al ve karıştır.",b:()=>`Bölüm: ${store.get("mj-lv",1)} · ${fmtN(store.get("mj-pts",0))} puan`,run:runMahjong},
+ {k:"mj",t:"Mahjong",d:"Taşlara dokun, üstteki 4 yuvalı tepside eşleştir. Tepsi dolmadan bütün taşları temizle! Yüzlerce bölüm, gittikçe zorlaşıyor. Takılırsan reklamla ipucu, geri al ve karıştır.",b:()=>`Bölüm: ${store.get("mj-lv",1)} · ${fmtN(store.get("mj-pts",0))} puan`,run:runMahjong},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
  {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu. Takılırsan reklam izleyip ipucu al. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
@@ -2480,7 +2482,8 @@ function runTubes(){
 }
 
 // ---------- Mahjong ----------
-// MJ: oyun motoru (ekrandan bağımsız). Her bölüm numarasından aynı tahta üretilir; taşlar "sondan başa" dizildiği için her tahta çözülebilir.
+// MJ: oyun motoru (ekrandan bağımsız). Her bölüm numarasından aynı tahta üretilir; taşlar geçerli bir çözüm sırası üzerinden dağıtıldığı için her tahta çözülebilir.
+// Tepsi kuralı: dokunulan açık taş üstteki 4 yuvalı tepsiye çıkar, tepside aynı iki taş buluşunca yok olur, 4 farklı taş birikirse tıkanır.
 // Konum birimi yarım taştır: taş (x,y) noktasından başlar, 2x2 yer kaplar, z katmandır.
 const MJ=(()=>{
   const rng=seed=>{let a=seed>>>0;const f=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};f.n=n=>Math.floor(f()*n);return f};
@@ -2491,14 +2494,15 @@ const MJ=(()=>{
     m:["XX/XXXX/XXXXXX/XXXXXX/XXXX/XX","XX.XX/XXXXXX/XXXXXX/XXXXX/XXX/X","XXXXXX/XXXX/XXX/XXX/XXXX/XXXXXX","XXX/XXX/XXXXXXX/XXXXXXX/XXX/XXX","XX...XX/XXX.XXX/XXXXXXX/XXX.XXX/XX...XX","X/XXX/XXXXX/XXXXXXX/XXX/XXX","XXXXXX/XX..XX/XX..XX/XX..XX/XXXXXX","X.X.X.X/XXXXXXX/XXXXXXX/XXXXX/XXXXXXX","XXXX/XXXXXX/XXX.XXX/XXXXXX/XXXX","XXX/XXXXX/XXXXXXX/X.X.X/X.X.X","XXXXXXX/XXXXX/XXXXXXX/XXXXX/XXXXXXX","XX..XX/XXX.XXX/XXXXX/XXX.XXX/XX..XX","XXXXX/XXXXXX/XXXXXXX/XXXXXX/XXXXX","XXX.XXX/XXX.XXX/XXXXX/XXX.XXX/XXX.XXX"],
     l:["XXXX/XXXXXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXXXX/XXXX","XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXXXXXX","XXX..XXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXXXX/XXXX","XXXX/XXXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXX/XXXX","XX....XX/XXX..XXX/XXXXXXXX/XXXXXX/XXXXXXXX/XXX..XXX/XX....XX","XXXXXXXX/XXXXXX/XXXXX/XXXX/XXXXX/XXXXXX/XXXXXXXX","XX.XX.XX/XXXXXXXX/XXXXXXXX/XXXXXX/XXXXXX/XXXXXXXX/XXXXXXXX","XXXX/XXXXXX/XXXXXXXX/XXX..XXX/XXXXXXXX/XXXXXX/XXXX","XXXXXXXX/XX....XX/XX.XX.XX/XX.XX.XX/XX....XX/XXXXXXXX","XX/XXXXXX/XXXXXXXX/XXXX/XXXXXX/XXXXXXXX/XXXX","XXXXXXX/XXXXXXXX/XXXXXXX/XXXXXXXX/XXXXXXX/XXXXXXXX","XXX.XXX/XXXXXXX/XXXXX/XXXXXXX/XXXXX/XXXXXXX/XXX.XXX","XXXXXX/XXXXXXXX/XXXX/XXXX/XXXXXXXX/XXXXXXXX/XXXXXX","XX.XX.XX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XX....XX","X......X/XXX..XXX/XXXXXXXX/XXXXXXXX/XXXXXXXX/XXX..XXX/X......X","XXXX/XXXXXXXX/XX.XX.XX/XXXXXXXX/XXXXXXXX/XXXXXX/XX..XX"]
   };
-  // zorluk tablosu: taş sayısı, katman, aynı taştan 4 tane olma oranı (yanlış eşleştirme riski) ve hedeflenen kazanma oranı
+  const CAP=4;
+  // zorluk tablosu: taş sayısı, katman, aynı taştan 4 tane olma oranı ve ortalama bir oyuncunun hedeflenen kazanma oranı
   function cfg(lv){
     const at=(a,b,p)=>a+(b-a)*p;let c;
-    if(lv<=10){const p=(lv-1)/9;c={tier:0,pool:"s",n:at(12,40,p),L:lv<3?1:2,four:lv<6?0:.25,win:1}}
-    else if(lv<=25){const p=(lv-11)/14;c={tier:1,pool:"m",n:at(44,74,p),L:lv<18?2:3,four:at(.4,.75,p),win:at(.8,.5,p)}}
-    else if(lv<=50){const p=(lv-26)/24;c={tier:2,pool:lv<34?"m":"l",n:at(72,106,p),L:lv<38?3:4,four:at(.8,1,p),win:at(.45,.22,p)}}
-    else if(lv<=100){const p=(lv-51)/49;c={tier:3,pool:"l",n:at(104,134,p),L:lv<75?4:5,four:1,win:at(.2,.06,p)}}
-    else{const k=lv-100;c={tier:4,pool:"x",n:116+(k%5)*7,L:4+k%3,four:1,win:.06/(1+k/50)}}
+    if(lv<=10){const p=(lv-1)/9;c={tier:0,pool:"s",n:at(12,40,p),L:lv<3?1:2,four:0,win:lv<3?1:at(.95,.7,p)}}
+    else if(lv<=25){const p=(lv-11)/14;c={tier:1,pool:"m",n:at(44,74,p),L:lv<18?2:3,four:at(.2,.5,p),win:at(.62,.42,p)}}
+    else if(lv<=50){const p=(lv-26)/24;c={tier:2,pool:lv<34?"m":"l",n:at(72,106,p),L:lv<38?3:4,four:at(.5,.8,p),win:at(.4,.25,p)}}
+    else if(lv<=100){const p=(lv-51)/49;c={tier:3,pool:"l",n:at(104,134,p),L:lv<75?4:5,four:at(.7,1,p),win:at(.24,.12,p)}}
+    else{const k=lv-100;c={tier:4,pool:"x",n:116+(k%5)*7,L:4+k%3,four:1,win:.05+.07/(1+k/50)}}
     c.n=Math.round(c.n/2)*2;return c;
   }
   const TIER=["Kolay","Orta","Zor","Çok zor","Sonsuz"];
@@ -2544,31 +2548,32 @@ const MJ=(()=>{
     return{pos,W,H};
   }
   // komşuluklar: üstündekiler, solundakiler, sağındakiler
-  function adj(pos){return pos.map(([x,y,z])=>{const u=[],l=[],rr=[];pos.forEach(([a,b,c],j)=>{if(Math.abs(b-y)>=2)return;if(c===z+1&&Math.abs(a-x)<2)u.push(j);else if(c===z&&a===x-2)l.push(j);else if(c===z&&a===x+2)rr.push(j)});return[u,l,rr]})}
+  function adj(pos){return pos.map(([x,y,z])=>{const u=[],l=[],rr=[];pos.forEach(([a,b,c],j)=>{if(Math.abs(b-y)>=2)return;if(c===z+1&&Math.abs(a-x)<2)u.push(j);else if(c===z&&a===x-2)l.push(j);else if(c===z&&a===x+2)rr.push(j)});return[u,l,rr,0]}).map((t,i,all)=>{for(const j of t[0])all[j][3]++;return t})}
   const free=(A,al,i)=>{const t=A[i];for(const j of t[0])if(al[j])return false;let q=false;for(const j of t[1])if(al[j]){q=true;break}if(!q)return true;for(const j of t[2])if(al[j])return false;return true};
   const frees=(A,al)=>{const o=[];for(let i=0;i<al.length;i++)if(al[i]&&free(A,al,i))o.push(i);return o};
-  function pairs(A,al,F){const by={},o=[];for(const i of frees(A,al))(by[F[i]]=by[F[i]]||[]).push(i);for(const f in by){const v=by[f];for(let a=0;a<v.length;a++)for(let b=a+1;b<v.length;b++)o.push([v[a],v[b]])}return o}
-  // çözülebilir dağıtım: dolu tahtadan rastgele açık çiftler kaldırılır, her çifte aynı taş verilir
-  function deal(pos,A,al0,list,r,tries){
-    const n=al0.reduce((a,b)=>a+(b?1:0),0);
-    for(let t=0;t<tries;t++){
-      const al=al0.slice(),F=new Array(pos.length).fill(-1),L=mix(list.slice(),r);let left=n,ok=true;
-      while(left){const f=frees(A,al);if(f.length<2){ok=false;break}
-        const pick=()=>{let b=f[r.n(f.length)];if(t>4)for(let q=0;q<2;q++){const c=f[r.n(f.length)];if(pos[c][2]>pos[b][2])b=c}return b};
-        const a=pick();let b=pick(),g=0;while(b===a&&g++<20)b=pick();if(b===a)b=f.find(x=>x!==a);
-        F[a]=F[b]=L[left/2-1];al[a]=al[b]=0;left-=2}
-      if(ok)return F}
-    return null;
+  // dağıtım: tahta kurallara uygun bir sırayla boşaltılır; her taş ya yeni bir eş açar ya da tepside bekleyen eşi kapatır.
+  // o.m: çözüm sırasında tepside bekleyen en çok taş, o.po: yeni eş açma isteği, o.h: eşin sonradan açılan yerden gelme oranı (zorluk)
+  function deal(A,al0,tray,list,r,o){
+    const al=al0.slice(),F=new Array(al.length).fill(-1),L=mix(list.slice(),r),pend=tray.map(f=>({f,fr:new Set()})),order=[];
+    let left=al.reduce((a,b)=>a+b,0);
+    while(left){
+      const fr=frees(A,al),nx=pend.length<o.m?L.findIndex(f=>!pend.some(p=>p.f===f)):-1;let i;
+      if(nx>=0&&(!pend.length||r()<o.po)){i=fr[r.n(fr.length)];F[i]=L.splice(nx,1)[0];pend.push({f:F[i],fr:new Set(fr)})}
+      else{const k=r()<.6?0:r.n(pend.length),p=pend.splice(k,1)[0];if(!p)return null;let c=fr;if(r()<o.h){const q=fr.filter(x=>!p.fr.has(x));if(q.length)c=q}i=c[r.n(c.length)];F[i]=p.f}
+      al[i]=0;left--;order.push(i)}
+    return{F,order};
   }
-  // sıradan bir oyuncu gibi rastgele oynar; tahta temizlenirse true
-  function play(A,al0,F,r,cnt0){
-    const al=al0.slice(),cnt={};let left=0;al.forEach((v,i)=>{if(v){left++;cnt[F[i]]=(cnt[F[i]]||0)+1}});
-    while(left){const by={};for(const i of frees(A,al))(by[F[i]]=by[F[i]]||[]).push(i);
-      const ks=Object.keys(by).filter(f=>by[f].length>1);if(!ks.length)return false;
-      const f=ks.find(q=>by[q].length===cnt[q])||ks[r.n(ks.length)],v=mix(by[f],r);al[v[0]]=al[v[1]]=0;cnt[f]-=2;left-=2}
-    return true;
+  // ortalama oyuncu: önce tepsiyle eşleşeni, sonra açık çifti alır, yoksa altı en dolu açık taşı dener. Kalan taş sayısını döndürür (0 = kazandı)
+  function play(A,al0,F,tray0,r){
+    const al=al0.slice(),tray=tray0.slice();let left=al.reduce((a,b)=>a+b,0);const take=i=>{al[i]=0;left--;const k=tray.indexOf(F[i]);if(k>=0)tray.splice(k,1);else tray.push(F[i])};
+    while(left){if(tray.length>=CAP)return left;const fr=mix(frees(A,al),r),m=fr.find(i=>tray.includes(F[i]));if(m!==undefined){take(m);continue}
+      if(tray.length>=CAP-1)return left;
+      const seen={};let p=null;for(const i of fr){if(seen[F[i]]!==undefined){p=[seen[F[i]],i];break}seen[F[i]]=i}
+      if(p){take(p[0]);take(p[1]);continue}
+      let b=fr[0];for(const i of fr.slice(1,3))if(A[i][3]>A[b][3])b=i;take(b)}
+    return 0;
   }
-  const rate=(A,al,F,r,k)=>{let w=0;for(let i=0;i<k;i++)if(play(A,al,F,r))w++;return w/k};
+  const rate=(A,al,F,tray,r,k)=>{let w=0;for(let i=0;i<k;i++)if(!play(A,al,F,tray,r))w++;return w/k};
   // FACES: 0-8 doğa, 9-17 daire, 18-26 bambu, 27-35 sayı
   function faceList(c,n,r){
     const P=n/2;let dbl=Math.floor(P*c.four/2);if(P-dbl>36)dbl=P-36;const nf=P-dbl;
@@ -2579,32 +2584,29 @@ const MJ=(()=>{
   function build(lv){
     const c=cfg(lv),r=rng(lv*7919+20261);let best=null;
     for(let t=0;t<140;t++){const s=shape(lv,c,r,t>45);if(!s)continue;const d=Math.abs(s.pos.length-c.n);if(best&&d>=best.d)continue;
-      const A=adj(s.pos),al=new Array(s.pos.length).fill(1);if(!deal(s.pos,A,al,new Array(s.pos.length/2).fill(0),r,12))continue;
-      best={...s,A,al,d};if(d<=(t<20?0:6))break}
+      const A=adj(s.pos),al=new Array(s.pos.length).fill(1);      best={...s,A,al,d};if(d<=(t<20?0:6))break}
     if(!best){const pos=[];for(let y=0;y<6;y++)for(let x=0;x<6;x++)pos.push([x*2,y*2,0]);best={pos,W:6,H:6,A:adj(pos),al:new Array(36).fill(1)}}
-    const{pos,A,al}=best;let out=null;const M=c.tier===0?1:c.tier<3?8:12;
-    for(let t=0;t<M;t++){const F=deal(pos,A,al,faceList(c,pos.length,r),r,60);if(!F)continue;const w=M>1?rate(A,al,F,r,24):1,d=Math.abs(w-c.win)+(w?0:.5);if(!out||d<out.d)out={F,d,w}}
-    return{lv,W:best.W,H:best.H,L:Math.max(...pos.map(p=>p[2]))+1,tier:c.tier,win:out.w,T:pos.map((p,i)=>[p[0],p[1],p[2],out.F[i]])};
+    const{pos,A,al}=best;let out=null;const M=lv<3?1:c.tier<2?16:22;
+    for(let t=0;t<M;t++){const o=lv<3?{m:1,po:0,h:0}:{m:lv<6?2:3,po:.3+r()*.65,h:r()},d0=deal(A,al,[],faceList(c,pos.length,r),r,o);
+      const w=lv<3?1:rate(A,al,d0.F,[],r,24),d=Math.abs(w-c.win)+(w?0:.3);if(!out||d<out.d)out={F:d0.F,order:d0.order,d,w}}
+    return{lv,W:best.W,H:best.H,L:Math.max(...pos.map(p=>p[2]))+1,tier:c.tier,win:out.w,order:out.order,T:pos.map((p,i)=>[p[0],p[1],p[2],out.F[i]])};
   }
-  // karıştır: kalan taşlar aynı yerlere, yine çözülebilir şekilde dağıtılır. Olmuyorsa (ör. üst üste 2 taş kaldıysa) tek kata yayılır.
-  function shuffle(T,al,W,r){
-    const ids=[];al.forEach((v,i)=>{if(v)ids.push(i)});const A=adj(T),cnt={};ids.forEach(i=>cnt[T[i][3]]=(cnt[T[i][3]]||0)+1);
-    const list=[];for(const f in cnt)for(let q=0;q<cnt[f]/2;q++)list.push(+f);
-    let F=null,bw=-1;for(let t=0;t<6;t++){const G=deal(T,A,al,list,r,40);if(!G)break;const w=rate(A,al,G,r,10);if(w>bw){bw=w;F=G}}
-    if(F){ids.forEach(i=>T[i][3]=F[i]);return true}
-    const L=mix(list.concat(list),r),cols=Math.max(2,Math.min(W,Math.ceil(Math.sqrt(ids.length*1.2)))),rows=Math.ceil(ids.length/cols);
-    // yan yana dizili tek katta uçlar hep açıktır; çözülebilir dağıtım yine deal ile
-    ids.forEach((i,q)=>{const rw=Math.floor(q/cols),len=Math.min(cols,ids.length-rw*cols);T[i]=[W-len+(q%cols)*2,rw*2,0,L[q]]});
-    const A2=adj(T.map((t,i)=>al[i]?t:[999+i*9,0,0,0])),G=deal(T,A2,al,list,r,80);if(G)ids.forEach(i=>T[i][3]=G[i]);
-    return true;
+  // karıştır: tepsi aynı kalır, tahtadaki taşlar yine çözülebilir şekilde yeniden dağıtılır (denenenlerin en rahatı seçilir)
+  function shuffle(T,al,tray,r){
+    const A=adj(T),cnt={};al.forEach((v,i)=>{if(v)cnt[T[i][3]]=(cnt[T[i][3]]||0)+1});const list=[];
+    for(const f in cnt)for(let q=0;q<((cnt[f]-(tray.includes(+f)?1:0))/2);q++)list.push(+f);
+    let b=null,bw=-1;for(let t=0;t<10;t++){const d=deal(A,al,tray,list,r,{m:Math.max(2,tray.length),po:.4,h:.2});if(!d)continue;const w=rate(A,al,d.F,tray,r,10);if(w>bw){bw=w;b=d}}
+    if(b)al.forEach((v,i)=>{if(v)T[i][3]=b.F[i]});return b;
   }
-  // ipucu: açık çiftler içinde bölümü bitirmeye en yakın olanı
-  function hint(T,al,r){
-    const A=adj(T),F=T.map(t=>t[3]),P=pairs(A,al,F);if(!P.length)return null;let b=null,bw=-1;
-    mix(P,r);for(const p of P.slice(0,24)){const a=al.slice();a[p[0]]=a[p[1]]=0;const w=rate(A,a,F,r,10);if(w>bw){bw=w;b=p}if(w===1)break}
+  // ipucu: bölümü bitirme ihtimali en yüksek hamle; eşi de açıktaysa ikisini birden gösterir
+  function hint(T,al,tray,r){
+    const A=adj(T),F=T.map(t=>t[3]),fr=mix(frees(A,al),r),done=new Set();let b=null,bs=-1;
+    for(const i of fr){if(done.has(F[i]))continue;const k=tray.indexOf(F[i]),two=k<0?fr.find(j=>j!==i&&F[j]===F[i]):undefined;if(k>=0||two!==undefined)done.add(F[i]);
+      if(k<0&&tray.length>=CAP-1)continue;const a=al.slice(),t=tray.slice();a[i]=0;if(k>=0)t.splice(k,1);else if(two!==undefined)a[two]=0;else t.push(F[i]);
+      let w=0;for(let q=0;q<10;q++)w+=1000-play(A,a,F,t,r)*3+(play(A,a,F,t,r)?0:600);if(k>=0)w+=300;if(w>bs){bs=w;b=two!==undefined?[i,two]:[i]}}
     return b;
   }
-  return{rng,cfg,build,adj,free,frees,pairs,shuffle,hint,play,rate,TIER};
+  return{rng,cfg,build,adj,free,frees,shuffle,hint,play,rate,TIER,CAP};
 })();
 // taş yüzleri: 9 doğa + 9 daire + 9 bambu + 9 sayı (hepsi çizim, dış dosya yok)
 const MJN=["yonca","palamut","güneş","ay","yıldız","çiçek","kalp","mantar","kar tanesi",...[1,2,3,4,5,6,7,8,9].map(n=>n+" daire"),...[1,2,3,4,5,6,7,8,9].map(n=>n+" bambu"),...[1,2,3,4,5,6,7,8,9].map(n=>n+" sayı")];
@@ -2631,56 +2633,67 @@ const MJF=(()=>{
 })();
 function runMahjong(){
   const open0=()=>store.get("mj-lv",1),addH=k=>{const h=store.get("mj-help",{});h[k]=(h[k]||0)+1;store.set("mj-help",h)};
-  const ui=screen("Mahjong",[["Bölüm","mjL",open0()],["Kalan taş","mjK",0],["Açık eş","mjP",0]]);
+  const ui=screen("Mahjong",[["Bölüm","mjL",open0()],["Kalan taş","mjK",0]]);
   const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let lv,P,T,al,A,hist,sel=-1,used,over=false,alive=true,els=[],r=MJ.rng(Date.now()),nt=null,adT=0;
-  ui.area.innerHTML=`<div class="mjw"><div class="mjbar"><button id="mjS">📋 Bölümler</button><div class="mjpr"><i id="mjI"></i><b id="mjT"></b></div><button id="mjR" aria-label="Baştan başla">🔄 Baştan</button></div><div class="mjb" id="mjB"></div><div class="mjh"><button data-h="h"><i>💡</i>İpucu <span class="adtag">reklam</span></button><button data-h="u"><i>↩️</i>Geri al <span class="adtag">reklam</span></button><button data-h="s"><i>🔀</i>Karıştır <span class="adtag">reklam</span></button></div></div>
+  let lv,P,T,al,A,hist,tray=[],used,over=false,alive=true,els=[],r=MJ.rng(Date.now()),nt=null,adT=0;
+  ui.area.innerHTML=`<div class="mjw"><div class="mjbar"><button id="mjS">📋 Bölüm <span id="mjN"></span></button><div class="mjpr"><i id="mjI"></i><b id="mjT"></b></div><button id="mjR" aria-label="Baştan başla">🔄 Baştan</button></div><div class="mjb" id="mjB"><div class="mjy" id="mjY">${"<i></i>".repeat(MJ.CAP)}</div></div><div class="mjh"><button data-h="h"><i>💡</i>İpucu <span class="adtag">reklam</span></button><button data-h="u"><i>↩️</i>Geri al <span class="adtag">reklam</span></button><button data-h="s"><i>🔀</i>Karıştır <span class="adtag">reklam</span></button></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${MJF.map((s,i)=>`<symbol id="mjf${i}" viewBox="0 0 40 52">${s}</symbol>`).join("")}</defs></svg>`;
   const q=s=>ui.area.querySelector(s),Bd=q("#mjB");
   const say=(t,ms,up)=>{let n=Bd.querySelector(".mjn");if(!n){n=document.createElement("div");n.className="mjn";Bd.appendChild(n)}n.textContent=t;n.classList.toggle("up",!!up);n.classList.add("on");clearTimeout(nt);nt=setTimeout(()=>n.classList.remove("on"),ms||2600)};
   // süre: ekran kapalıyken ve reklamdayken durur
   const run=()=>{if(!over&&!ui.clk.run){ui.clk.t0=Date.now();ui.clk.run=true}},halt=()=>ui.clk.stop();
-  const left=()=>al.reduce((a,b)=>a+b,0),F=()=>T.map(t=>t[3]);
-  function save(){if(over||!left()){store.set("mj-cur",null);return}store.set("mj-cur",{lv,W:P.W,H:P.H,L:P.L,tier:P.tier,n0:P.n0,T:T.flat(),al:al.join(""),hist,used,sec:ui.clk.sec()})}
-  // tahtayı ekrana sığdır
-  let tw=40,th=52,dp=5;
-  function fit(){if(!T||!Bd.isConnected)return;
-    const top=Bd.getBoundingClientRect().top+S.scrollTop,hh=q(".mjh").offsetHeight,ah=Math.max(210,S.clientHeight-top-hh-32),aw=Bd.clientWidth-12,k=.13*(P.L);
-    tw=Math.max(26,Math.min(58,aw/(P.W+k),ah/((P.H+.1)*1.28+k)));th=tw*1.28;dp=Math.max(3,tw*.13);
-    const w=P.W*tw+P.L*dp,h=P.H*th+P.L*dp;Bd.style.height=Math.max(ah,h+10)+"px";
-    const ox=(Bd.clientWidth-w)/2+(P.L-1)*dp,oy=(Math.max(ah,h+10)-h)/2+(P.L-1)*dp;
+  const left=()=>al.reduce((a,b)=>a+b,0),TF=()=>tray.map(i=>T[i][3]);
+  function save(){if(over||!left()&&!tray.length){store.set("mj-cur",null);return}store.set("mj-cur",{v:2,lv,W:P.W,H:P.H,L:P.L,tier:P.tier,n0:P.n0,T:T.flat(),al:al.join(""),tray,hist,used,sec:ui.clk.sec()})}
+  // tahtayı ekrana sığdır; tepsi tahtanın üst kısmında
+  let tw=40,th=52,dp=5,ox=0,oy=0,sw=44,sy=8,sx=0;
+  const Y=q("#mjY"),slot=k=>[sx+k*(sw+6)+3,sy+4];
+  function place(i,e,k){// k>=0: tepside k. yuva, yoksa tahtadaki yeri
+    if(k>=0){const[x,y]=slot(k);e.style.left=x+"px";e.style.top=y+"px";e.style.setProperty("--w",sw-6+"px");e.style.setProperty("--h",(sw-6)*1.28+"px");e.style.setProperty("--d","3px");e.style.zIndex=90000+k}
+    else{const t=T[i];e.style.left=ox+t[0]*tw/2-t[2]*dp+"px";e.style.top=oy+t[1]*th/2-t[2]*dp+"px";["--w","--h","--d"].forEach(v=>e.style.removeProperty(v));e.style.zIndex=t[2]*1000+t[1]*20+t[0]+1}}
+  function fit(){if(!T||!Bd.isConnected)return;Bd.classList.add("nt");
+    const low=S.clientHeight<600;sw=low?40:50;const ty=Math.round((sw-6)*1.28+8)+sy*2;// tepsi yüksekliği
+    const top=Bd.getBoundingClientRect().top+S.scrollTop,hh=q(".mjh").offsetHeight,all=Math.max(280,S.clientHeight-top-hh-32),ah=all-ty,aw=Bd.clientWidth-12,k=.13*P.L;
+    tw=Math.max(26,Math.min(58,aw/(P.W+k),(ah-6)/((P.H+.1)*1.28+k)));th=tw*1.28;dp=Math.max(3,tw*.13);
+    const w=P.W*tw+P.L*dp,h=P.H*th+P.L*dp,H=Math.max(all,ty+h+10);Bd.style.height=H+"px";
+    ox=(Bd.clientWidth-w)/2+(P.L-1)*dp;oy=ty+(H-ty-h)/2-3+(P.L-1)*dp;sx=(Bd.clientWidth-(sw*MJ.CAP+6*(MJ.CAP-1)))/2;
     Bd.style.setProperty("--w",tw-1.5+"px");Bd.style.setProperty("--h",th-1.5+"px");Bd.style.setProperty("--d",dp+"px");
-    T.forEach((t,i)=>{const e=els[i];if(e){e.style.left=ox+t[0]*tw/2-t[2]*dp+"px";e.style.top=oy+t[1]*th/2-t[2]*dp+"px"}})}
-  function mk(i,cls){const t=T[i],e=document.createElement("div");e.className="mjt"+(cls||"");e.dataset.i=i;e.setAttribute("role","button");e.setAttribute("aria-label",MJN[t[3]]);e.style.zIndex=t[2]*1000+t[1]*20+t[0]+1;e.innerHTML=`<svg viewBox="0 0 40 52"><use href="#mjf${t[3]}"/></svg>`;els[i]=e;Bd.appendChild(e);return e}
-  function draw(cls){A=MJ.adj(T);Bd.querySelectorAll(".mjt").forEach(e=>e.remove());els=[];al.forEach((v,i)=>{if(v){const e=mk(i,cls);if(cls&&!RM)e.style.animationDelay=(T[i][2]*90+T[i][1]*14)+"ms"}});fit();upd()}
-  function upd(){const n=left();ui.set("mjL",lv);ui.set("mjK",n);ui.set("mjP",MJ.pairs(A,al,F()).length);const p=Math.round((1-n/P.n0)*100);q("#mjI").style.width=p+"%";q("#mjT").textContent=`${MJ.TIER[P.tier]} · %${p}`;
-    els.forEach((e,i)=>{if(e&&al[i]){e.classList.toggle("lk",!MJ.free(A,al,i));e.classList.toggle("sel",i===sel)}});q("[data-h=u]").classList.toggle("off",!hist.length)}
-  const unhint=()=>els.forEach(e=>e&&e.classList.remove("hi"));
-  function pop(i){const e=els[i];els[i]=null;if(!e)return;e.classList.remove("hi","sel","lk");e.classList.add("go");setTimeout(()=>e.remove(),RM?0:380)}
+    Y.style.cssText=`left:${sx-8}px;top:${sy-4}px;gap:6px;padding:4px 8px`;[...Y.children].forEach(e=>e.style.cssText=`width:${sw}px;height:${(sw-6)*1.28+8}px`);
+    els.forEach((e,i)=>e&&place(i,e,tray.indexOf(i)));void Bd.offsetWidth;Bd.classList.remove("nt")}
+  function mk(i,cls){const t=T[i],e=document.createElement("div");e.className="mjt"+(cls||"");e.dataset.i=i;e.setAttribute("role","button");e.setAttribute("aria-label",MJN[t[3]]);e.innerHTML=`<svg viewBox="0 0 40 52"><use href="#mjf${t[3]}"/></svg>`;els[i]=e;Bd.appendChild(e);return e}
+  function draw(cls){A=MJ.adj(T);Bd.querySelectorAll(".mjt").forEach(e=>e.remove());els=[];al.forEach((v,i)=>{if(v){const e=mk(i,cls);if(cls&&!RM)e.style.animationDelay=(T[i][2]*90+T[i][1]*14)+"ms"}});tray.forEach(i=>mk(i));fit();upd()}
+  function upd(){const n=left()+tray.length;ui.set("mjL",lv);ui.set("mjK",n);q("#mjN").textContent=lv;const p=Math.round((1-n/P.n0)*100);q("#mjI").style.width=p+"%";q("#mjT").textContent=`${MJ.TIER[P.tier]} · ${n} taş kaldı`;
+    els.forEach((e,i)=>{if(e&&al[i])e.classList.toggle("lk",!MJ.free(A,al,i))});tray.forEach(i=>els[i]&&els[i].classList.remove("lk"));
+    Y.classList.toggle("warn",tray.length===MJ.CAP-1);Y.classList.toggle("full",tray.length>=MJ.CAP);q("[data-h=u]").classList.toggle("off",!hist.length)}
+  const unhint=()=>els.forEach(e=>e&&e.classList.remove("hi")),settle=()=>tray.forEach((i,k)=>els[i]&&place(i,els[i],k));
+  const FLY=RM?0:230;
   function tap(i){
-    if(over||!al[i])return;run();
+    if(over||!al[i])return;if(tray.length>=MJ.CAP){jam(0);return}run();
     if(!MJ.free(A,al,i)){SND.fx("bad");const e=els[i];e.classList.remove("no");void e.offsetWidth;e.classList.add("no");say(A[i][0].some(j=>al[j])?"Bu taşın üstünde başka taş var.":"Bu taşın iki yanı da dolu.");return}
-    if(sel===i){sel=-1;SND.fx("del");upd();return}
-    if(sel<0||T[sel][3]!==T[i][3]){sel=i;SND.fx("tap");upd();return}
-    const a=sel;sel=-1;unhint();al[a]=al[i]=0;hist.push([a,i]);SND.fx("merge",16);try{navigator.vibrate&&navigator.vibrate(12)}catch{}pop(a);pop(i);upd();
-    if(!left()){win();return}save();stuck()}
+    unhint();hist.push([i,...tray]);al[i]=0;const e=els[i],k=tray.findIndex(j=>T[j][3]===T[i][3]);e.classList.remove("in","no");e.style.animationDelay="";
+    place(i,e,tray.length);
+    if(k>=0){// eşi tepside: ikisi birlikte yok olur
+      const j=tray.splice(k,1)[0],f=els[j];els[i]=els[j]=null;SND.fx("tap");
+      setTimeout(()=>{if(!alive)return;SND.fx("merge",16);try{navigator.vibrate&&navigator.vibrate(12)}catch{}[e,f].forEach(x=>x&&x.classList.add("go"));setTimeout(()=>[e,f].forEach(x=>x&&x.remove()),RM?0:380);settle()},FLY)}
+    else{tray.push(i);SND.fx("place")}
+    upd();if(!left()&&!tray.length){win();return}save();if(tray.length>=MJ.CAP)jam(FLY+450)}
   Bd.addEventListener("pointerdown",e=>{const t=e.target.closest(".mjt");if(t&&!t.classList.contains("go")){e.preventDefault();tap(+t.dataset.i)}});
   // iPhone'da tahtada kaydırma/yakınlaştırma olmasın
   Bd.addEventListener("touchmove",e=>{if(Bd.offsetTop+Bd.offsetHeight<=S.clientHeight+S.scrollTop+4||e.touches.length>1)e.preventDefault()},{passive:false});
-  function stuck(){
-    if(over||!left()||MJ.pairs(A,al,F()).length)return false;halt();const L0=T;
-    setTimeout(()=>{if(!alive||over||T!==L0||MJ.pairs(A,al,F()).length||S.querySelector(".adov")||!Bd.isConnected)return;
-      adOffer({name:"mahjong-devam",title:"Hamle kalmadı!",text:`Açıkta eşleşen taş yok. Taşları karıştırıp kaldığın yerden devam edebilirsin (${left()} taş kaldı).`,yes:"Reklam izle, karıştır",no:"Hayır, bitir",
-        onYes(){if(alive&&T===L0)doShuffle()},onNo(){if(alive&&T===L0)lose()}})},700);return true}
-  function lose(){SND.fx("lose");loseScreen({title:"HAMLE KALMADI!",sub:`${lv}. bölüm · ${left()} taş kaldı`,btn:"TEKRAR DENE",again:()=>start(lv)})}
-  function doShuffle(){MJ.shuffle(T,al,P.W,r);used.s++;addH("s");hist=[];sel=-1;SND.fx("chime");draw(" in");say("Taşlar karıştırıldı!");save();run()}
+  // tepsi doldu: ya reklamla tepsi boşaltılır ya da bölüm biter
+  function jam(ms){
+    if(over||tray.length<MJ.CAP)return;halt();const L0=T;
+    setTimeout(()=>{if(!alive||over||T!==L0||tray.length<MJ.CAP||S.querySelector(".adov,.lose")||!Bd.isConnected)return;SND.fx("bad");
+      adOffer({name:"mahjong-devam",title:"Tepsi doldu!",text:`4 farklı taş birikti, yer kalmadı. Tepsideki taşları tahtaya geri koyup karıştırarak devam edebilirsin (${left()+tray.length} taş kaldı).`,yes:"Reklam izle, tepsiyi boşalt",no:"Hayır, bitir",
+        onYes(){if(alive&&T===L0)doShuffle(true)},onNo(){if(alive&&T===L0)lose()}})},ms)}
+  function lose(){SND.fx("lose");loseScreen({title:"TEPSİ DOLDU!",sub:`${lv}. bölüm · ${left()+tray.length} taş kaldı`,btn:"TEKRAR DENE",again:()=>start(lv)})}
+  function doShuffle(all){if(all){tray.forEach(i=>al[i]=1);tray=[]}MJ.shuffle(T,al,TF(),r);used.s++;addH("s");hist=[];SND.fx("chime");draw(" in");say(all?"Tepsi boşaldı, taşlar karıştı!":"Taşlar karıştırıldı!");save();run()}
   const HELP={
-    h(){const p=MJ.hint(T,al,r);if(!p){stuck();return}used.h++;addH("h");unhint();sel=-1;upd();p.forEach(i=>els[i].classList.add("hi"));SND.fx("good");say("Parlayan iki taş eş!");save()},
-    u(){const p=hist.pop();if(!p)return;used.u++;addH("u");unhint();sel=-1;p.forEach(i=>{al[i]=1;mk(i," in")});SND.fx("del");fit();upd();save()},
-    s(){doShuffle()}};
-  q(".mjh").onclick=e=>{const b=e.target.closest("[data-h]");if(!b||over||S.querySelector(".adov"))return;const k=b.dataset.h;
+    h(){const p=MJ.hint(T,al,TF(),r);if(!p)return;used.h++;addH("h");unhint();p.forEach(i=>els[i].classList.add("hi"));SND.fx("good");say(p.length>1?"Parlayan iki taş eş, ikisini de al!":TF().includes(T[p[0]][3])?"Parlayan taşın eşi tepside, al!":"Sıradaki en iyi hamle: parlayan taş.",3500);save()},
+    u(){const p=hist.pop();if(!p)return;used.u++;addH("u");unhint();const[i,...t]=p;al[i]=1;tray=t;[i,...t].forEach(j=>{if(!els[j])mk(j," in");place(j,els[j],tray.indexOf(j))});SND.fx("del");upd();save()},
+    s(){doShuffle(false)}};
+  q(".mjh").onclick=e=>{const b=e.target.closest("[data-h]");if(!b||over||S.querySelector(".adov"))return;const k=b.dataset.h,full=tray.length>=MJ.CAP;
     if(k==="u"&&!hist.length){say("Geri alınacak hamle yok.");return}
-    if(k==="h"&&!MJ.pairs(A,al,F()).length){stuck();return}
+    if(k!=="u"&&full){jam(0);return}
     if(Date.now()-adT<1500)return;adT=Date.now();SND.fx("tap");
     const T0=T,h0=hist.length;halt();rewardAd("mahjong-"+{h:"ipucu",u:"geri-al",s:"karistir"}[k],()=>{if(!alive||over||T!==T0||hist.length!==h0)return;run();HELP[k]()},()=>{if(alive&&!over)run()})};
   function win(){
@@ -2692,28 +2705,28 @@ function runMahjong(){
       const d=document.createElement("div");d.className="lwin mjwin";
       d.innerHTML=`<div class="lbx"><div class="bigcup">🀄</div><h1>${lv}. BÖLÜM TAMAM!</h1><div class="mjst"><div><small>Süre</small>${mmss(s)}</div><div><small>En iyi</small>${mmss(best[lv])}</div><div><small>${first?"Puan":"Yardım"}</small>${first?"+"+pt:hl}</div></div>${nb&&old?`<div class="val">⏱ Yeni en iyi süre!</div>`:""}<button class="btn adyes" data-n>▶ ${lv+1}. bölüme geç</button><button class="btn ghost" data-a style="margin-top:10px">🔄 Bu bölümü tekrar oyna</button></div>`;
       S.appendChild(d);
-      d.onclick=e=>{const n=e.target.closest("[data-n]"),a=e.target.closest("[data-a]");if(!n&&!a)return;d.remove();SND.fx("tap");const to=n?lv+1:lv;levelAd("mahjong-bolum",()=>{if(alive)start(to)})}},RM?100:520)}
+      d.onclick=e=>{const n=e.target.closest("[data-n]"),a=e.target.closest("[data-a]");if(!n&&!a)return;d.remove();SND.fx("tap");const to=n?lv+1:lv;levelAd("mahjong-bolum",()=>{if(alive)start(to)})}},RM?100:760)}
   // bölüm seçme: kilitli bölümler açılmaz
   function picker(){
     const o=open0(),best=store.get("mj-best",{}),end=Math.max(100,Math.ceil((o+10)/10)*10),h=store.get("mj-help",{}),m=document.createElement("div");m.className="lbm";
     const sec=[[1,10],[11,25],[26,50],[51,100],[101,end]].filter(x=>x[0]<=x[1]);
-    m.innerHTML=`<div class="lbk mjpk"><h3>🀄 Bölümler</h3><div class="lbs">Tamamlanan: ${Object.keys(best).length} · Oynanan: ${store.get("mj-games",0)} · Yardım: ${(h.h||0)+(h.u||0)+(h.s||0)}</div><div class="mjsc">${sec.map(([a,b],k)=>`<h4>${MJ.TIER[k]}</h4><div class="mjg">${Array.from({length:b-a+1},(_,i)=>{const n=a+i,lk=n>o;return `<button ${lk?"disabled":`data-l="${n}"`} class="${best[n]?"ok":""}${n===o?" now":""}${n===lv?" cur":""}">${lk?"🔒":n}<small>${best[n]?mmss(best[n]):lk?n:n===o?"sırada":""}</small></button>`}).join("")}</div>`).join("")}</div><div class="lbb"><button class="btn ghost" data-x>Kapat</button></div></div>`;
+    m.innerHTML=`<div class="lbk mjpk"><h3>🀄 Bölümler</h3><div class="lbs">Tamamlanan: ${Object.keys(best).length} · Oynanan: ${store.get("mj-games",0)} · Yardım: ${(h.h||0)+(h.u||0)+(h.s||0)}</div><div class="mjsc">${sec.map(([a,b],k)=>`<h4>${MJ.TIER[k]}</h4><div class="mjg">${Array.from({length:b-a+1},(_,i)=>{const n=a+i,lk=n>o;return `<button ${lk?"disabled":`data-l="${n}"`} class="${best[n]?"ok":""}${n===o?" now":""}${n===lv?" cur":""}">${lk?"🔒":n}<small>${best[n]?mmss(best[n]):lk?n:n===o?"sırada":""}</small></button>`}).join("")}</div>`).join("")}</div><div class="lbb"><button class="btn adyes" data-lb>🏆 Liderler</button><button class="btn ghost" data-x>Kapat</button></div></div>`;
     S.appendChild(m);halt();const c=m.querySelector(".now"),sc=m.querySelector(".mjsc");if(c)sc.scrollTop=c.offsetTop-sc.offsetTop-120;
-    m.onclick=e=>{const b=e.target.closest("[data-l]");if(b){m.remove();SND.fx("tap");if(+b.dataset.l===lv&&!over)run();else start(+b.dataset.l)}else if(e.target===m||e.target.closest("[data-x]")){m.remove();run()}}}
+    m.onclick=e=>{if(e.target.closest("[data-lb]")){m.remove();run();LB.show("mj");return}const b=e.target.closest("[data-l]");if(b){m.remove();SND.fx("tap");if(+b.dataset.l===lv&&!over)run();else start(+b.dataset.l)}else if(e.target===m||e.target.closest("[data-x]")){m.remove();run()}}}
   q("#mjS").onclick=()=>{SND.fx("tap");picker()};
   let rt=0;q("#mjR").onclick=()=>{if(over)return;SND.fx("tap");if(Date.now()-rt<3500||!hist.length)start(lv);else{rt=Date.now();say("Baştan başlamak için bir kez daha bas.",3300)}};
-  function set(n,b,d){lv=n;P=b;T=d.T;al=d.al;hist=d.hist;used=d.used;sel=-1;over=false;S.querySelectorAll(".mjwin,.lose").forEach(x=>x.remove());ui.clk.acc=d.sec*1000;ui.clk.t0=Date.now();ui.clk.run=true;ui.clk.draw();draw(" in")}
-  function start(n){const b=MJ.build(n);b.n0=b.T.length;store.set("mj-games",store.get("mj-games",0)+1);set(n,b,{T:b.T,al:b.T.map(()=>1),hist:[],used:{h:0,u:0,s:0},sec:0});save();
-    if(n===1&&open0()===1)say("Aynı iki taşa dokun. Üstü açık, bir yanı boş taşlar seçilir.",6000,true)}
+  function set(n,b,d){lv=n;P=b;T=d.T;al=d.al;hist=d.hist;used=d.used;tray=d.tray;over=false;S.querySelectorAll(".mjwin,.lose").forEach(x=>x.remove());ui.clk.acc=d.sec*1000;ui.clk.t0=Date.now();ui.clk.run=true;ui.clk.draw();draw(" in")}
+  function start(n){const b=MJ.build(n);b.n0=b.T.length;store.set("mj-games",store.get("mj-games",0)+1);set(n,b,{T:b.T,al:b.T.map(()=>1),hist:[],tray:[],used:{h:0,u:0,s:0},sec:0});save();
+    if(n===1&&open0()===1)say("Taşa dokun, tepsiye çıksın. Aynı iki taş buluşunca yok olur. 4 farklı taş birikirse tıkanır!",9000,true)}
   const onVis=()=>{if(document.hidden){halt();if(!over)save()}else if(!S.querySelector(".adov,.lbm"))run()};document.addEventListener("visibilitychange",onVis);
   const onFit=()=>fit();addEventListener("resize",onFit);
   const iv=setInterval(()=>{if(Bd.isConnected&&ui.clk.run&&!document.hidden)ui.clk.draw()},1000);
-  pauseH=()=>{halt();if(!over)save()};resumeH=()=>{pauseH=()=>{halt();if(!over)save()};run();fit();if(!over)stuck()};
+  pauseH=()=>{halt();if(!over)save()};resumeH=()=>{pauseH=()=>{halt();if(!over)save()};run();fit();if(!over)jam(300)};
   stop=()=>{alive=false;halt();clearInterval(iv);clearTimeout(nt);document.removeEventListener("visibilitychange",onVis);removeEventListener("resize",onFit)};
   // yarım kalan bölüm aynen açılır (taşların yeri, süre, geri alma geçmişi)
   const c=store.get("mj-cur",null);
-  if(c&&c.lv<=open0()&&Array.isArray(c.T)&&c.T.length===4*(c.al||"").length&&/1/.test(c.al)){const TT=[];for(let i=0;i<c.T.length;i+=4)TT.push(c.T.slice(i,i+4));
-    set(c.lv,{W:c.W,H:c.H,L:c.L,tier:c.tier,n0:c.n0},{T:TT,al:[...c.al].map(Number),hist:c.hist||[],used:c.used||{h:0,u:0,s:0},sec:c.sec||0});stuck()}
+  if(c&&c.v===2&&c.lv<=open0()&&Array.isArray(c.T)&&c.T.length===4*(c.al||"").length&&(/1/.test(c.al)||(c.tray||[]).length)){const TT=[];for(let i=0;i<c.T.length;i+=4)TT.push(c.T.slice(i,i+4));
+    set(c.lv,{W:c.W,H:c.H,L:c.L,tier:c.tier,n0:c.n0},{T:TT,al:[...c.al].map(Number),hist:c.hist||[],tray:c.tray||[],used:c.used||{h:0,u:0,s:0},sec:c.sec||0});jam(600)}
   else start(open0());
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>alive&&fit());
 }
