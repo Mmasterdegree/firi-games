@@ -367,13 +367,11 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 /* mahjong */
-#solo:has(.mjw){padding-bottom:6px}#solo:has(.mjw) .volhint{display:none}#solo:has(.mjw) .top{padding:8px 12px;gap:6px}#solo:has(.mjw) .top h2{font-size:19px}#solo:has(.mjw) .ldr{padding:5px 12px;margin-bottom:6px;font-size:14px}#solo:has(.mjw) .top .btn.mini{min-height:36px;padding:4px 12px}#solo:has(.mjw) .sndrow{width:auto;flex:none;margin:0}#solo:has(.mjw) .sndrow button{width:40px;min-height:36px;overflow:hidden;white-space:nowrap;text-align:left;padding:4px 0 4px 10px;border-right:10px solid #fff;display:block}@media(max-height:600px){#solo:has(.mjw) .ldr{display:none}.mjh button{min-height:46px}.mjh .adtag{margin-top:0}.mjbar button{min-height:32px}}#solo:has(.mjw) .stat{display:none;margin-bottom:6px;gap:6px;padding:0 12px}#solo:has(.mjw) .stat div{padding:4px 6px;font-size:16px;display:flex;gap:6px;justify-content:center;align-items:baseline}#solo:has(.mjw) .area{padding:0 8px}#solo:has(.mjw) .ctl{display:none}
+#solo:has(.mjw){padding-bottom:6px}#solo:has(.mjw) .volhint{display:none}#solo:has(.mjw) .top{padding:8px 12px;gap:6px}#solo:has(.mjw) .top h2{font-size:19px}#solo:has(.mjw) .ldr{padding:3px 12px;margin-bottom:6px;font-size:14px}#solo:has(.mjw) .top .btn.mini{min-height:36px;padding:4px 12px}#solo:has(.mjw) .sndrow{width:auto;flex:none;margin:0}#solo:has(.mjw) .sndrow button{width:40px;min-height:36px;overflow:hidden;white-space:nowrap;text-align:left;padding:4px 0 4px 10px;border-right:10px solid #fff;display:block}@media(max-height:600px){#solo:has(.mjw) .ldr{display:none}.mjh button{min-height:46px}.mjh .adtag{margin-top:0}#solo:has(.mjw) .stat div{font-size:17px}}#solo:has(.mjw) .clk{display:none}#solo:has(.mjw) .stat{margin-bottom:6px;gap:6px;padding:0 8px}#solo:has(.mjw) .stat div{padding:4px 2px 5px;font-size:20px;line-height:1.15;font-weight:900;white-space:nowrap}#solo:has(.mjw) .stat small{font-size:12px;font-weight:700}#solo .mjlv{cursor:pointer;box-shadow:inset 0 0 0 2px #ffd23f}#solo .mjre{background:#fff;font-size:16px;width:40px;padding:4px 0!important;box-shadow:none}#solo:has(.mjw) .top{flex-wrap:nowrap}#solo:has(.mjw) .top h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#solo:has(.mjw) .area{padding:0 8px}#solo:has(.mjw) .ctl{display:none}
 .mjw{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.mjbar{display:flex;gap:6px;align-items:center;margin:0 4px 6px}
-.mjbar button{min-height:36px;padding:4px 10px;font-size:13px;font-weight:800;border-radius:11px;background:#ffffff26;color:#fff;white-space:nowrap}
-.mjpr{flex:1;position:relative;height:24px;border-radius:99px;background:var(--bg2);overflow:hidden;min-width:80px}
+.mjpr{position:relative;height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:0 4px 6px}
 .mjpr i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3ddc97,#29c7e0);border-radius:99px;transition:width .3s}
-.mjpr b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#fff;text-shadow:0 1px 2px #0008;white-space:nowrap}
 .mjb{position:relative;isolation:isolate;z-index:0;border-radius:22px;touch-action:none;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3fb3a0,#1c7d86 60%,#155f73);box-shadow:inset 0 0 0 3px #ffffff22,inset 0 0 40px #0004}
 .mjt{position:absolute;width:var(--w);height:var(--h);box-sizing:border-box;border-radius:calc(var(--w)*.17);background:linear-gradient(160deg,#fffef8,#f6ecd4);border:1px solid #cdbb93;box-shadow:1px 1px 0 #e2d2aa,calc(var(--d)*.5) calc(var(--d)*.5) 0 #d9c69a,calc(var(--d)*.55) calc(var(--d)*.6) 0 #2f9c6d,var(--d) var(--d) 0 #217a54,calc(var(--d)*1.3) calc(var(--d)*1.6) 5px #0005;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:left .23s cubic-bezier(.3,.8,.4,1),top .23s cubic-bezier(.3,.8,.4,1),width .23s,height .23s}.mjb.nt .mjt{transition:none}
 .mjt svg{width:84%;height:88%;pointer-events:none;display:block}
@@ -395,7 +393,13 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .mjst{display:flex;gap:8px;margin:10px 0 14px}.mjst div{flex:1;background:#ffffff1f;border-radius:14px;padding:8px 4px;font-size:21px;font-weight:900}.mjst small{display:block;font-size:12px;font-weight:700;color:#d9defc}
 .mjsc{max-height:56vh;overflow:auto;-webkit-overflow-scrolling:touch}.mjpk h4{margin:10px 2px 6px;color:#ffd23f;text-align:left}
 .mjg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.mjg button{min-height:50px;padding:4px 2px;border-radius:13px;background:#ffffff26;color:#fff;font-weight:900;font-size:17px;line-height:1.1}.mjg button small{display:block;font-size:11px;font-weight:700;opacity:.85}.mjg button.ok{background:#3ddc97;color:#0b2a1c}.mjg button.now{background:#ffd23f;color:#3a2400}.mjg button.cur{outline:3px solid #fff}.mjg button:disabled{opacity:.4}
-@media (prefers-reduced-motion:reduce){.mjt.in,.mjt.go,.mjt.hi,.mjt.no{animation:none}.mjt.go{opacity:0}}
+/* yeni oyun etiketi */
+#solo .game{position:relative}#solo .game.isnew{box-shadow:0 0 0 4px #ffd23f,0 6px 0 #0003}
+.newb{display:inline-block;background:linear-gradient(90deg,#ff3b5c,#ff8a1f);color:#fff!important;font-weight:900!important;font-size:12px!important;letter-spacing:.06em;border-radius:99px;padding:4px 11px;box-shadow:0 3px 0 #0003;animation:newp 1s ease-in-out infinite alternate}
+#solo .game .newb{position:absolute;top:-9px;right:14px;margin:0;z-index:2;width:auto}
+#soloBtn{position:relative}#soloBtn .newb{position:absolute;top:-10px;right:12px}
+@keyframes newp{to{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.newb{animation:none}.mjt.in,.mjt.go,.mjt.hi,.mjt.no{animation:none}.mjt.go{opacity:0}}
 /* 2048 */
 .b2048{position:relative;background:var(--bg2);border-radius:16px;touch-action:none;max-width:420px;margin:0 auto;user-select:none;aspect-ratio:1;--gap:8px}
 .b2048 .cells{position:absolute;inset:var(--gap);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--gap)}
@@ -1126,8 +1130,8 @@ const LB={cache:{},
     try{const q=store.get("lb-pend",{});
       const W={k:100,o:300,z:600,u:1000},ch=store.get("chess",{}),cp=Object.keys(W).reduce((a,k)=>a+(ch[k]||0)*W[k],0),cn=Object.values(ch).reduce((a,b)=>a+(b|0),0);
       const loc={block:[store.get("blk",0),"puan"],g2048:[store.get("2048",0),"puan"],snake:[store.get("snake",0),"puan"],story:[store.get("story-best",0)||0,"puan"],
-        tubes:[store.get("tube-lv",1)-1,"seviye"],wheel:[store.get("wc-pts",0),"wc"],chess:[cp,"ch"],mj:[store.get("mj-pts",0),"mj"]};
-      for(const[b,[v,t]]of Object.entries(loc)){if(!(v>0))continue;const l=t==="seviye"?`${v}. seviye`:t==="wc"?`${store.get("wc-lv",1)-1}. seviye · ${fmtN(v)} puan`:t==="mj"?`${store.get("mj-lv",1)-1}. bölüm · ${fmtN(v)} puan`:t==="ch"?`${fmtN(v)} puan · ${cn} galibiyet`:`${fmtN(v)} puan`;if(!q[b]||q[b].v<v)q[b]={v,l}}
+        tubes:[store.get("tube-lv",1)-1,"seviye"],wheel:[store.get("wc-pts",0),"wc"],chess:[cp,"ch"],mj2:[store.get("mj2-pts",0),"mj"]};
+      for(const[b,[v,t]]of Object.entries(loc)){if(!(v>0))continue;const l=t==="seviye"?`${v}. seviye`:t==="wc"?`${store.get("wc-lv",1)-1}. seviye · ${fmtN(v)} puan`:t==="mj"?`${store.get("mj2-lv",1)-1}. bölüm · ${fmtN(v)} puan`:t==="ch"?`${fmtN(v)} puan · ${cn} galibiyet`:`${fmtN(v)} puan`;if(!q[b]||q[b].v<v)q[b]={v,l}}
       const wb=store.get("w-best",0);if(wb>0&&(!q.word||q.word.v<wb)){const F=Math.floor(wb/1000),r=wb%1000;q.word={v:wb,l:F?`${F}× tamamladı${r?` · ${Math.floor(r/10)+1}. seviye`:""}`:`${Math.floor(r/10)+1}. seviye · ${r%10}/3`}}
       const done=store.get("lb-sent",{});
       for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
@@ -1228,7 +1232,7 @@ function adOffer(o){
   d.querySelector("[data-n]").onclick=()=>{d.remove();o.onNo()};
 }
 
-const LBMAP={wheel:"wheel",hunt:"hunt2",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem",mj:"mj"};
+const LBMAP={wheel:"wheel",hunt:"hunt2",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem",mj:"mj2"};
 const CLOCKG=new Set(["wheel","block","g2048","snake","word","tubes","chess","story","mj"]);
 let clkIv=null;
 function screen(title,stats){
@@ -1267,7 +1271,7 @@ const LIST=[
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
  {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
  {k:"hunt",t:"Kelime avı",d:"2 dakikada bulabildiğin kadar kelime bul! Bulmaca bitince yenisi gelir. Süre bitince reklamla +15 saniye, takılınca reklamla ilk harf ipucu.",b:()=>`Rekor: ${store.get("hunt-best",0)} kelime`,run:runHunt},
- {k:"mj",t:"Mahjong",d:"Taşlara dokun, üstteki 4 yuvalı tepside eşleştir. Tepsi dolmadan bütün taşları temizle! Yüzlerce bölüm, gittikçe zorlaşıyor. Takılırsan reklamla ipucu, geri al ve karıştır.",b:()=>`Bölüm: ${store.get("mj-lv",1)} · ${fmtN(store.get("mj-pts",0))} puan`,run:runMahjong},
+ {k:"mj",t:"Mahjong",d:"Taşlara dokun, üstteki 4 yuvalı tepside eşleştir. Tepsi dolmadan bütün taşları temizle! Yüzlerce bölüm, gittikçe zorlaşıyor. Takılırsan reklamla ipucu, geri al ve karıştır.",nw:"mj2-seen",b:()=>`Bölüm: ${store.get("mj2-lv",1)} · ${fmtN(store.get("mj2-pts",0))} puan`,run:runMahjong},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
  {k:"block",t:"Blok patlat",d:"Parçaları yerleştir, satır ve sütunları patlat. Seviyeler gittikçe zorlaşır, her 1000 puanda mega patlama!",b:()=>`Rekor: ${store.get("blk",0)}`,run:runBlock},
  {k:"cw",t:"Kelimeli bulmaca",d:"Gazete bulmacası gibi: 20 genel kültür sorusu. Takılırsan reklam izleyip ipucu al. Her seferinde yeni bulmaca.",b:()=>{const b=store.get("cw-best",0);return b?`En iyi süre: ${mmss(b)}`:"En iyi süre: henüz yok"},run:runCw},
@@ -1279,10 +1283,15 @@ const LIST=[
  {k:"mem",t:"Hafıza kartları",d:"Kartları çevir, eşlerini bul. 4 seviye; ustada kartlar birbirine benziyor!",b:()=>{const m=store.get("memr",{});const t=MEMLV.map((l,i)=>m[i]?`${l.n} ${m[i]}`:"").filter(Boolean).join(" · ");return "En az hamle: "+(t||"henüz yok")},run:runMem},
  {k:"snake",t:"Yılan",d:"Yemleri ye, uza ama kendine ve duvara çarpma.",b:()=>`Rekor: ${store.get("snake",0)}`,run:runSnake}
 ];
+// yeni oyun etiketi: oyuna ilk kez girilene kadar listede (en üstte) ve ana ekrandaki düğmede görünür. Yeni oyuna LIST içinde nw:"anahtar" yazmak yeter.
+const isNew=g=>g.nw&&!store.get(g.nw,0);
+function firiNew(){const b=document.getElementById("soloBtn");if(!b)return;let t=b.querySelector(".newb");const g=LIST.find(isNew);if(!g){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="newb";b.appendChild(t)}t.textContent="YENİ OYUN: "+g.t}
+firiNew();
 function menu(){
+  firiNew();
   if(inGame)window.firiAutoAds&&firiAutoAds();
   stop&&stop();stop=null;inGame=false;
-  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
+  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${[...LIST.filter(isNew),...LIST.filter(g=>!isNew(g))].map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
   S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="msg")FA.msgs();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
@@ -2632,18 +2641,22 @@ const MJF=(()=>{
   return o.map(s=>s.replace(/(\.\d)00\b/g,"$1"));
 })();
 function runMahjong(){
-  const open0=()=>store.get("mj-lv",1),addH=k=>{const h=store.get("mj-help",{});h[k]=(h[k]||0)+1;store.set("mj-help",h)};
-  const ui=screen("Mahjong",[["Bölüm","mjL",open0()],["Kalan taş","mjK",0]]);
+  const open0=()=>store.get("mj2-lv",1),addH=k=>{const h=store.get("mj2-help",{});h[k]=(h[k]||0)+1;store.set("mj2-help",h)};
+  store.set("mj2-seen",1);firiNew();
+  try{["lv","help","cur","best","done","pts","games"].forEach(k=>localStorage.removeItem("firi-mj-"+k))}catch{}// ilk sürümün kayıtları (22 Aralık'ta sıfırlandı)
+  const ui=screen("Mahjong",[["Bölüm 📋","mjL",open0()],["Zorluk","mjD",""],["Süre","mjZ","0:00"],["Kalan","mjK",0]]);
+  const top0=S.querySelector(".top"),rb=document.createElement("button");rb.className="btn mini mjre";rb.id="mjR";rb.textContent="🔄";rb.setAttribute("aria-label","Bölüme baştan başla");top0.insertBefore(rb,top0.querySelector(".sndrow"));
+  const clkDraw=ui.clk.draw.bind(ui.clk);ui.clk.draw=()=>{clkDraw();ui.set("mjZ",mmss(ui.clk.sec()))};
   const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lv,P,T,al,A,hist,tray=[],used,over=false,alive=true,els=[],r=MJ.rng(Date.now()),nt=null,adT=0;
-  ui.area.innerHTML=`<div class="mjw"><div class="mjbar"><button id="mjS">📋 Bölüm <span id="mjN"></span></button><div class="mjpr"><i id="mjI"></i><b id="mjT"></b></div><button id="mjR" aria-label="Baştan başla">🔄 Baştan</button></div><div class="mjb" id="mjB"><div class="mjy" id="mjY">${"<i></i>".repeat(MJ.CAP)}</div></div><div class="mjh"><button data-h="h"><i>💡</i>İpucu <span class="adtag">reklam</span></button><button data-h="u"><i>↩️</i>Geri al <span class="adtag">reklam</span></button><button data-h="s"><i>🔀</i>Karıştır <span class="adtag">reklam</span></button></div></div>
+  ui.area.innerHTML=`<div class="mjw"><div class="mjpr"><i id="mjI"></i></div><div class="mjb" id="mjB"><div class="mjy" id="mjY">${"<i></i>".repeat(MJ.CAP)}</div></div><div class="mjh"><button data-h="h"><i>💡</i>İpucu <span class="adtag">reklam</span></button><button data-h="u"><i>↩️</i>Geri al <span class="adtag">reklam</span></button><button data-h="s"><i>🔀</i>Karıştır <span class="adtag">reklam</span></button></div></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${MJF.map((s,i)=>`<symbol id="mjf${i}" viewBox="0 0 40 52">${s}</symbol>`).join("")}</defs></svg>`;
   const q=s=>ui.area.querySelector(s),Bd=q("#mjB");
   const say=(t,ms,up)=>{let n=Bd.querySelector(".mjn");if(!n){n=document.createElement("div");n.className="mjn";Bd.appendChild(n)}n.textContent=t;n.classList.toggle("up",!!up);n.classList.add("on");clearTimeout(nt);nt=setTimeout(()=>n.classList.remove("on"),ms||2600)};
   // süre: ekran kapalıyken ve reklamdayken durur
   const run=()=>{if(!over&&!ui.clk.run){ui.clk.t0=Date.now();ui.clk.run=true}},halt=()=>ui.clk.stop();
   const left=()=>al.reduce((a,b)=>a+b,0),TF=()=>tray.map(i=>T[i][3]);
-  function save(){if(over||!left()&&!tray.length){store.set("mj-cur",null);return}store.set("mj-cur",{v:2,lv,W:P.W,H:P.H,L:P.L,tier:P.tier,n0:P.n0,T:T.flat(),al:al.join(""),tray,hist,used,sec:ui.clk.sec()})}
+  function save(){if(over||!left()&&!tray.length){store.set("mj2-cur",null);return}store.set("mj2-cur",{v:2,lv,W:P.W,H:P.H,L:P.L,tier:P.tier,n0:P.n0,T:T.flat(),al:al.join(""),tray,hist,used,sec:ui.clk.sec()})}
   // tahtayı ekrana sığdır; tepsi tahtanın üst kısmında
   let tw=40,th=52,dp=5,ox=0,oy=0,sw=44,sy=8,sx=0;
   const Y=q("#mjY"),slot=k=>[sx+k*(sw+6)+3,sy+4];
@@ -2661,7 +2674,7 @@ function runMahjong(){
     els.forEach((e,i)=>e&&place(i,e,tray.indexOf(i)));void Bd.offsetWidth;Bd.classList.remove("nt")}
   function mk(i,cls){const t=T[i],e=document.createElement("div");e.className="mjt"+(cls||"");e.dataset.i=i;e.setAttribute("role","button");e.setAttribute("aria-label",MJN[t[3]]);e.innerHTML=`<svg viewBox="0 0 40 52"><use href="#mjf${t[3]}"/></svg>`;els[i]=e;Bd.appendChild(e);return e}
   function draw(cls){A=MJ.adj(T);Bd.querySelectorAll(".mjt").forEach(e=>e.remove());els=[];al.forEach((v,i)=>{if(v){const e=mk(i,cls);if(cls&&!RM)e.style.animationDelay=(T[i][2]*90+T[i][1]*14)+"ms"}});tray.forEach(i=>mk(i));fit();upd()}
-  function upd(){const n=left()+tray.length;ui.set("mjL",lv);ui.set("mjK",n);q("#mjN").textContent=lv;const p=Math.round((1-n/P.n0)*100);q("#mjI").style.width=p+"%";q("#mjT").textContent=`${MJ.TIER[P.tier]} · ${n} taş kaldı`;
+  function upd(){const n=left()+tray.length;ui.set("mjL",lv);ui.set("mjK",n);ui.set("mjD",MJ.TIER[P.tier]);const p=Math.round((1-n/P.n0)*100);q("#mjI").style.width=p+"%";
     els.forEach((e,i)=>{if(e&&al[i])e.classList.toggle("lk",!MJ.free(A,al,i))});tray.forEach(i=>els[i]&&els[i].classList.remove("lk"));
     Y.classList.toggle("warn",tray.length===MJ.CAP-1);Y.classList.toggle("full",tray.length>=MJ.CAP);q("[data-h=u]").classList.toggle("off",!hist.length)}
   const unhint=()=>els.forEach(e=>e&&e.classList.remove("hi")),settle=()=>tray.forEach((i,k)=>els[i]&&place(i,els[i],k));
@@ -2697,10 +2710,10 @@ function runMahjong(){
     if(Date.now()-adT<1500)return;adT=Date.now();SND.fx("tap");
     const T0=T,h0=hist.length;halt();rewardAd("mahjong-"+{h:"ipucu",u:"geri-al",s:"karistir"}[k],()=>{if(!alive||over||T!==T0||hist.length!==h0)return;run();HELP[k]()},()=>{if(alive&&!over)run()})};
   function win(){
-    over=true;halt();const s=Math.max(1,ui.clk.sec()),best=store.get("mj-best",{}),old=best[lv],nb=!old||s<old,first=lv>=open0(),hl=used.h+used.u+used.s;
-    if(nb){best[lv]=s;store.set("mj-best",best)}
-    store.set("mj-done",Object.keys(best).length);store.set("mj-cur",null);let pt=0;
-    if(first){pt=Math.max(40,60+P.n0+Math.min(lv,100)*3+Math.max(0,90-Math.floor(s/4))-hl*10);const tot=store.get("mj-pts",0)+pt;store.set("mj-pts",tot);store.set("mj-lv",lv+1);LB.submit("mj",tot,`${lv}. bölüm · ${fmtN(tot)} puan`,{once:true})}
+    over=true;halt();const s=Math.max(1,ui.clk.sec()),best=store.get("mj2-best",{}),old=best[lv],nb=!old||s<old,first=lv>=open0(),hl=used.h+used.u+used.s;
+    if(nb){best[lv]=s;store.set("mj2-best",best)}
+    store.set("mj2-done",Object.keys(best).length);store.set("mj2-cur",null);let pt=0;
+    if(first){pt=Math.max(40,60+P.n0+Math.min(lv,100)*3+Math.max(0,90-Math.floor(s/4))-hl*10);const tot=store.get("mj2-pts",0)+pt;store.set("mj2-pts",tot);store.set("mj2-lv",lv+1);LB.submit("mj2",tot,`${lv}. bölüm · ${fmtN(tot)} puan`,{once:true})}
     const L0=T;setTimeout(()=>{if(!alive||T!==L0)return;SND.fx("win");confetti();if(!RM&&lv%5===0)fireworks(2);
       const d=document.createElement("div");d.className="lwin mjwin";
       d.innerHTML=`<div class="lbx"><div class="bigcup">🀄</div><h1>${lv}. BÖLÜM TAMAM!</h1><div class="mjst"><div><small>Süre</small>${mmss(s)}</div><div><small>En iyi</small>${mmss(best[lv])}</div><div><small>${first?"Puan":"Yardım"}</small>${first?"+"+pt:hl}</div></div>${nb&&old?`<div class="val">⏱ Yeni en iyi süre!</div>`:""}<button class="btn adyes" data-n>▶ ${lv+1}. bölüme geç</button><button class="btn ghost" data-a style="margin-top:10px">🔄 Bu bölümü tekrar oyna</button></div>`;
@@ -2708,15 +2721,15 @@ function runMahjong(){
       d.onclick=e=>{const n=e.target.closest("[data-n]"),a=e.target.closest("[data-a]");if(!n&&!a)return;d.remove();SND.fx("tap");const to=n?lv+1:lv;levelAd("mahjong-bolum",()=>{if(alive)start(to)})}},RM?100:760)}
   // bölüm seçme: kilitli bölümler açılmaz
   function picker(){
-    const o=open0(),best=store.get("mj-best",{}),end=Math.max(100,Math.ceil((o+10)/10)*10),h=store.get("mj-help",{}),m=document.createElement("div");m.className="lbm";
+    const o=open0(),best=store.get("mj2-best",{}),end=Math.max(100,Math.ceil((o+10)/10)*10),h=store.get("mj2-help",{}),m=document.createElement("div");m.className="lbm";
     const sec=[[1,10],[11,25],[26,50],[51,100],[101,end]].filter(x=>x[0]<=x[1]);
-    m.innerHTML=`<div class="lbk mjpk"><h3>🀄 Bölümler</h3><div class="lbs">Tamamlanan: ${Object.keys(best).length} · Oynanan: ${store.get("mj-games",0)} · Yardım: ${(h.h||0)+(h.u||0)+(h.s||0)}</div><div class="mjsc">${sec.map(([a,b],k)=>`<h4>${MJ.TIER[k]}</h4><div class="mjg">${Array.from({length:b-a+1},(_,i)=>{const n=a+i,lk=n>o;return `<button ${lk?"disabled":`data-l="${n}"`} class="${best[n]?"ok":""}${n===o?" now":""}${n===lv?" cur":""}">${lk?"🔒":n}<small>${best[n]?mmss(best[n]):lk?n:n===o?"sırada":""}</small></button>`}).join("")}</div>`).join("")}</div><div class="lbb"><button class="btn adyes" data-lb>🏆 Liderler</button><button class="btn ghost" data-x>Kapat</button></div></div>`;
+    m.innerHTML=`<div class="lbk mjpk"><h3>🀄 Bölümler</h3><div class="lbs">Tamamlanan: ${Object.keys(best).length} · Oynanan: ${store.get("mj2-games",0)} · Yardım: ${(h.h||0)+(h.u||0)+(h.s||0)}</div><div class="mjsc">${sec.map(([a,b],k)=>`<h4>${MJ.TIER[k]}</h4><div class="mjg">${Array.from({length:b-a+1},(_,i)=>{const n=a+i,lk=n>o;return `<button ${lk?"disabled":`data-l="${n}"`} class="${best[n]?"ok":""}${n===o?" now":""}${n===lv?" cur":""}">${lk?"🔒":n}<small>${best[n]?mmss(best[n]):lk?n:n===o?"sırada":""}</small></button>`}).join("")}</div>`).join("")}</div><div class="lbb"><button class="btn adyes" data-lb>🏆 Liderler</button><button class="btn ghost" data-x>Kapat</button></div></div>`;
     S.appendChild(m);halt();const c=m.querySelector(".now"),sc=m.querySelector(".mjsc");if(c)sc.scrollTop=c.offsetTop-sc.offsetTop-120;
-    m.onclick=e=>{if(e.target.closest("[data-lb]")){m.remove();run();LB.show("mj");return}const b=e.target.closest("[data-l]");if(b){m.remove();SND.fx("tap");if(+b.dataset.l===lv&&!over)run();else start(+b.dataset.l)}else if(e.target===m||e.target.closest("[data-x]")){m.remove();run()}}}
-  q("#mjS").onclick=()=>{SND.fx("tap");picker()};
-  let rt=0;q("#mjR").onclick=()=>{if(over)return;SND.fx("tap");if(Date.now()-rt<3500||!hist.length)start(lv);else{rt=Date.now();say("Baştan başlamak için bir kez daha bas.",3300)}};
+    m.onclick=e=>{if(e.target.closest("[data-lb]")){m.remove();run();LB.show("mj2");return}const b=e.target.closest("[data-l]");if(b){m.remove();SND.fx("tap");if(+b.dataset.l===lv&&!over)run();else start(+b.dataset.l)}else if(e.target===m||e.target.closest("[data-x]")){m.remove();run()}}}
+  {const lb=S.querySelector("#mjL").parentNode;lb.setAttribute("role","button");lb.classList.add("mjlv")}S.querySelector(".mjlv").onclick=()=>{SND.fx("tap");picker()};
+  let rt=0;rb.onclick=()=>{if(over)return;SND.fx("tap");if(Date.now()-rt<3500||!hist.length)start(lv);else{rt=Date.now();say("Baştan başlamak için bir kez daha bas.",3300)}};
   function set(n,b,d){lv=n;P=b;T=d.T;al=d.al;hist=d.hist;used=d.used;tray=d.tray;over=false;S.querySelectorAll(".mjwin,.lose").forEach(x=>x.remove());ui.clk.acc=d.sec*1000;ui.clk.t0=Date.now();ui.clk.run=true;ui.clk.draw();draw(" in")}
-  function start(n){const b=MJ.build(n);b.n0=b.T.length;store.set("mj-games",store.get("mj-games",0)+1);set(n,b,{T:b.T,al:b.T.map(()=>1),hist:[],tray:[],used:{h:0,u:0,s:0},sec:0});save();
+  function start(n){const b=MJ.build(n);b.n0=b.T.length;store.set("mj2-games",store.get("mj2-games",0)+1);set(n,b,{T:b.T,al:b.T.map(()=>1),hist:[],tray:[],used:{h:0,u:0,s:0},sec:0});save();
     if(n===1&&open0()===1)say("Taşa dokun, tepsiye çıksın. Aynı iki taş buluşunca yok olur. 4 farklı taş birikirse tıkanır!",9000,true)}
   const onVis=()=>{if(document.hidden){halt();if(!over)save()}else if(!S.querySelector(".adov,.lbm"))run()};document.addEventListener("visibilitychange",onVis);
   const onFit=()=>fit();addEventListener("resize",onFit);
@@ -2724,7 +2737,7 @@ function runMahjong(){
   pauseH=()=>{halt();if(!over)save()};resumeH=()=>{pauseH=()=>{halt();if(!over)save()};run();fit();if(!over)jam(300)};
   stop=()=>{alive=false;halt();clearInterval(iv);clearTimeout(nt);document.removeEventListener("visibilitychange",onVis);removeEventListener("resize",onFit)};
   // yarım kalan bölüm aynen açılır (taşların yeri, süre, geri alma geçmişi)
-  const c=store.get("mj-cur",null);
+  const c=store.get("mj2-cur",null);
   if(c&&c.v===2&&c.lv<=open0()&&Array.isArray(c.T)&&c.T.length===4*(c.al||"").length&&(/1/.test(c.al)||(c.tray||[]).length)){const TT=[];for(let i=0;i<c.T.length;i+=4)TT.push(c.T.slice(i,i+4));
     set(c.lv,{W:c.W,H:c.H,L:c.L,tier:c.tier,n0:c.n0},{T:TT,al:[...c.al].map(Number),hist:c.hist||[],tray:c.tray||[],used:c.used||{h:0,u:0,s:0},sec:c.sec||0});jam(600)}
   else start(open0());

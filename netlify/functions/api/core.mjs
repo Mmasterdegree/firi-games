@@ -18,7 +18,8 @@ export const BOARDS = {
   sud: { t: "Sudoku", max: 1e5 },
   cw: { t: "Kelimeli bulmaca", max: 1e5 },
   mem: { t: "Hafıza kartları", max: 1e5 },
-  mj: { t: "Mahjong", max: 1e8, cum: true },
+  mj: { t: "Mahjong (eski)", max: 1e8, cum: true, old: true },
+  mj2: { t: "Mahjong", max: 1e8, cum: true },
 };
 // hafta: Pazartesi 00:00 (Türkiye saati, UTC+3) başlar
 export function weekInfo(now = Date.now()) {
@@ -67,6 +68,21 @@ Nasıl oynanır? 👇
 Arkadaşlarını topla, Parti oyunları bölümünden hemen dene 🥳
 
 Sizin de oyun fikriniz varsa "Oyun önermek istiyorum" bölümünden yazın, belki bir sonraki oyun sizinki olur 😉
+
+FİRİ GAMES 🎮` }, { id: "mj-duyuru-1", x: `🀄 Yeni oyun geldi: Mahjong!
+
+Tek kişilik oyunlara yepyeni bir bulmaca ekledik 🎉
+
+Nasıl oynanır? 👇
+👆 Taşa dokun, üstteki 4 yuvalı tepsiye uçsun
+✨ Tepside aynı iki taş buluşunca yok olur
+⚠️ 4 farklı taş birikirse tepsi tıkanır, o yüzden sıranı iyi düşün!
+
+🔥 Kolaydan çok zora yüzlerce bölüm seni bekliyor. Takılırsan ipucu, geri al ve karıştır yardımına koşar.
+
+🏆 Liderlik tablosu sıfırdan başladı, herkes eşit! Haftanın ilk Mahjong lideri sen olabilirsin 👑
+
+Tek kişilik oyunlar bölümünden hemen dene, bol şans! 🍀
 
 FİRİ GAMES 🎮` }];
 // bir kereye mahsus belirli oyuncuya özel mesaj (isim gevşek eşleşir: büyük/küçük harf, boşluk, Türkçe harf fark etmez)
