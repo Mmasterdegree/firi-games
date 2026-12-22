@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://firigames.net/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://firigames.net/</loc><lastmod>2026-12-22</lastmod><priority>1.0</priority></url>
+  <url><loc>https://firigames.net/vampir-koylu/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://firigames.net/imposter/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://firigames.net/bilgi-yarismasi/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://firigames.net/tahmin-yarismasi/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://firigames.net/kim-daha-cok/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://firigames.net/ciz-bakalim/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://firigames.net/sen-ne-yapardin/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
 </urlset>
