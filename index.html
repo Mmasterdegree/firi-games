@@ -528,6 +528,15 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .ubar{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
 #solo .ubar .uc{min-height:0;box-shadow:0 3px 0 #0003;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1d3bb8;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
 #solo .ubar button{min-height:0;padding:6px 12px;border-radius:99px;font-size:13px}
+#solo .ubar .umb{position:relative;border:0;cursor:pointer;background:#fff;font-size:18px;line-height:1;padding:6px 10px;box-shadow:0 3px 0 #0003}
+#solo .ubar .umb .bd:empty{display:none}#solo .ubar .umb .bd{position:absolute;top:-6px;right:-6px;background:#ff3b5c;color:#fff;font-size:11px;font-weight:900;border-radius:99px;min-width:18px;height:18px;line-height:18px;padding:0 4px;box-shadow:0 0 0 2px #fff}
+#solo .ubar .umb.new{animation:umbp 1.4s ease-in-out infinite}@keyframes umbp{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-6deg)}}
+#solo .mbl{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto;text-align:left;margin:6px 0 4px}
+#solo .mbi{background:#ffffff18;border-radius:14px;padding:10px 12px}#solo .mbi.nw{background:#fff;color:#1a1f4a;box-shadow:0 4px 0 #0003}
+#solo .mbh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:12px}
+#solo .mbt{font-weight:900;border-radius:99px;padding:2px 8px;background:#ffd23f;color:#3a2400}#solo .mbt.p{background:#5ee0a0;color:#063a22}
+#solo .mbn{font-weight:900;background:#ff3b5c;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}#solo .mbd{margin-left:auto;opacity:.75;font-weight:700}
+#solo .mbx{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.4;font-weight:600}
 #solo .wcb{--c1:#1d3bb8;--c2:#7a4cff;position:relative;max-width:520px;margin:0 auto;padding:12px 12px 16px;border-radius:26px;background:radial-gradient(circle at 50% 0,var(--c2),var(--c1) 70%);box-shadow:0 8px 0 #0003,inset 0 0 0 2px #ffffff22;user-select:none;-webkit-user-select:none}
 #solo .wcb.shk{animation:wcs .35s}
 @keyframes wcs{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
@@ -1195,7 +1204,8 @@ function menu(){
   S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${LIST.map(g=>`<button class="game" data-g="${g.k}">${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span style="color:#1d3bb8;font-weight:700;margin-top:4px">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
-  S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
+  S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="msg")FA.msgs();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
+  if(window.FA&&FA.logged())FA.inbox();
   S.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{SND.fx("tap");startGame(b.dataset.g)});
   if(susp){const b=S.querySelector(`[data-g="${susp.k}"] b`);if(b)b.insertAdjacentHTML("beforeend",' <em class="halfb">yarım kaldı</em>')}
   S.scrollTop=0;
@@ -5278,9 +5288,20 @@ window.FA=(()=>{
   }
   async function logout(){if(!confirm("Çıkış yapılsın mı? Bu telefondaki ilerleme silinmez ama hesabına kaydedilmez."))return;
     try{if(LS.getItem(DK))await push();await api("POST","logout",{})}catch{}drop();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}
-  function bar(){return tok?`<div class="ubar"><button class="uc" data-acc="menu" title="Hesabım">👤 ${esc(nm)} <span class="ued">⚙️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div>`
+  // --- mesaj kutusu (yönetici yazar, oyuncu okur) ---
+  let MB={msgs:[],mr:0},mbT=0;
+  const unread=()=>MB.msgs.filter(m=>m.t>MB.mr).length;
+  function badge(){const n=unread();document.querySelectorAll("#solo .umb").forEach(b=>{b.classList.toggle("new",n>0);const d=b.querySelector(".bd");if(d)d.textContent=n?String(n>9?"9+":n):""})}
+  async function inbox(){if(!tok)return;try{const j=await api("GET","inbox");if(j&&Array.isArray(j.msgs)){MB={msgs:j.msgs,mr:Math.max(+j.mr||0,+LS.getItem("firi-msg-r")||0)};badge()}}catch{}
+    clearInterval(mbT);mbT=setInterval(()=>{if(document.visibilityState==="visible"&&document.querySelector("#solo .umb"))inbox()},180000)}
+  function msgs(){const S=document.getElementById("solo")||document.body,old=MB.mr,d=document.createElement("div");d.className="lbm";
+    const dt=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+    d.innerHTML=`<div class="lbk mbk"><h3>📩 Mesajlar</h3><div class="lbs">FİRİ GAMES'ten duyurular ve sana özel mesajlar</div>${MB.msgs.length?`<div class="mbl">${MB.msgs.map(m=>`<div class="mbi${m.t>old?" nw":""}"><div class="mbh"><span class="mbt ${m.all?"a":"p"}">${m.all?"📢 Duyuru":"✉️ Sana özel"}</span>${m.t>old?`<span class="mbn">YENİ</span>`:""}<span class="mbd">${dt(m.t)}</span></div><div class="mbx">${esc(m.x)}</div></div>`).join("")}</div>`:`<div class="emp">Henüz mesajın yok.</div>`}<div class="lbb"><button class="btn ghost" data-x>Kapat</button></div></div>`;
+    S.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest("[data-x]"))d.remove()};
+    if(unread()){MB.mr=Date.now();try{LS.setItem("firi-msg-r",String(MB.mr))}catch{}badge();api("POST","inbox/read",{}).catch(()=>{})}}
+  function bar(){return tok?`<div class="ubar"><button class="umb" data-acc="msg" title="Mesajlar" aria-label="Mesajlar">📩<span class="bd"></span></button><button class="uc" data-acc="menu" title="Hesabım">👤 ${esc(nm)} <span class="ued">⚙️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div>`
     :`<div class="ubar"><span class="uc">👤 Misafir</span><button class="btn adyes" data-acc="reg">Kullanıcı adı al</button><button class="btn ghost" data-acc="login">Giriş yap</button></div>`}
-  return {api,ask,needAsk,dirty,logout,bar,rename,menu,logged:()=>!!tok,name:()=>nm};
+  return {api,ask,needAsk,dirty,logout,bar,rename,menu,inbox,msgs,logged:()=>!!tok,name:()=>nm};
 })();
 </script>
 </body>

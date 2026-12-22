@@ -43,13 +43,26 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
   </div>
 
   <div id="app" hidden>
-    <div class="tabs"><button class="on" data-t="u">👥 Üyeler</button><button data-t="b">🏆 Liderlik tabloları</button><button data-t="x" class="g" style="flex:0 0 auto">Çıkış</button></div>
+    <div class="tabs"><button class="on" data-t="u">👥 Üyeler</button><button data-t="b">🏆 Liderlik</button><button data-t="m">📩 Mesajlar</button><button data-t="x" class="g" style="flex:0 0 auto">Çıkış</button></div>
 
     <div id="tu">
       <div class="stats" id="st"></div>
       <div class="card">
         <div class="row" style="margin-bottom:8px"><input id="q" placeholder="İsim ara…" style="flex:1"><button class="g" id="rf">↻ Yenile</button></div>
         <table><thead><tr><th>Kullanıcı adı</th><th class="hm">Üyelik</th><th class="hm">Son giriş / kayıt</th><th></th></tr></thead><tbody id="ul"></tbody></table>
+      </div>
+    </div>
+
+    <div id="tm" hidden>
+      <div class="card">
+        <label style="font-weight:800;display:block;margin:0 0 6px">Kime?</label>
+        <select id="mto" style="margin-bottom:8px"></select>
+        <textarea id="mx" maxlength="600" rows="4" placeholder="Mesajını yaz… (oyuncular cevap yazamaz, sadece okur)" style="font:inherit;font-size:16px;border:2px solid #dfe3f2;border-radius:12px;padding:10px 12px;width:100%;color:var(--ink);resize:vertical"></textarea>
+        <div class="row" style="margin-top:8px"><span class="sm" id="mc" style="flex:1;color:var(--mut);font-size:13px">0/600</span><button id="msend">📨 Gönder</button></div>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:6px"><b style="flex:1">Gönderilen mesajlar</b><button class="g" id="mrf">↻ Yenile</button></div>
+        <table><thead><tr><th>Kime</th><th>Mesaj</th><th></th></tr></thead><tbody id="ml"></tbody></table>
       </div>
     </div>
 
@@ -75,7 +88,7 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
     catch(e){$("#lm").textContent=e.message;$("#lm").hidden=false}$("#go").disabled=false}
   $("#go").onclick=login;$("#pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==="x")return logout();
-    document.querySelectorAll(".tabs button[data-t=u],.tabs button[data-t=b]").forEach(x=>x.classList.toggle("on",x===b));$("#tu").hidden=t!=="u";$("#tb").hidden=t!=="b";if(t==="b")loadBoards()});
+    document.querySelectorAll(".tabs button[data-t=u],.tabs button[data-t=b],.tabs button[data-t=m]").forEach(x=>x.classList.toggle("on",x===b));$("#tu").hidden=t!=="u";$("#tb").hidden=t!=="b";$("#tm").hidden=t!=="m";if(t==="b")loadBoards();if(t==="m")loadMsgs()});
 
   async function loadUsers(){$("#ul").innerHTML=`<tr><td colspan="4" class="empty">Yükleniyor…</td></tr>`;
     try{users=(await api("GET","admin/users")).users;drawUsers()}catch(e){$("#ul").innerHTML=`<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`}}
@@ -104,6 +117,19 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
     if(!confirm(`"${r.n}" adlı oyuncunun "${boards[b].t}" puanı tablodan silinsin mi?`))return;
     try{await api("POST","admin/lbdel",{b,k:r.k,w:wk});toast("Tablodan silindi.");loadBoards()}catch(err){alert(err.message)}});
 
+  // --- mesajlar ---
+  let msgList=[];
+  function fillTo(){const cur=$("#mto").value;$("#mto").innerHTML=`<option value="*">📢 Herkese (tüm kayıtlı oyuncular)</option>`+users.slice().sort((a,b)=>a.n.localeCompare(b.n,"tr")).map(u=>`<option value="${esc(u.k)}">✉️ ${esc(u.n)}</option>`).join("");if(cur)$("#mto").value=cur}
+  async function loadMsgs(){if(!users.length){try{users=(await api("GET","admin/users")).users}catch{}}fillTo();$("#ml").innerHTML=`<tr><td colspan="3" class="empty">Yükleniyor…</td></tr>`;
+    try{msgList=(await api("GET","admin/msgs")).msgs;$("#ml").innerHTML=msgList.length?msgList.map(m=>`<tr><td><div class="nm">${m.to==="*"?"📢 Herkes":"✉️ "+esc(m.n)}</div><div class="sm">${dt(m.t)}${m.to==="*"?"":m.read?" · ✅ okundu":" · okunmadı"}</div></td><td style="white-space:pre-wrap;word-break:break-word">${esc(m.x)}</td><td class="act"><button class="r" data-id="${esc(m.id)}" data-to="${esc(m.to)}">🗑️ Sil</button></td></tr>`).join(""):`<tr><td colspan="3" class="empty">Henüz mesaj yok.</td></tr>`}
+    catch(e){$("#ml").innerHTML=`<tr><td colspan="3" class="empty">${esc(e.message)}</td></tr>`}}
+  $("#mx").addEventListener("input",()=>{$("#mc").textContent=$("#mx").value.length+"/600"});
+  $("#mrf").onclick=loadMsgs;
+  $("#msend").onclick=async()=>{const x=$("#mx").value.trim(),to=$("#mto").value;if(!x)return alert("Mesaj boş olamaz.");
+    const who=to==="*"?"TÜM kayıtlı oyunculara":`"${$("#mto").selectedOptions[0].textContent.replace("✉️ ","")}" adlı oyuncuya`;if(!confirm(`Bu mesaj ${who} gönderilsin mi?\n\n${x}`))return;
+    $("#msend").disabled=true;try{await api("POST","admin/msg",{to,x});$("#mx").value="";$("#mc").textContent="0/600";toast("Mesaj gönderildi.");loadMsgs()}catch(e){alert(e.message)}$("#msend").disabled=false};
+  $("#ml").addEventListener("click",async e=>{const b=e.target.closest("[data-id]");if(!b)return;if(!confirm("Bu mesaj silinsin mi? Oyuncular artık görmez."))return;
+    try{await api("POST","admin/msgdel",{id:b.dataset.id,to:b.dataset.to});toast("Mesaj silindi.");loadMsgs()}catch(err){alert(err.message)}});
   if(key){$("#login").hidden=true;$("#app").hidden=false;loadUsers()}
 })();
 </script>

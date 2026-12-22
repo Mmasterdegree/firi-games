@@ -282,6 +282,43 @@ export function makeApi(db, adminKey) {
       await editBoards(rows => { const nr = rows.filter(r => r.k !== k); return nr.length !== rows.length ? nr : null });
       return [200, { ok: true }];
     },
+    // --- mesajlar: yönetici yazar, oyuncu sadece okur ---
+    "GET inbox": async (req) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      const g = (await db.get("msg/all")) || { list: [] }, since = (a.u.c || 0) - 7 * 864e5;
+      const msgs = [...g.list.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
+      return [200, { msgs, mr: a.u.mr || 0 }];
+    },
+    "POST inbox/read": async (req) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      await updUser(a.u.k, x => { x.mr = Date.now(); return x }); return [200, { ok: true }];
+    },
+    "POST admin/msg": async (req, url, body) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const x = String(body.x || "").replace(/\r/g, "").trim().slice(0, 600), to = String(body.to || "");
+      if (!x) return [400, { msg: "Mesaj boş olamaz." }];
+      const m = { id: crypto.randomBytes(6).toString("hex"), t: Date.now(), x };
+      if (to === "*") {
+        for (let i = 0; i < 6; i++) { const cur = await db.getE("msg/all"), list = cur ? cur.data.list || [] : [];
+          const r = await db.set("msg/all", { list: [m, ...list].slice(0, 30) }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return [200, { ok: true }] }
+        return [503, { msg: "Tekrar dene." }];
+      }
+      const u = await updUser(to, y => { y.inbox = [m, ...(y.inbox || [])].slice(0, 30); return y });
+      return u ? [200, { ok: true }] : [404, { msg: "Kullanıcı bulunamadı." }];
+    },
+    "GET admin/msgs": async (req) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const g = (await db.get("msg/all")) || { list: [] }, out = g.list.map(m => ({ ...m, to: "*", n: "Herkes" }));
+      for (const key of (await db.list("u/")).slice(0, 2000)) { const u = await db.get(key); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t }) }
+      out.sort((x, y) => y.t - x.t); return [200, { msgs: out.slice(0, 200) }];
+    },
+    "POST admin/msgdel": async (req, url, body) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const id = String(body.id || ""), to = String(body.to || "");
+      if (to === "*") { for (let i = 0; i < 6; i++) { const cur = await db.getE("msg/all"); if (!cur) break; const r = await db.set("msg/all", { list: (cur.data.list || []).filter(m => m.id !== id) }, { onlyIfMatch: cur.etag }); if (r.modified) break } }
+      else await updUser(to, y => { y.inbox = (y.inbox || []).filter(m => m.id !== id); return y });
+      return [200, { ok: true }];
+    },
     "GET admin/boards": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const out = {}, W = weekInfo(), m = rows => rows.map((r, i) => ({ r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t }));
