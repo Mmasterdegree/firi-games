@@ -25,6 +25,35 @@ export function weekInfo(now = Date.now()) {
   return { id: start, end: (start + 7) * 864e5 - 3 * 3600e3 };
 }
 const fmtN = n => Number(n).toLocaleString("tr-TR");
+// otomatik mesajlar
+const WELCOME = n => `🎉 Hoş geldin ${n}!
+
+FİRİ GAMES ailesine katıldığın için çok teşekkür ederiz 🥳 Seni aramızda görmek harika! 💛
+
+Seni neler bekliyor? 👇
+🧩 Kelime çarkı, kelime avı, renk sıralama, 2048 ve daha fazlası
+🏆 Her hafta yeniden yarışılan liderlik tabloları
+🎈 Arkadaşlarınla aynı odada oynayabileceğin parti oyunları (2-20 kişi)
+
+Rekorların ve seviyelerin hesabında güvende 🔒 Hangi telefondan girersen gir, kaldığın yerden devam edersin 📱
+
+Hadi ilk oyununu seç, eğlence başlasın! 🚀
+Sevgiyle, FİRİ GAMES 🤗`;
+// bir kereye mahsus herkese gidecek duyurular (yönetimden silinirse bir daha eklenmez)
+const SEED = [{ id: "lb-duyuru-1", x: `🏆 Yeni liderlik sistemi geldi!
+
+Artık her oyunda iki liste var:
+
+🥇 Haftanın Liderleri: Her pazartesi 00:00'da sıfırlanır. Herkes her hafta sıfırdan yarışır, yani bu hafta lider sen olabilirsin! 🔥
+
+⭐ Efsaneler: Tüm zamanların en yüksek 3 puanı. Hiç sıfırlanmaz, bir kere girersen adın orada parlar ✨
+
+Puanların hesabında kalır, sadece haftalık liste yenilenir.
+
+🎁 Müjde: Yakında haftanın liderlerine özel ödüller gelecek! Şimdiden oyna, zirvedeki yerini kap 💪
+
+Bol şans! 🎮
+FİRİ GAMES` }];
 const KEEP = 50, SHOW = 10, LEG = 3, MAXDATA = 64 * 1024, MAXFAIL = 5, LOCKMS = 15 * 60 * 1000, MAXTOK = 8;
 
 // küfür / uygunsuz isim filtresi (basit)
@@ -67,6 +96,15 @@ function cleanData(d) {
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
 // adminKey: Netlify ortam değişkeni ADMIN_KEY (yönetim sayfası için)
 export function makeApi(db, adminKey) {
+  async function allMsgs() {
+    for (let i = 0; i < 6; i++) {
+      const cur = await db.getE("msg/all"), d = cur ? cur.data : { list: [] }, done = d.seeded || [], add = SEED.filter(m => !done.includes(m.id));
+      if (!add.length) return d.list || [];
+      const nd = { list: [...add.map(m => ({ id: m.id, t: Date.now(), x: m.x })), ...(d.list || [])].slice(0, 30), seeded: [...done, ...add.map(m => m.id)] };
+      const r = await db.set("msg/all", nd, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return nd.list;
+    }
+    return [];
+  }
   async function auth(req) {
     const h = req.headers.get("authorization") || "", t = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
     if (!t || t.length > 100) return null;
@@ -143,7 +181,7 @@ export function makeApi(db, adminKey) {
       if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
       const k = nameKey(n), salt = crypto.randomBytes(16).toString("hex");
       const code = newCode();
-      const u = { k, n, salt, ph: hashPin(body.pin, salt), rh: hashCode(code, salt), toks: [], fails: 0, lock: 0, data: cleanData(body.data), c: Date.now() };
+      const u = { k, n, salt, ph: hashPin(body.pin, salt), rh: hashCode(code, salt), toks: [], fails: 0, lock: 0, data: cleanData(body.data), c: Date.now(), inbox: [{ id: "hg" + crypto.randomBytes(5).toString("hex"), t: Date.now(), x: WELCOME(n) }] };
       if (JSON.stringify(u.data).length > MAXDATA) u.data = {};
       const t = newToken(); u.toks = [sha(t)];
       const r = await db.set("u/" + k, u, { onlyIfNew: true });
@@ -285,8 +323,8 @@ export function makeApi(db, adminKey) {
     // --- mesajlar: yönetici yazar, oyuncu sadece okur ---
     "GET inbox": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
-      const g = (await db.get("msg/all")) || { list: [] }, since = (a.u.c || 0) - 7 * 864e5;
-      const msgs = [...g.list.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
+      const gl = await allMsgs(), since = (a.u.c || 0) - 7 * 864e5;
+      const msgs = [...gl.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
       return [200, { msgs, mr: a.u.mr || 0, rd: a.u.rd || [] }];
     },
     "POST inbox/read": async (req, url, body) => {
@@ -301,7 +339,7 @@ export function makeApi(db, adminKey) {
       const m = { id: crypto.randomBytes(6).toString("hex"), t: Date.now(), x };
       if (to === "*") {
         for (let i = 0; i < 6; i++) { const cur = await db.getE("msg/all"), list = cur ? cur.data.list || [] : [];
-          const r = await db.set("msg/all", { list: [m, ...list].slice(0, 30) }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return [200, { ok: true }] }
+          const r = await db.set("msg/all", { ...(cur ? cur.data : {}), list: [m, ...list].slice(0, 30) }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return [200, { ok: true }] }
         return [503, { msg: "Tekrar dene." }];
       }
       const u = await updUser(to, y => { y.inbox = [m, ...(y.inbox || [])].slice(0, 30); return y });
@@ -309,14 +347,14 @@ export function makeApi(db, adminKey) {
     },
     "GET admin/msgs": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
-      const g = (await db.get("msg/all")) || { list: [] }, out = g.list.map(m => ({ ...m, to: "*", n: "Herkes" }));
+      const out = (await allMsgs()).map(m => ({ ...m, to: "*", n: "Herkes" }));
       for (const key of (await db.list("u/")).slice(0, 2000)) { const u = await db.get(key); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
       out.sort((x, y) => y.t - x.t); return [200, { msgs: out.slice(0, 200) }];
     },
     "POST admin/msgdel": async (req, url, body) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const id = String(body.id || ""), to = String(body.to || "");
-      if (to === "*") { for (let i = 0; i < 6; i++) { const cur = await db.getE("msg/all"); if (!cur) break; const r = await db.set("msg/all", { list: (cur.data.list || []).filter(m => m.id !== id) }, { onlyIfMatch: cur.etag }); if (r.modified) break } }
+      if (to === "*") { for (let i = 0; i < 6; i++) { const cur = await db.getE("msg/all"); if (!cur) break; const r = await db.set("msg/all", { ...cur.data, list: (cur.data.list || []).filter(m => m.id !== id) }, { onlyIfMatch: cur.etag }); if (r.modified) break } }
       else await updUser(to, y => { y.inbox = (y.inbox || []).filter(m => m.id !== id); return y });
       return [200, { ok: true }];
     },
