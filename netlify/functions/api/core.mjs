@@ -18,6 +18,7 @@ export const BOARDS = {
   sud: { t: "Sudoku", max: 1e5 },
   cw: { t: "Kelimeli bulmaca", max: 1e5 },
   mem: { t: "Hafıza kartları", max: 1e5 },
+  mj: { t: "Mahjong", max: 1e8, cum: true },
 };
 // hafta: Pazartesi 00:00 (Türkiye saati, UTC+3) başlar
 export function weekInfo(now = Date.now()) {

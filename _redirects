@@ -1,2 +1,3 @@
 https://firi-games.netlify.app/* https://firigames.net/:splat 301!
 https://www.firigames.net/* https://firigames.net/:splat 301!
+/mahjong /?oyun=mahjong 302
