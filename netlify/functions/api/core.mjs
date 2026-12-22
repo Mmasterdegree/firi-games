@@ -287,11 +287,12 @@ export function makeApi(db, adminKey) {
       const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
       const g = (await db.get("msg/all")) || { list: [] }, since = (a.u.c || 0) - 7 * 864e5;
       const msgs = [...g.list.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
-      return [200, { msgs, mr: a.u.mr || 0 }];
+      return [200, { msgs, mr: a.u.mr || 0, rd: a.u.rd || [] }];
     },
-    "POST inbox/read": async (req) => {
+    "POST inbox/read": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
-      await updUser(a.u.k, x => { x.mr = Date.now(); return x }); return [200, { ok: true }];
+      const id = String(body.id || "").slice(0, 20); if (!id) return [400, { msg: "Mesaj yok." }];
+      await updUser(a.u.k, x => { const r = x.rd || []; if (!r.includes(id)) x.rd = [id, ...r].slice(0, 200); return x }); return [200, { ok: true }];
     },
     "POST admin/msg": async (req, url, body) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
@@ -309,7 +310,7 @@ export function makeApi(db, adminKey) {
     "GET admin/msgs": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const g = (await db.get("msg/all")) || { list: [] }, out = g.list.map(m => ({ ...m, to: "*", n: "Herkes" }));
-      for (const key of (await db.list("u/")).slice(0, 2000)) { const u = await db.get(key); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t }) }
+      for (const key of (await db.list("u/")).slice(0, 2000)) { const u = await db.get(key); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
       out.sort((x, y) => y.t - x.t); return [200, { msgs: out.slice(0, 200) }];
     },
     "POST admin/msgdel": async (req, url, body) => {

@@ -528,15 +528,20 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .ubar{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
 #solo .ubar .uc{min-height:0;box-shadow:0 3px 0 #0003;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1d3bb8;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
 #solo .ubar button{min-height:0;padding:6px 12px;border-radius:99px;font-size:13px}
-#solo .ubar .umb{position:relative;border:0;cursor:pointer;background:#fff;font-size:18px;line-height:1;padding:6px 10px;box-shadow:0 3px 0 #0003}
-#solo .ubar .umb .bd:empty{display:none}#solo .ubar .umb .bd{position:absolute;top:-6px;right:-6px;background:#ff3b5c;color:#fff;font-size:11px;font-weight:900;border-radius:99px;min-width:18px;height:18px;line-height:18px;padding:0 4px;box-shadow:0 0 0 2px #fff}
-#solo .ubar .umb.new{animation:umbp 1.4s ease-in-out infinite}@keyframes umbp{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-6deg)}}
+#solo .mbar{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 auto 12px;border:0;cursor:pointer;text-align:left;background:#ffffff22;color:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 #0003;font:inherit}
+#solo .mbar .mic{font-size:30px;line-height:1}#solo .mbar .mtt{flex:1;display:flex;flex-direction:column}#solo .mbar .mtt b{font-size:18px;font-weight:900}#solo .mbar .mtx{font-size:13px;opacity:.85;font-weight:700}
+#solo .mbar .bd:empty{display:none}#solo .mbar .bd{background:#ff3b5c;color:#fff;font-weight:900;font-size:14px;border-radius:99px;padding:5px 11px;white-space:nowrap}
+#solo .mbar .mar,#solo .mbi .mar{font-size:26px;font-weight:900;opacity:.7}
+#solo .mbar.new{background:linear-gradient(90deg,#ffd23f,#ff9f1c);color:#3a2400;animation:mbp 1.6s ease-in-out infinite}#solo .mbar.new .mic{animation:mbw 1.6s ease-in-out infinite}
+@keyframes mbp{0%,100%{box-shadow:0 4px 0 #0003,0 0 0 0 #ffd23f88}50%{box-shadow:0 4px 0 #0003,0 0 0 10px #ffd23f00}}@keyframes mbw{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
 #solo .mbl{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto;text-align:left;margin:6px 0 4px}
-#solo .mbi{background:#ffffff18;border-radius:14px;padding:10px 12px}#solo .mbi.nw{background:#fff;color:#1a1f4a;box-shadow:0 4px 0 #0003}
-#solo .mbh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:12px}
+#solo .mbi{display:flex;align-items:center;gap:10px;width:100%;border:0;cursor:pointer;font:inherit;text-align:left;background:#fff;color:#1a1f4a;border-radius:14px;padding:12px;box-shadow:0 4px 0 #0003}
+#solo .mbi.rd{background:#ffffff1c;color:#fff;box-shadow:none}#solo .mbi .mdot{width:12px;height:12px;border-radius:50%;background:#ff3b5c;flex:0 0 12px}#solo .mbi.rd .mdot{background:transparent}
+#solo .mbi .mbm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}#solo .mpv{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#solo .mbi.rd .mpv{font-weight:600;opacity:.85}
+#solo .mbh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
 #solo .mbt{font-weight:900;border-radius:99px;padding:2px 8px;background:#ffd23f;color:#3a2400}#solo .mbt.p{background:#5ee0a0;color:#063a22}
-#solo .mbn{font-weight:900;background:#ff3b5c;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}#solo .mbd{margin-left:auto;opacity:.75;font-weight:700}
-#solo .mbx{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.4;font-weight:600}
+#solo .mbn{font-weight:900;background:#ff3b5c;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}#solo .mok{font-weight:800;opacity:.8}#solo .mbd{margin-left:auto;opacity:.75;font-weight:700}
+#solo .mfull{background:#fff;color:#1a1f4a;border-radius:16px;padding:16px;margin:12px 0 4px;text-align:left;white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.5;font-weight:600;max-height:55vh;overflow:auto}
 #solo .wcb{--c1:#1d3bb8;--c2:#7a4cff;position:relative;max-width:520px;margin:0 auto;padding:12px 12px 16px;border-radius:26px;background:radial-gradient(circle at 50% 0,var(--c2),var(--c1) 70%);box-shadow:0 8px 0 #0003,inset 0 0 0 2px #ffffff22;user-select:none;-webkit-user-select:none}
 #solo .wcb.shk{animation:wcs .35s}
 @keyframes wcs{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
@@ -5288,18 +5293,23 @@ window.FA=(()=>{
   }
   async function logout(){if(!confirm("Çıkış yapılsın mı? Bu telefondaki ilerleme silinmez ama hesabına kaydedilmez."))return;
     try{if(LS.getItem(DK))await push();await api("POST","logout",{})}catch{}drop();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}
-  // --- mesaj kutusu (yönetici yazar, oyuncu okur) ---
-  let MB={msgs:[],mr:0},mbT=0;
-  const unread=()=>MB.msgs.filter(m=>m.t>MB.mr).length;
-  function badge(){const n=unread();document.querySelectorAll("#solo .umb").forEach(b=>{b.classList.toggle("new",n>0);const d=b.querySelector(".bd");if(d)d.textContent=n?String(n>9?"9+":n):""})}
-  async function inbox(){if(!tok)return;try{const j=await api("GET","inbox");if(j&&Array.isArray(j.msgs)){MB={msgs:j.msgs,mr:Math.max(+j.mr||0,+LS.getItem("firi-msg-r")||0)};badge()}}catch{}
-    clearInterval(mbT);mbT=setInterval(()=>{if(document.visibilityState==="visible"&&document.querySelector("#solo .umb"))inbox()},180000)}
-  function msgs(){const S=document.getElementById("solo")||document.body,old=MB.mr,d=document.createElement("div");d.className="lbm";
+  // --- mesaj kutusu (yönetici yazar, oyuncu okur; her mesaj tek tek açılır) ---
+  let MB={msgs:[],mr:0,rd:new Set()},mbT=0;
+  const isRead=m=>m.t<=MB.mr||MB.rd.has(m.id);
+  const unread=()=>MB.msgs.filter(m=>!isRead(m)).length;
+  function badge(){const n=unread();document.querySelectorAll("#solo .mbar").forEach(b=>{b.classList.toggle("new",n>0);const d=b.querySelector(".bd");if(d)d.textContent=n?`${n} yeni mesaj`:"";const t=b.querySelector(".mtx");if(t)t.textContent=n?"Okumak için dokun 👆":MB.msgs.length?"Yeni mesaj yok":"Henüz mesaj yok"})}
+  async function inbox(){if(!tok)return;try{const j=await api("GET","inbox");if(j&&Array.isArray(j.msgs)){let loc=[];try{loc=JSON.parse(LS.getItem("firi-msg-rd")||"[]")}catch{}MB={msgs:j.msgs,mr:+j.mr||0,rd:new Set([...(j.rd||[]),...loc])};badge()}}catch{}
+    clearInterval(mbT);mbT=setInterval(()=>{if(document.visibilityState==="visible"&&document.querySelector("#solo .mbar"))inbox()},180000)}
+  function markRead(m){if(isRead(m))return;MB.rd.add(m.id);try{LS.setItem("firi-msg-rd",JSON.stringify([...MB.rd].slice(-200)))}catch{}badge();api("POST","inbox/read",{id:m.id}).catch(()=>{})}
+  function msgs(){const S=document.getElementById("solo")||document.body,d=document.createElement("div");d.className="lbm";
     const dt=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
-    d.innerHTML=`<div class="lbk mbk"><h3>📩 Mesajlar</h3><div class="lbs">FİRİ GAMES'ten duyurular ve sana özel mesajlar</div>${MB.msgs.length?`<div class="mbl">${MB.msgs.map(m=>`<div class="mbi${m.t>old?" nw":""}"><div class="mbh"><span class="mbt ${m.all?"a":"p"}">${m.all?"📢 Duyuru":"✉️ Sana özel"}</span>${m.t>old?`<span class="mbn">YENİ</span>`:""}<span class="mbd">${dt(m.t)}</span></div><div class="mbx">${esc(m.x)}</div></div>`).join("")}</div>`:`<div class="emp">Henüz mesajın yok.</div>`}<div class="lbb"><button class="btn ghost" data-x>Kapat</button></div></div>`;
-    S.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest("[data-x]"))d.remove()};
-    if(unread()){MB.mr=Date.now();try{LS.setItem("firi-msg-r",String(MB.mr))}catch{}badge();api("POST","inbox/read",{}).catch(()=>{})}}
-  function bar(){return tok?`<div class="ubar"><button class="umb" data-acc="msg" title="Mesajlar" aria-label="Mesajlar">📩<span class="bd"></span></button><button class="uc" data-acc="menu" title="Hesabım">👤 ${esc(nm)} <span class="ued">⚙️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div>`
+    const tag=m=>`<span class="mbt ${m.all?"a":"p"}">${m.all?"📢 Duyuru":"✉️ Sana özel"}</span>`;
+    const first=x=>{const l=String(x).split("\n")[0];return l.length>60?l.slice(0,58)+"…":l};
+    const list=()=>{d.innerHTML=`<div class="lbk mbk"><h3>📩 Mesajlar</h3><div class="lbs">${unread()?`<b>${unread()} okunmamış mesajın var</b> · `:""}Okumak için mesaja dokun</div>${MB.msgs.length?`<div class="mbl">${MB.msgs.map((m,i)=>`<button class="mbi${isRead(m)?" rd":" nw"}" data-i="${i}"><span class="mdot"></span><span class="mbm"><span class="mbh">${tag(m)}${isRead(m)?`<span class="mok">✓ Okundu</span>`:`<span class="mbn">YENİ</span>`}<span class="mbd">${dt(m.t)}</span></span><span class="mpv">${esc(first(m.x))}</span></span><span class="mar">›</span></button>`).join("")}</div>`:`<div class="emp">Henüz mesajın yok.</div>`}<div class="lbb"><button class="btn ghost" data-x>Kapat</button></div></div>`};
+    const open=m=>{markRead(m);d.innerHTML=`<div class="lbk mbk"><div class="mbh" style="justify-content:center">${tag(m)}<span class="mbd" style="margin-left:0">${dt(m.t)}</span></div><div class="mfull">${esc(m.x)}</div><div class="lbb"><button class="btn adyes" data-b>‹ Tüm mesajlar</button><button class="btn ghost" data-x>Kapat</button></div></div>`};
+    list();S.appendChild(d);
+    d.onclick=e=>{if(e.target===d||e.target.closest("[data-x]")){d.remove();return}if(e.target.closest("[data-b]")){list();return}const it=e.target.closest("[data-i]");if(it){const m=MB.msgs[+it.dataset.i];if(m){if(window.SND)SND.fx("tap");open(m)}}}}
+  function bar(){return tok?`<div class="ubar"><button class="uc" data-acc="menu" title="Hesabım">👤 ${esc(nm)} <span class="ued">⚙️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div><button class="mbar" data-acc="msg"><span class="mic">📩</span><span class="mtt"><b>Mesajlar</b><span class="mtx">Yükleniyor…</span></span><span class="bd"></span><span class="mar">›</span></button>`
     :`<div class="ubar"><span class="uc">👤 Misafir</span><button class="btn adyes" data-acc="reg">Kullanıcı adı al</button><button class="btn ghost" data-acc="login">Giriş yap</button></div>`}
   return {api,ask,needAsk,dirty,logout,bar,rename,menu,inbox,msgs,logged:()=>!!tok,name:()=>nm};
 })();
