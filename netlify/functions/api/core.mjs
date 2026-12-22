@@ -84,6 +84,20 @@ Nasıl oynanır? 👇
 
 Tek kişilik oyunlar bölümünden hemen dene, bol şans! 🍀
 
+FİRİ GAMES 🎮` }, { id: "tekkart-duyuru-1", x: `🃏 Yeni parti oyunu geldi: Tek Kart!
+
+🟥🟨🟩🟦 Hepimizin bildiği o meşhur renkli kart oyunu artık FİRİ GAMES'te! 🎉
+
+👥 2-10 kişi, herkes kendi telefonundan oynar
+🎴 Aynı renk ya da aynı sayıyı at, kartlarını ilk sen bitir
+😈 +2 ve +4'lerle arkadaşlarını yak
+🕵️ +4'e itiraz et, blöfü yakala
+📣 Son kartında "TEK KART!" demeyi unutma, yoksa yakalanırsın!
+
+Arkadaşlarını topla, Parti oyunları bölümünden oda kur ve hemen başla 🥳
+
+Bakalım ilk +4'ü kim yiyecek? 😂
+
 FİRİ GAMES 🎮` }];
 // bir kereye mahsus belirli oyuncuya özel mesaj (isim gevşek eşleşir: büyük/küçük harf, boşluk, Türkçe harf fark etmez)
 const loose = s => String(s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâî]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[c])).replace(/[^a-z0-9]/g, "");
