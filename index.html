@@ -1321,7 +1321,7 @@ function wcLayout(words,R){
   // kelimeleri bulmaca gibi kesiştirerek yerleştir
   let best=null;
   for(let at=0;at<40;at++){
-    const ws=[...words].sort((a,b)=>[...b].length-[...a].length||R()-.5);
+    const rk=new Map(words.map(w=>[w,R()])),ws=[...words].sort((a,b)=>[...b].length-[...a].length||rk.get(a)-rk.get(b)||(a<b?-1:a>b?1:0));
     if(at>0){for(let i=ws.length-1;i>1;i--){const j=1+Math.floor(R()*i);[ws[i],ws[j]]=[ws[j],ws[i]]}}
     const G=new Map(),key=(r,c)=>r+","+c,pl=[];
     const put=(w,r,c,d)=>{[...w].forEach((ch,i)=>G.set(key(r+(d?i:0),c+(d?0:i)),ch));pl.push({w,r,c,d})};
@@ -1339,8 +1339,8 @@ function wcLayout(words,R){
       // en sıkı (küçük alan) yerleşimi seç
       const area=o=>{let r0=1e9,r1=-1e9,c0=1e9,c1=-1e9;for(const k of G.keys()){const[r,c]=k.split(",").map(Number);r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}
         const n=a.length;r0=Math.min(r0,o.r);c0=Math.min(c0,o.c);r1=Math.max(r1,o.r+(o.d?n-1:0));c1=Math.max(c1,o.c+(o.d?0:n-1));return{w:c1-c0+1,h:r1-r0+1}};
-      opts=opts.map(o=>({...o,a:area(o)})).filter(o=>o.a.w<=10&&o.a.h<=10);if(!opts.length)continue;
-      opts.sort((p,q)=>(q.x-p.x)||(p.a.w*p.a.h-q.a.w*q.a.h)||(R()-.5));put(w,opts[0].r,opts[0].c,opts[0].d)}
+      opts=opts.map((o,i)=>({...o,a:area(o),k:R(),i})).filter(o=>o.a.w<=10&&o.a.h<=10);if(!opts.length)continue;
+      opts.sort((p,q)=>(q.x-p.x)||(p.a.w*p.a.h-q.a.w*q.a.h)||(p.k-q.k)||(p.i-q.i));put(w,opts[0].r,opts[0].c,opts[0].d)}
     if(!best||pl.length>best.pl.length||(pl.length===best.pl.length&&R()<.3))best={pl,G};
     if(best.pl.length===words.length)break;
   }
@@ -1368,7 +1368,7 @@ function wcGen(lv){
       let subs=[];for(let i=0;i<X.C.length;i++){if(i===bi||X.len[i]>T.L)continue;if(fits(X.M[i],bm))subs.push(X.C[i])}
       const fresh=subs.filter(w=>!recent.has(w)),pool=pass===0?fresh:subs;
       if(pool.length+1<T.min)continue;
-      pool.sort((a,b)=>[...b].length-[...a].length||R()-.5);
+      const pk=new Map(pool.map(w=>[w,R()]));pool.sort((a,b)=>[...b].length-[...a].length||pk.get(a)-pk.get(b)||(a<b?-1:a>b?1:0));
       const pick=[base,...pool.slice(0,T.max*2)].slice(0,T.max+3);
       const lay=wcLayout(pick,R);if(lay.words.length<T.min)continue;
       lay.words=lay.words.slice(0,T.max);
@@ -1492,10 +1492,12 @@ function runWheel(){
   const B=ui.area.querySelector("#wcb"),Gd=ui.area.querySelector("#wcg"),Wd=ui.area.querySelector("#wcw"),Rd=ui.area.querySelector("#wcr"),Ln=ui.area.querySelector("#wcl"),CH=ui.area.querySelector("#wcch");
   const key=(r,c)=>r+","+c;
   const sigOf=()=>P.base+":"+P.words.map(x=>x.w).join(",");
-  function save(){store.set("wc-cur",{lv,sig:sigOf(),found:[...found],rev:[...rev],bonus:[...bonus],hints,sec:ui.clk.sec()})}
+  function save(){store.set("wc-cur",{lv,sig:sigOf(),pz:{base:P.base,letters:[...P.letters],W:P.W,H:P.H,hard:!!P.hard,words:P.words.map(x=>({w:x.w,cells:x.cells}))},found:[...found],rev:[...rev],bonus:[...bonus],hints,sec:ui.clk.sec()})}
   function load(){
-    P=wcLevel(lv);if(!P){lv=1;P=wcLevel(1)}
     const cur=store.get("wc-cur",null);
+    // yarım kalan bölüm: kaydedilen bulmacanın aynısını aç (yerler/kelimeler değişmesin)
+    if(cur&&cur.lv===lv&&cur.pz&&Array.isArray(cur.pz.words)&&cur.pz.words.length&&Array.isArray(cur.pz.letters)){const z=cur.pz;P={lv,base:z.base,letters:[...z.letters],W:z.W,H:z.H,hard:!!z.hard,words:z.words.map(x=>({w:x.w,cells:x.cells}))};cur.sig=sigOf()}
+    else{P=wcLevel(lv);if(!P){lv=1;P=wcLevel(1)}}
     if(cur&&cur.lv===lv&&(!cur.sig||cur.sig===sigOf())){const gw=new Set(P.words.map(x=>x.w)),ok=new Set(P.words.flatMap(x=>x.cells.map(([r,c])=>key(r,c))));
       // kayıt bu bulmacaya ait değilse ya da kelime hem ekstra hem bulmaca kelimesiyse temizle
       found=new Set(cur.found.filter(w=>gw.has(w)));rev=new Set((cur.rev||[]).filter(k=>ok.has(k)));bonus=new Set((cur.bonus||[]).filter(w=>!gw.has(w)));hints=cur.hints|0;ui.clk.reset();ui.clk.acc=(cur.sec|0)*1000}
@@ -1507,7 +1509,7 @@ function runWheel(){
     ui.set("s1",lv);ui.set("s2",fmtN(pts));ui.set("s3",bonus.size);
     autoFound();drawGrid();drawWheel();Wd.textContent="";Wd.className="wcw";if(found.size&&P.words.every(x=>found.has(x.w)))setTimeout(win,700);
     if(lv===1&&!found.size){Wd.textContent="👆 Harfleri parmağınla birleştir";Wd.className="wcw on tip"}
-    loadDict();
+    loadDict();save();
     requestAnimationFrame(()=>{const o=B.getBoundingClientRect().bottom-innerHeight+10;if(o>0)S.scrollBy({top:o,behavior:"smooth"})});
   }
   function hardIntro(){const d=document.createElement("div");d.className="wchi";d.innerHTML=`<div><div class="f">🔥</div><b>ZOR SEVİYE!</b><span>Daha çok harf, daha çok kelime.<br>Bu seviyede puanlar 1,5 kat!</span></div>`;S.appendChild(d);SND.fx("warn");
