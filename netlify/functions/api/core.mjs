@@ -53,7 +53,21 @@ Puanların hesabında kalır, sadece haftalık liste yenilenir.
 🎁 Müjde: Yakında haftanın liderlerine özel ödüller gelecek! Şimdiden oyna, zirvedeki yerini kap 💪
 
 Bol şans! 🎮
-FİRİ GAMES` }];
+FİRİ GAMES` }, { id: "ciz-duyuru-1", x: `🎨 Yeni parti oyunu geldi: Çiz bakalım!
+
+Sizden gelen öneri üzerine hazırladık 💡 Fikirleriniz için çok teşekkürler 🙏💛
+
+Nasıl oynanır? 👇
+✏️ Herkese aynı komik durum gelir: "Balık tutan adam", "Köpekten kaçan çocuk" gibi
+⏱️ 3 dakikada kalem, silgi, boya ve renklerle çiz
+🤫 Çizimler isimsiz gelir, herkes 1-5 puan verir
+🏆 En çok puanı toplayan "En iyi ressam" olur!
+
+Arkadaşlarını topla, Parti oyunları bölümünden hemen dene 🥳
+
+Sizin de oyun fikriniz varsa "Oyun önermek istiyorum" bölümünden yazın, belki bir sonraki oyun sizinki olur 😉
+
+FİRİ GAMES 🎮` }];
 // bir kereye mahsus belirli oyuncuya özel mesaj (isim gevşek eşleşir: büyük/küçük harf, boşluk, Türkçe harf fark etmez)
 const loose = s => String(s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâî]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[c])).replace(/[^a-z0-9]/g, "");
 const DM_SEED = [{ id: "dm-omerkerem-1", who: "omerkerem", x: `🎉 Merhaba Ömer Kerem!
