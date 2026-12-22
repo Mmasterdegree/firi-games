@@ -535,6 +535,15 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 #solo .lbm .lgh{margin-top:18px;color:#fff;text-shadow:0 3px 0 #7a4cff}
 #solo .lbm ol.lg li{background:#ffffff14}#solo .lbm ol.lg li.lg1{position:relative;overflow:hidden;background:linear-gradient(135deg,#2a1a00,#120a2e 55%,#2a1a00);border:3px solid #ffd23f;box-shadow:0 0 0 2px #8a5a00,0 0 22px #ffc21a99,0 5px 0 #8a5a00;padding:14px 12px;color:#ffd23f}
 #solo .lbm li.lg1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff6c855,transparent);animation:lgshine 2.8s ease-in-out infinite;pointer-events:none}
+#solo .lbm ol.lg li.lg{position:relative;overflow:hidden;padding:12px 12px;border:2px solid;background:linear-gradient(135deg,#1c2246,#141833)}
+#solo .lbm ol.lg li.lg:nth-child(2){border-color:#dfe6f2;box-shadow:0 0 12px #dfe6f255,0 4px 0 #6d7690}
+#solo .lbm ol.lg li.lg:nth-child(3){border-color:#e9a066;box-shadow:0 0 12px #e9a06655,0 4px 0 #7a4417}
+#solo .lbm ol.lg li.lg .rk{font-size:24px}
+#solo .lbm ol.lg li.lg .nm,#solo .lbm ol.lg li.lg .vl{-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+#solo .lbm ol.lg li.lg .nm{font-size:18px}#solo .lbm ol.lg li.lg .vl{font-size:15px}
+#solo .lbm ol.lg li.lg:nth-child(2) .nm,#solo .lbm ol.lg li.lg:nth-child(2) .vl{background-image:linear-gradient(180deg,#ffffff,#c9d1e0 55%,#8f99ad)}
+#solo .lbm ol.lg li.lg:nth-child(3) .nm,#solo .lbm ol.lg li.lg:nth-child(3) .vl{background-image:linear-gradient(180deg,#ffe0c2,#e9a066 55%,#b0612a)}
+#solo .lbm ol.lg li.lg::after{content:"";position:absolute;top:0;left:-60%;width:30%;height:100%;background:linear-gradient(100deg,transparent,#ffffff22,transparent);animation:lgshine 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes lgshine{0%{left:-60%}60%,100%{left:130%}}
 #solo .lbm li.lg1 .rk{font-size:30px;filter:drop-shadow(0 0 6px #ffc21a)}
 #solo .lbm li.lg1 .nm,#solo .lbm li.lg1 .vl{background:linear-gradient(180deg,#fff7c2 0%,#ffd23f 45%,#e09b00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #6b4300) drop-shadow(0 0 8px #ffc21a88)}
@@ -1059,7 +1068,7 @@ const LB={cache:{},
     const r=d.w[0];el.innerHTML=`<em>HAFTANIN LİDERİ</em><b>${escH(r.n)}</b> · ${escH(r.l||fmtN(r.v))}`},
   async show(b){const d=await this.get(b,true);const me=window.FA&&FA.name();const m=document.createElement("div");m.className="lbm";
     const t=(LIST.find(g=>LBMAP[g.k]===b)||{}).t||"";
-    const med=["🏆","🥈","🥉"],lm=["👑","⭐","⭐"];
+    const med=["🏆","🥈","🥉"],lm=["👑","🥈","🥉"];
     const li=(r,i,cls,ic)=>`<li class="${cls}${me&&r.n===me?" me":""}"><span class="rk">${ic[i]||i+1}</span><span class="nm">${cls==="g1"?`<span class="tag">HAFTANIN LİDERİ</span>`:cls==="lg1"?`<span class="tag">★ EFSANE ★</span>`:""}${escH(r.n)}</span><span class="vl">${escH(r.l||fmtN(r.v))}</span></li>`;
     m.innerHTML=`<div class="lbk"><h3>🏆 Haftanın liderleri</h3><div class="lbs">${escH(t)} · bu haftanın ilk 10'u${d&&d.end?`<br>⏳ Pazartesi 00:00'da sıfırlanır (${this.left(d.end)} kaldı)`:""}</div>
       ${d&&d.w.length?`<ol>${d.w.map((r,i)=>li(r,i,i===0?"g1":"",med)).join("")}</ol>`:`<div class="emp">${d===null?"Şu an ulaşılamıyor, internetini kontrol et.":"Bu hafta henüz kimse yok. İlk lider sen ol! 🏆"}</div>`}
