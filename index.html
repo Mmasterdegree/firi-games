@@ -371,6 +371,8 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .wrow.shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .kb{margin-top:14px;display:grid;gap:6px;max-width:520px;margin-inline:auto}
+#solo .cwdock{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0 auto;max-width:560px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#16308ff2;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px #0006}
+#solo .cwdock .cwbar{margin:0 0 8px}#solo .cwdock .kb{margin-top:0}#solo .cwdock .kb button{min-height:48px}
 .kb .r{display:flex;gap:4px;justify-content:center}
 .kb button{flex:1;min-width:0;min-height:58px;padding:0;border-radius:9px;background:#dfe4f5;color:#1a1a1a;font-size:21px;font-weight:700}
 .wenter{display:block;width:100%;max-width:520px;margin:12px auto 0;min-height:56px;background:#3ddc97!important;color:#0b2a1c!important;font-size:22px;font-weight:900;letter-spacing:.05em;box-shadow:0 5px 0 #1f8a5a}
@@ -2090,7 +2092,7 @@ function runCw(){
     LST.innerHTML=`<h4>Soldan sağa →</h4><ol>${list(0)}</ol><h4>Yukarıdan aşağı ↓</h4><ol>${list(1)}</ol>`;
     ui.set("s1",`${done.size}/${P.words.length}`);ui.set("s2",hints);
   }
-  function choose(i,at){sel=i;const w=P.words[i];pos=0;if(at!=null)pos=Math.max(0,w.cells.findIndex(([r,c])=>key(r,c)===at));else{const e=w.cells.findIndex(([r,c])=>!inp[key(r,c)]);pos=e<0?0:e}SND.fx("tap");draw()}
+  function choose(i,at){sel=i;const w=P.words[i];pos=0;if(at!=null)pos=Math.max(0,w.cells.findIndex(([r,c])=>key(r,c)===at));else{const e=w.cells.findIndex(([r,c])=>!inp[key(r,c)]);pos=e<0?0:e}SND.fx("tap");draw();requestAnimationFrame(()=>{const c=G.querySelector(".cur"),dk=ui.area.querySelector(".cwdock");if(!c||!dk)return;const r=c.getBoundingClientRect(),top=dk.getBoundingClientRect().top;if(r.bottom>top-6||r.top<60)S.scrollBy({top:r.top-Math.max(80,top/2),behavior:"smooth"})})}
   G.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||fin)return;const k=+b.dataset.k;
     const ws=P.words.map((w,i)=>w.cells.some(([r,c])=>key(r,c)===k)?i:-1).filter(i=>i>=0);
     const i=ws.length>1&&ws.includes(sel)&&key(...P.words[sel].cells[pos])===k?ws.find(x=>x!==sel):ws.includes(sel)?sel:ws[0];choose(i,k)});
@@ -2124,10 +2126,14 @@ function runCw(){
   }
   KB.innerHTML=ROWS.map((r,i)=>`<div class="r">${[...r].map(c=>`<button data-c="${c}">${c}</button>`).join("")}${i===2?`<button class="w" data-c="DEL" aria-label="Sil">⌫</button>`:""}</div>`).join("");
   KB.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)type(b.dataset.c)});
+  // klavye ekranın altına sabit: yazarken ekran kaymaz
+  const dock=document.createElement("div");dock.className="cwdock";ui.area.appendChild(dock);dock.append(B,KB);
+  const kbPad=()=>{if(dock.isConnected)ui.area.style.paddingBottom=(dock.offsetHeight+12)+"px"};requestAnimationFrame(kbPad);addEventListener("resize",kbPad);
+  if(window.ResizeObserver)new ResizeObserver(kbPad).observe(dock);
   const off=onKey(e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Backspace"){e.preventDefault();type("DEL")}else if(e.key.length===1){const c=e.key.toLocaleUpperCase("tr-TR");if("ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ".includes(c))type(c)}});
   function start(){clearInterval(timer);P=cwBuild(20,13);usedAdd("cw-used",P.words.map(w=>w.a));inp={};done=new Set();hints=0;fin=false;t0=0;ui.set("s3","0:00");sel=null;choose(order()[0]);ui.msg("Bir soruya ya da kareye dokun, harfleri alttan yaz. İpucu için 🎬 düğmesine bas, kısa bir reklam izle.")}
   ui.ctl.innerHTML=`<button class="btn">Yeni bulmaca</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
-  stop=()=>{clearInterval(timer);off()};start();
+  stop=()=>{clearInterval(timer);off();removeEventListener("resize",kbPad)};start();
 }
 
 // ---------- Pasaparola ----------
@@ -2345,9 +2351,9 @@ function runTubes(){
   });
   function start(){ui.clk.reset();T.forEach(x=>{clearTimeout(x);clearInterval(x)});T=[];busy=false;tb.classList.remove("shk");sel=-1;hist=[];moves=0;extra=1;won=false;tubes=start0.map(x=>x.slice());ui.set("s1",level);ui.ctl.querySelector("#tNext").hidden=true;ui.ctl.querySelector("#tExtra").disabled=false;ui.msg("Bir bardağa dokun, sonra dökmek istediğin bardağa dokun. Üstteki renk ancak aynı rengin üstüne ya da boş bardağa dökülür.");draw()}
   function newLevel(){start0=gen();start()}
-  ui.ctl.innerHTML=`<button class="btn" id="tNext" hidden>Hemen geç</button><button class="btn ghost" id="tUndo">Geri al</button><button class="btn ghost" id="tRe">Baştan</button><button class="btn ghost" id="tExtra">🎬 +1 bardak <span class="adtag">reklam</span></button>`;
+  ui.ctl.innerHTML=`<button class="btn" id="tNext" hidden>Hemen geç</button><button class="btn ghost" id="tUndo">↩️ Geri al <span class="adtag">reklam</span></button><button class="btn ghost" id="tRe">Baştan</button><button class="btn ghost" id="tExtra">🎬 +1 bardak <span class="adtag">reklam</span></button>`;
   ui.ctl.querySelector("#tNext").onclick=()=>{SND.fx("tap");newLevel()};
-  ui.ctl.querySelector("#tUndo").onclick=()=>{if(!hist.length||won||busy)return;tubes=hist.pop();moves++;sel=-1;SND.fx("del");draw()};
+  ui.ctl.querySelector("#tUndo").onclick=()=>{if(!hist.length||won||busy){if(!hist.length)ui.msg("Geri alınacak hamle yok.");return}const s0=start0,h0=hist.length;rewardAd("renk-geri-al",()=>{if(won||busy||start0!==s0||hist.length!==h0||!hist.length)return;tubes=hist.pop();moves++;sel=-1;SND.fx("del");draw()})};
   ui.ctl.querySelector("#tRe").onclick=()=>{if(won||busy)return;SND.fx("tap");start()};
   ui.ctl.querySelector("#tExtra").onclick=()=>{if(!extra||won||busy)return;const s0=start0;
     rewardAd("bardak",()=>{if(!extra||won||start0!==s0)return;extra=0;tubes.push([]);ui.ctl.querySelector("#tExtra").disabled=true;SND.fx("good");ui.msg("+1 boş bardak eklendi!");draw()})};
@@ -3910,6 +3916,8 @@ function hostTick(){
     else{const v=memeRaters(G);if(!v.waiting.length&&(v.done.length||!v.can.length)){memeRate();return}}
     const key="m:"+vk(G)+ph;
     if(tmrKey!==key){clearTimeout(tmr);tmrKey=key;tmr=setTimeout(()=>{if(amHost()&&G&&G.id==="meme"&&"m:"+vk(G)+G.ph===key)(ph==="pick"?memeToVote:memeRate)()},Math.max(0,(G.st||Date.now())+qtOf(G)-Date.now()))}
+  } else if(G.id==="imp"&&G.ph==="vote"){
+    const a=answers(G);if(a.here.length&&!a.waiting.length)impVoteEnd();
   } else if(G.id==="most"&&G.ph==="vote"){
     const a=answers(G);
     if(a.here.length&&!a.waiting.length)mostReveal();
@@ -3993,6 +4001,20 @@ function quizNext(){
   if(G.i+1>=arr(G.qs).length){G={...G,ph:"end"};awardRank(rankList(G).map(x=>({p:x.p,k:x.s+"|"+x.t})));push();return}
   const c3=false;// sonraki soruya geçişte geri sayım yok
   G={...G,i:G.i+1,o:shuffle([0,1,2,3]),ph:"q",st:Date.now()+(c3?C3:0),c3:c3?1:0,c:null,right:[]};push();
+}
+function impVoteEnd(){
+  if(!G||G.id!=="imp"||G.ph!=="vote")return;
+  const a=answers(G),t={};for(const p of a.done)if(typeof p.v.x==="string")t[p.v.x]=(t[p.v.x]||0)+1;
+  const rows=Object.entries(t).filter(([p])=>p!=="-").sort((x,y)=>y[1]-x[1]),mx=rows[0]?rows[0][1]:0,skip=t["-"]|0;
+  const tops=rows.filter(r=>r[1]===mx);let out=null,tie=false;
+  if(!mx||skip>=mx)tie=true;else if(tops.length>1)tie=true;else out=tops[0][0];
+  const sp=arr(priv.s);let al=arr(G.pl),outs=arr(G.out);
+  if(out){al=al.filter(p=>p!==out);outs=[...outs,out]}
+  const last={p:out,imp:out?sp.includes(out):false,tie,t,nv:a.done.length};
+  G={...G,pl:al,out:outs,ph:"res",last};
+  const ai=al.filter(p=>sp.includes(p)).length,ac=al.length-ai;
+  if(sp.length&&(ai===0||ai>=ac)){G={...G,rev:{s:sp,w:priv.w,h:priv.h},auto:ai===0?"O":"I"};A.impWin(ai===0?"O":"I");return}
+  push();
 }
 function mostReveal(){
   const a=answers(G),t={};
@@ -4099,7 +4121,7 @@ const A={
       const it=pick(fr),k=Math.min(G.set.k,Math.max(1,pl.length-1)),spies=shuffle(ids).slice(0,k),a={};
       for(const p of ids)a[p]=enc(spies.includes(p)?"!"+it.h:it.w,p);
       priv={w:it.w,h:it.h,s:spies};
-      G={...base,id:"imp",r:base.r+1,uw:[...base.uw,it.w].slice(-HW),a,nm,first:pick(ids),k,c:it.c,rev:null};
+      G={...base,id:"imp",r:base.r+1,uw:[...base.uw,it.w].slice(-HW),a,nm,first:pick(ids),k,c:it.c,rev:null,pl:ids,out:[],ph:"talk",i:0,last:null};
     } else if(G.game==="quiz"){
       let fr=QZ.map((_,i)=>i).filter(i=>!base.uq.includes(i));if(fr.length<G.set.qn){fr=QZ.map((_,i)=>i);base.uq=[]}
       // konular karışık gelsin: her kategoriden sırayla
@@ -4141,6 +4163,11 @@ const A={
   },
   memeNext(){if(!G||G.id!=="meme"||G.ph!=="res")return;const rd=G.rd|0;if(rd+1>=MEMERND){G={...G,ph:"end",i:(G.i|0)+1};awardRank(memeRank(G).map(x=>({p:x.p,k:x.s+"|"+x.a})));push();return}G={...G,ph:"pick",rd:rd+1,i:(G.i|0)+1,j:0,subs:[],pt:[],st:Date.now()};push()},
   numNext(){if(G&&G.id==="num"&&G.ph==="ans")quizNext()},
+  // oylama: yönetici başlatır, herkes oy verince en çok oy alan elenir
+  impVote(){if(!G||G.id!=="imp"||G.rev||!Array.isArray(G.pl))return;G={...G,ph:"vote",i:(G.i|0)+1,last:null};push()},
+  impVoteEnd(){impVoteEnd()},
+  impCont(){if(!G||G.id!=="imp"||G.rev)return;const al=arr(G.pl);G={...G,ph:"talk",last:null,first:al.length?pick(al):G.first};push()},
+  iv(x){const g=curG();if(!g||g.id!=="imp"||g.ph!=="vote"||!arr(g.pl).includes(me.pid)||x===me.pid)return;vote(String(x))},
   impWin(x){if(!G||G.id!=="imp"||!G.rev||G.iw)return;const sp=arr(G.rev.s),m={};Object.keys(obj(G.a)).forEach(p=>{const s=sp.includes(p);if(x==="I"&&s)m[p]=20;else if(x==="O"&&!s)m[p]=10});G={...G,iw:x};awardMap(m);push()},
   pen(p){if(!G||typeof p!=="string")return;const tot={...obj(G.tot)};tot[p]=(tot[p]|0)-5;G={...G,tot,totN:nmMerge()};push()},
   lbReset(){if(!confirm("Lider tablosu sıfırlansın mı?"))return;G={...G,tot:{},totN:{}};push()},
@@ -4212,7 +4239,7 @@ function parseNum(v){
   return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN;
 }
 const fmt=n=>typeof n==="number"&&isFinite(n)?n.toLocaleString("tr-TR",{maximumFractionDigits:2}):"?";
-const OPEN=["copyLink","exitRoom","mmPick","mmRate","numSend","toggle","rename","claim","leaveHost","ans","mv","vpick","solo","lb","peekOn","peekOff","mt"];
+const OPEN=["copyLink","exitRoom","mmPick","mmRate","numSend","toggle","rename","claim","leaveHost","ans","mv","iv","vpick","solo","lb","peekOn","peekOff","mt"];
 function myRole(g){
   const s=obj(g.a)[me.pid];if(typeof s!=="string")return {c:null,team:[],last:""};
   const t=dec(s,me.pid),[c,tm]=t.split("|");
@@ -4270,7 +4297,7 @@ function viewLobby(g,host){
     const n=players().length,k=Math.min(set.k||1,Math.max(1,n-1)),cats=arr(set.cats);
     h+=`<div class="card"><h2>Kaç imposter olsun?</h2><div class="step">${host?`<button class="btn ghost" data-a="kDown" aria-label="Azalt">−</button>`:""}<b>${k}</b>${host?`<button class="btn ghost" data-a="kUp" aria-label="Artır">+</button>`:""}</div><div class="split"><div class="a">${k} imposter<small>sadece ipucu alır</small></div><div class="b">${Math.max(0,n-k)} oyuncu<small>gizli kelimeyi alır</small></div></div></div>`;
     h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Kategoriler</h2>${host?`<button class="btn ghost mini" data-a="allCats">${cats.length===CATS.length?"Hiçbiri":"Hepsi"}</button>`:""}</div><p class="mute" style="margin:4px 0 12px">${host?"Hiçbiri seçili değilse hepsinden gelir.":"Yönetici seçiyor."}</p><div class="chips">${CATS.map(c=>`<button class="chip${cats.includes(c)?" on":""}" ${host?`data-a="cat" data-x="${esc(c)}"`:"disabled"}>${esc(c)}</button>`).join("")}</div></div>`;
-    h+=`<div class="info"><b>Nasıl oynanır?</b> Normal oyunculara aynı gizli kelime, imposterlara sadece bir ipucu kelimesi gelir. Sırayla kelimeye yakın bir söz söyleyin. İmposter ipucuyla kelimeyi çözüp belli etmemeye çalışır, diğerleri saçma söz söyleyeni bulmaya çalışır. Kaç tur döneceğinize siz karar verin.</div>`;
+    h+=`<div class="info"><b>Nasıl oynanır?</b> Normal oyunculara aynı gizli kelime, imposterlara sadece bir ipucu kelimesi gelir. Sırayla kelimeye yakın bir söz söyleyin. İmposter ipucuyla kelimeyi çözüp belli etmemeye çalışır, diğerleri saçma söz söyleyeni bulmaya çalışır. Tur bitince yönetici <b>🗳️ Oylamayı başlat</b>'a basar; herkes oy verir, en çok oy alan elenir ve imposter olup olmadığı açıklanır. Sonra <b>Devam</b> ile yeni söz turuna geçilir. Bütün imposterlar elenirse diğerleri, imposterlar sayıca eşitlenirse imposter kazanır.</div>`;
   } else if(g.game==="quiz"){
     h+=`<div class="card"><h2>Kaç soru olsun?</h2><div class="chips">${[5,10].map(n=>`<button class="chip${set.qn===n?" on":""}" ${host?`data-a="qn" data-x="${n}"`:"disabled"}>${n} soru</button>`).join("")}</div></div>`;
     h+=`<div class="info"><b>Nasıl oynanır?</b> Herkesin telefonunda aynı soru çıkar. Her soru için <b>20 saniye</b> var. Cevabını seçince diğerlerini beklersin; herkes cevaplayınca ya da süre bitince doğru cevap görünür ve sıradaki soru açılır. Süre içinde cevap vermeyen o sorudan puan alamaz. Her doğru 1 puan, eşitlikte daha hızlı olan önde. Sonunda ilk üç kürsüye çıkar.</div>`;
@@ -4308,10 +4335,20 @@ function viewImp(g,host){
   else if(!show)h+=`<button class="secret hid" data-a="toggle">${mask("#ffd23f")}<div class="w" style="font-size:30px">Kartını görmek için dokun</div><div class="mute">Ekranı kimseye gösterme.</div></button>`;
   else if(txt.startsWith("!"))h+=`<button class="secret imp" data-a="toggle">${mask("#ffffff","#ff4f81")}<div class="lbl">Sen</div><div class="w">İMPOSTER'SIN</div><div class="lbl" style="margin-top:6px">İpucu kelimen</div><div class="h">${esc(txt.slice(1))}</div><div class="lbl" style="font-weight:500;margin-top:6px">Gizlemek için dokun</div></button>`;
   else h+=`<button class="secret word" data-a="toggle"><div class="lbl">Gizli kelime</div><div class="w">${esc(txt)}</div><div class="lbl" style="font-weight:500;margin-top:6px">Gizlemek için dokun</div></button>`;
-  h+=`<div class="info">Kategori: <b>${esc(g.c)}</b> · Bu turda <b>${Number(g.k)|0} imposter</b> var.<br>İlk sözü <b>${esc(nameOf(g.first,g))}</b> söylesin, sonra sırayla devam edin.</div>`;
+  const alive=arr(g.pl),outs=arr(g.out),iAmOut=outs.includes(me.pid),hasV=Array.isArray(g.pl);
+  if(iAmOut&&!g.rev)h+=`<div class="wait"><b>👻 Elendin</b><div style="margin-top:6px">Oyun bitene kadar söz söyleyemez ve oy veremezsin. İzlemeye devam et!</div></div>`;
+  h+=`<div class="info">Kategori: <b>${esc(g.c)}</b> · Bu turda <b>${Number(g.k)|0} imposter</b> var.${g.ph!=="vote"&&g.ph!=="res"&&!g.rev?`<br>İlk sözü <b>${esc(nameOf(g.first,g))}</b> söylesin, sonra sırayla devam edin.${hasV?" Tur bitince yönetici oylamayı başlatır.":""}`:""}${outs.length?`<br>Elenenler: ${outs.map(p=>esc(nameOf(p,g))).join(", ")}`:""}</div>`;
+  if(hasV&&g.ph==="vote"&&!g.rev){const a=answers(g),my=myV&&myV.k===a.key?myV.x:null;
+    h+=`<div class="qhead"><span>🗳️ Oylama</span><span>${a.done.length}/${a.here.length} oy</span></div>`;
+    if(!alive.includes(me.pid))h+=`<div class="wait">Oylama sürüyor… ${iAmOut?"Elendiğin için oy veremezsin.":""}</div>`;
+    else{h+=`<div class="card"><h2>${my?"Oyunu verdin":"Sence imposter kim?"}</h2><div class="chips">${alive.filter(p=>p!==me.pid).map(p=>`<button class="chip${my===p?" on":""}" data-a="iv" data-x="${esc(p)}">${esc(nameOf(p,g))}</button>`).join("")}<button class="chip${my==="-"?" on":""}" data-a="iv" data-x="-">🤷 Kimseyi atma</button></div><p class="mute" style="margin:10px 0 0">Herkes oy verince en çok oy alan elenir. Eşitlik olursa kimse elenmez. Fikrini değiştirebilirsin.</p></div>`;
+      if(my&&a.waiting.length)h+=`<div class="wait">Diğerleri bekleniyor…<b>${a.done.length}/${a.here.length}</b><div style="margin-top:6px;font-size:14px;color:#c9cff5">Oy vermeyenler: ${a.waiting.map(p=>esc(p.name)).join(", ")}</div></div>`}}
+  if(hasV&&g.ph==="res"&&g.last){const L=g.last,t=obj(L.t),rows=Object.entries(t).sort((x,y)=>y[1]-x[1]),tot=Math.max(1,L.nv|0);
+    h+=`<div class="reveal">${L.p?`<div style="color:#c9cff5">Oylama sonucu</div><div class="w">${esc(nameOf(L.p,g))} elendi</div><div style="margin-top:8px;font-size:22px;font-weight:900">${L.imp?"😈 İmposter'dı!":"😇 Masumdu!"}</div>`:`<div class="w">🤝 Berabere</div><div style="margin-top:8px">Kimse elenmedi.</div>`}${!g.rev?`<div style="margin-top:10px;color:#c9cff5">Kalan: ${alive.length} kişi${L.imp?"":" · İmposter hâlâ aranızda!"}</div>`:""}</div>`;
+    h+=`<div class="card bars">${rows.map(([p,n])=>`<div><div class="t"><span>${p==="-"?"🤷 Kimseyi atma":esc(nameOf(p,g))}</span><span>${n} oy</span></div><div class="tr"><i style="width:${n/tot*100}%"></i></div></div>`).join("")||"<p class='mute'>Kimse oy vermedi.</p>"}</div>`}
   if(g.rev&&Array.isArray(g.rev.s))h+=`<div class="reveal"><div style="color:#c9cff5">İmposter${g.rev.s.length>1?"lar":""}</div><div class="w">${g.rev.s.map(p=>esc(nameOf(p,g))).join(", ")}</div><div style="margin-top:10px">Kelime: <b>${esc(g.rev.w)}</b> · İpucu: <b>${esc(g.rev.h)}</b></div></div>`;
   if(g.rev&&!g.iw&&host)h+=`<div class="card"><h2>Bu turu kim kazandı?</h2><p class="mute" style="margin:0 0 10px">İmposter kazanırsa her imposter 20, diğerleri kazanırsa her biri 10 puan alır.</p><div class="row"><button class="btn pink" data-a="impWin" data-x="I">😈 İmposter kazandı</button><button class="btn" data-a="impWin" data-x="O">😇 Diğerleri kazandı</button></div></div>`;
-  if(g.iw)h+=`<div class="wait"><b>${g.iw==="I"?"İmposter kazandı! +20 🏆":"Diğerleri kazandı! +10 🏆"}</b>${mine?`<div style="margin-top:6px">${obj(g.gain)[me.pid]?`Sen +${obj(g.gain)[me.pid]} puan aldın.`:"Bu tur puan alamadın."}</div>`:""}</div>`;
+  if(g.iw)h+=`<div class="wait"><b>${g.iw==="I"?"İmposter kazandı! +20 🏆":"Diğerleri kazandı! +10 🏆"}</b>${g.auto==="O"?`<div style="margin-top:4px">Bütün imposterlar elendi!</div>`:g.auto==="I"?`<div style="margin-top:4px">İmposterlar sayıca yetişti, oyun onların!</div>`:""}${mine?`<div style="margin-top:6px">${obj(g.gain)[me.pid]?`Sen +${obj(g.gain)[me.pid]} puan aldın.`:"Bu tur puan alamadın."}</div>`:""}</div>`;
   return h+playersCard(host,g);
 }
 
@@ -4658,7 +4695,11 @@ function draw(){
     if(host)b=`<button class="btn big" data-a="start">Yeni oyun: ${esc(GAMES[g.game]?.t||"Oyun")}</button>`;
   } else if(g.id==="imp"){
     h+=viewImp(g,host);
-    if(host)b=g.rev?`<button class="btn" data-a="start">Yeni tur</button><button class="btn ghost" data-a="lobby">Oyunlar</button>`:`<button class="btn pink" data-a="reveal">İmposter'ı açıkla</button><button class="btn" data-a="start">Yeni tur</button>`;
+    if(host)b=g.rev?`<button class="btn" data-a="start">Yeni tur</button><button class="btn ghost" data-a="lobby">Oyunlar</button>`
+      :!Array.isArray(g.pl)?`<button class="btn pink" data-a="reveal">İmposter'ı açıkla</button><button class="btn" data-a="start">Yeni tur</button>`
+      :g.ph==="vote"?`<button class="btn" data-a="impVoteEnd">Oylamayı bitir</button><button class="btn ghost" data-a="reveal">İmposter'ı açıkla</button>`
+      :g.ph==="res"?`<button class="btn big" data-a="impCont">▶ Devam: yeni söz turu</button><button class="btn ghost" data-a="reveal">İmposter'ı açıkla</button>`
+      :`<button class="btn big" data-a="impVote">🗳️ Oylamayı başlat</button><button class="btn pink" data-a="reveal">İmposter'ı açıkla</button><button class="btn ghost" data-a="start">Yeni tur</button>`;
   } else if(g.id==="quiz"){
     h+=viewQuiz(g,host);
     if(host)b=g.ph==="end"?`<button class="btn" data-a="start">Tekrar oyna</button><button class="btn ghost" data-a="lobby">Oyunlar</button>`:g.ph==="q"?`<button class="btn ghost" data-a="skip">Beklemeden geç</button><button class="btn ghost" data-a="lobby">Bitir</button>`:"";
