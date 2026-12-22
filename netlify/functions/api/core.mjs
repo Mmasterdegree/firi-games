@@ -79,6 +79,16 @@ Müjdeli haber: Önerdiğin oyun yakında FİRİ GAMES'in 🎈 Parti oyunları b
 Böyle güzel fikirlerin olursa "Oyun önermek istiyorum" bölümünden yazmaya devam et, her öneriyi okuyoruz 💡
 
 Sevgiyle, FİRİ GAMES 🎮` }];
+// hafta bitince haftanın liderine tebrik
+const WEEKWIN = (n, games) => `👑 Tebrikler ${n}!
+
+Geçen haftayı ${games} 1. sırada, HAFTANIN LİDERİ olarak tamamladın! 🏆🔥
+
+Bütün hafta herkes seni yakalamaya çalıştı ama zirve senindi 💪 FİRİ GAMES'te adın en tepede parladı ✨ Bu başarıyı gerçekten hak ettin, seninle gurur duyuyoruz! 🙌
+
+Yeni hafta başladı ve liste sıfırlandı. Tacını korumaya hazır mısın? 😎 Yeni haftada da bol şans, başarılar dileriz! 🍀
+
+FİRİ GAMES 🎮`;
 const KEEP = 50, SHOW = 10, LEG = 3, MAXDATA = 64 * 1024, MAXFAIL = 5, LOCKMS = 15 * 60 * 1000, MAXTOK = 8;
 
 // küfür / uygunsuz isim filtresi (basit)
@@ -125,6 +135,19 @@ export function makeApi(db, adminKey) {
     const due = DM_SEED.filter(m => loose(u.n) === m.who && !(u.dms || []).includes(m.id));
     if (!due.length) return u;
     return (await updUser(u.k, y => { const now = Date.now(); y.dms = [...(y.dms || []), ...due.map(m => m.id)]; y.inbox = [...due.map(m => ({ id: m.id, t: now, x: m.x })), ...(y.inbox || [])].slice(0, 30); return y })) || u;
+  }
+  // yeni hafta başlayınca geçen haftanın liderlerine bir kere tebrik mesajı
+  async function weekCongrats() {
+    const W = weekInfo(), prev = W.id - 7, cur = await db.getE("msg/wk");
+    if (!cur) { await db.set("msg/wk", { done: prev }, { onlyIfNew: true }); return }
+    if ((cur.data.done | 0) >= prev) return;
+    const r = await db.set("msg/wk", { done: prev }, { onlyIfMatch: cur.etag }); if (!r.modified) return; // başka istek üstlendi
+    const wins = {};
+    for (const b of Object.keys(BOARDS)) { if (BOARDS[b].old) continue; const wk = await db.get(`lbw/${b}/${prev}`), top1 = wk && wk.rows && wk.rows[0]; if (top1) (wins[top1.k] = wins[top1.k] || []).push(BOARDS[b].t) }
+    for (const [k, gs] of Object.entries(wins)) {
+      const games = gs.length === 1 ? `${gs[0]} oyununda` : `${gs.slice(0, -1).join(", ")} ve ${gs[gs.length - 1]} oyunlarında`;
+      await updUser(k, y => { const id = `wl-${prev}`; if ((y.inbox || []).some(m => m.id === id)) return y; y.inbox = [{ id, t: Date.now(), x: WEEKWIN(y.n, games) }, ...(y.inbox || [])].slice(0, 30); return y });
+    }
   }
   async function allMsgs() {
     for (let i = 0; i < 6; i++) {
@@ -353,6 +376,8 @@ export function makeApi(db, adminKey) {
     // --- mesajlar: yönetici yazar, oyuncu sadece okur ---
     "GET inbox": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      try { await weekCongrats() } catch {}
+      a.u = (await db.get("u/" + a.u.k)) || a.u;
       a.u = await seedDm(a.u);
       const gl = await allMsgs(), since = (a.u.c || 0) - 7 * 864e5;
       const msgs = [...gl.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
@@ -378,6 +403,7 @@ export function makeApi(db, adminKey) {
     },
     "GET admin/msgs": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      try { await weekCongrats() } catch {}
       const out = (await allMsgs()).map(m => ({ ...m, to: "*", n: "Herkes" }));
       for (const key of (await db.list("u/")).slice(0, 2000)) { let u = await db.get(key); if (u) u = await seedDm(u); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
       out.sort((x, y) => y.t - x.t); return [200, { msgs: out.slice(0, 200) }];
