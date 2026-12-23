@@ -3767,7 +3767,8 @@ function runStory(){
   intro();
 }
 
-window.firiSolo={open:()=>{if(window.FA&&FA.needAsk())FA.ask(open);else open()},play:k=>{const f=()=>{open();startGame(k)};if(window.FA&&FA.needAsk())FA.ask(f);else f()},close,notify,isOpen:()=>isOpen,refresh:()=>{if(isOpen&&!inGame)menu()}};
+window.firiSolo={open:()=>{if(window.FA&&FA.needAsk())FA.ask(open);else open()},play:k=>{const f=()=>{open();startGame(k)};if(window.FA&&FA.needAsk())FA.ask(f);else f()},close,notify,isOpen:()=>isOpen,refresh:()=>{if(isOpen&&!inGame)menu()},
+  synced:ch=>{if(susp&&ch.includes(susp.k))dropSusp();if(isOpen&&inGame&&ch.includes(curKey)){startGame(curKey);setTimeout(()=>LB.toast("✅ İlerlemen hesabından yüklendi, kaldığın seviyeden devam!","",null,5000),500)}else if(isOpen&&!inGame)menu()}};
 })();
 </script>
 
@@ -5930,6 +5931,28 @@ window.FA=(()=>{
   async function api(m,path,body){const r=await fetch("/api/"+path,{method:m,headers:{"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:body?JSON.stringify(body):undefined,keepalive:m==="POST"&&path==="save"});
     let j={};try{j=await r.json()}catch{}if(r.status===401&&tok&&path!=="login"){drop()}if(!r.ok){const e=new Error(j.msg||"Bir sorun oldu, tekrar dene.");e.st=r.status;throw e}return j}
   function collect(){const d={};for(let i=0;i<LS.length;i++){const k=LS.key(i);if(!k||!k.startsWith("firi-"))continue;const s=k.slice(5);if(!syncKey(s))continue;try{d[s]=JSON.parse(LS.getItem(k))}catch{}}return d}
+  // İki ilerleme kaydını birleştirir (a eski, b yeni): seviye ve rekorlar asla geri gitmez, süre rekorlarında en kısası kalır.
+  function mergeData(a, b) {
+    a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {};
+    const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
+    for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
+    const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
+    if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
+    for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
+    for (const k of ["chess", "mj2-help"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) if (N(a[k][q]) > N(r[q])) r[q] = a[k][q]; o[k] = r }
+    if (Array.isArray(a["facts-seen"])) o["facts-seen"] = [...new Set([...a["facts-seen"], ...(Array.isArray(b["facts-seen"]) ? b["facts-seen"] : [])])];
+    const W = d => N(d["w-fin"]) * 1000 + (isO(d["w-prog"]) ? N(d["w-prog"].lv) * 10 + N(d["w-prog"].n) : 0);
+    if (W(a) > W(b)) o["w-prog"] = a["w-prog"] ?? null;
+    // yarım kalan bölüm, seviyesi ileride olan kayıttan gelir
+    if (N(a["wc-lv"]) > N(b["wc-lv"])) o["wc-cur"] = a["wc-cur"] ?? null;
+    if (N(a["mj2-lv"]) > N(b["mj2-lv"])) o["mj2-cur"] = a["mj2-cur"] ?? null;
+    return o;
+  }
+  const LVK={wheel:"wc-lv",mj:"mj2-lv",tubes:"tube-lv",word:"w-prog"};
+  // sunucudaki kayıtla telefondakini birleştir; açık oyunun seviyesi değiştiyse oyun doğru seviyeden yeniden açılır
+  function take(srv,newer){const loc=collect(),b4={};for(const k in LVK)b4[k]=LS.getItem("firi-"+LVK[k]);loc._t=+LS.getItem("firi-acc-t")||0;
+    const m=newer?mergeData(srv,loc):mergeData(loc,srv);apply(m);try{if(m._t)LS.setItem("firi-acc-t",String(m._t))}catch{}
+    const ch=Object.keys(LVK).filter(k=>LS.getItem("firi-"+LVK[k])!==b4[k]);window.firiSolo&&firiSolo.synced&&firiSolo.synced(ch);return m}
   function apply(d){if(!d||typeof d!=="object")return;
     for(let i=LS.length-1;i>=0;i--){const k=LS.key(i);if(k&&k.startsWith("firi-")&&syncKey(k.slice(5))&&!(k.slice(5) in d))LS.removeItem(k)}
     for(const[k,v]of Object.entries(d)){if(syncKey(k))try{LS.setItem("firi-"+k,JSON.stringify(v))}catch{}}}
@@ -5938,13 +5961,15 @@ window.FA=(()=>{
   // her değişiklik bir sıra numarası alır; gönderim sırasında yeni değişiklik olursa işaret silinmez, tekrar gönderilir
   let seq=0;
   async function push(){if(!tok)return;if(busy){clearTimeout(tmr);tmr=setTimeout(push,1500);return}busy=true;const my=seq;
-    try{const d=collect();d._t=+LS.getItem("firi-acc-t")||Date.now();await api("POST","save",{data:d});if(seq===my)LS.removeItem(DK);else{clearTimeout(tmr);tmr=setTimeout(push,1500)}}catch{clearTimeout(tmr);tmr=setTimeout(push,15000)}busy=false}
+    try{const d=collect();d._t=+LS.getItem("firi-acc-t")||Date.now();const r=await api("POST","save",{data:d});if(r&&r.data)take(r.data,true);if(seq===my)LS.removeItem(DK);else{clearTimeout(tmr);tmr=setTimeout(push,1500)}}catch{clearTimeout(tmr);tmr=setTimeout(push,15000)}busy=false}
   function dirty(){if(!tok)return;seq++;try{LS.setItem(DK,"1");LS.setItem("firi-acc-t",String(Date.now()))}catch{}clearTimeout(tmr);tmr=setTimeout(push,2500)}
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
-  async function boot(){if(!tok)return;try{if(LS.getItem(DK)){await push()}else{const j=await api("GET","me");if(j&&j.data){const lt=+LS.getItem("firi-acc-t")||0,st=+j.data._t||0;if(lt&&st&&lt>st){await push()}else{apply(j.data);if(st)LS.setItem("firi-acc-t",String(st))}if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
+  async function boot(){if(!tok)return;try{{const j=await api("GET","me");if(j&&j.data){const lt=+LS.getItem("firi-acc-t")||0,st=+j.data._t||0,mine=!!LS.getItem(DK)||lt>st;take(j.data,mine);if(mine)await push();if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
+  // uzun süre arkada kalan sekme geri gelince önce hesabın son halini al
+  let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(tok&&hid&&Date.now()-hid>180000){hid=0;api("GET","me").then(j=>{if(j&&j.data)take(j.data,!!LS.getItem(DK))}).catch(()=>{})}});
   const needAsk=()=>!tok&&!sessionStorage.getItem("firi-guest");
   // giriş penceresi
   function ask(after,mode){

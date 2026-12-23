@@ -159,9 +159,43 @@ function cleanData(d) {
   return out;
 }
 
+// İki ilerleme kaydını birleştirir (a eski, b yeni): seviye ve rekorlar asla geri gitmez, süre rekorlarında en kısası kalır.
+export function mergeData(a, b) {
+  a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {};
+  const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
+  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
+  const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
+  if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
+  for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
+  for (const k of ["chess", "mj2-help"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) if (N(a[k][q]) > N(r[q])) r[q] = a[k][q]; o[k] = r }
+  if (Array.isArray(a["facts-seen"])) o["facts-seen"] = [...new Set([...a["facts-seen"], ...(Array.isArray(b["facts-seen"]) ? b["facts-seen"] : [])])];
+  const W = d => N(d["w-fin"]) * 1000 + (isO(d["w-prog"]) ? N(d["w-prog"].lv) * 10 + N(d["w-prog"].n) : 0);
+  if (W(a) > W(b)) o["w-prog"] = a["w-prog"] ?? null;
+  // yarım kalan bölüm, seviyesi ileride olan kayıttan gelir
+  if (N(a["wc-lv"]) > N(b["wc-lv"])) o["wc-cur"] = a["wc-cur"] ?? null;
+  if (N(a["mj2-lv"]) > N(b["mj2-lv"])) o["mj2-cur"] = a["mj2-cur"] ?? null;
+  return o;
+}
+const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
+const ahead = (m, d) => PROG.some(k => JSON.stringify(m[k] ?? null) !== JSON.stringify(d[k] ?? null));
+
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
 // adminKey: Netlify ortam değişkeni ADMIN_KEY (yönetim sayfası için)
 export function makeApi(db, adminKey) {
+  // bir kereye mahsus onarım: eski sürümde ilerlemesi geri düşmüş hesapları liderlik tablosundaki en iyi sonucuna çıkar
+  async function floorOf(k) {
+    const f = {}, row = async b => ((await board(b)).data.rows || []).find(r => r.k === k), num = l => { const m = /^(\d+)\. (seviye|bölüm)/.exec(l || ""); return m ? +m[1] : 0 };
+    for (const [b, p] of [["wheel", "wc"], ["mj2", "mj2"]]) { const r = await row(b); if (r) { f[p + "-pts"] = r.v; const n = num(r.l); if (n) f[p + "-lv"] = n + 1 } }
+    { const r = await row("tubes"); if (r) f["tube-lv"] = r.v + 1 }
+    for (const [b, key] of [["block", "blk"], ["g2048", "2048"], ["snake", "snake"], ["story", "story-best"], ["hunt2", "hunt-best"], ["word", "w-best"]]) { const r = await row(b); if (r) f[key] = r.v }
+    { const r = await row("pp"), m = r && /(\d+) doğru/.exec(r.l || ""); if (m) f["pp-best"] = +m[1] }
+    if (f["w-best"]) { const c = f["w-best"] % 1000; f["w-fin"] = Math.floor(f["w-best"] / 1000); f["w-prog"] = { lv: Math.min(6, Math.floor(c / 10) + 1), n: Math.min(2, c % 10) } }
+    return f;
+  }
+  async function healed(u) {
+    if (u.fx1) return u; const f = await floorOf(u.k);
+    return (await updUser(u.k, x => { x.data = mergeData(f, x.data || {}); x.fx1 = 1; return x })) || u;
+  }
   async function seedDm(u) {
     const due = DM_SEED.filter(m => loose(u.n) === m.who && !(u.dms || []).includes(m.id));
     if (!due.length) return u;
@@ -286,17 +320,19 @@ export function makeApi(db, adminKey) {
       const t = newToken(), h = sha(t);
       const nu = await updUser(k, x => { x.fails = 0; x.lock = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
       await db.set("t/" + h, { k, c: Date.now() });
-      return [200, { token: t, name: nu.n, data: nu.data || {}, ren: nu.ren || 0 }];
+      return [200, { token: t, name: nu.n, data: (await healed(nu)).data || {}, ren: nu.ren || 0 }];
     },
     "GET me": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
+      a.u = await healed(a.u);
       return [200, { name: a.u.n, data: a.u.data || {}, ren: a.u.ren || 0, hasCode: !!a.u.rh }];
     },
     "POST save": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
       const d = cleanData(body.data); if (JSON.stringify(d).length > MAXDATA) return [413, { msg: "Veri çok büyük." }];
-      await updUser(a.u.k, x => { x.data = d; x.m = Date.now(); return x });
-      return [200, { ok: true }];
+      await healed(a.u);
+      const nu = await updUser(a.u.k, x => { x.data = mergeData(x.data, d); x.m = Date.now(); return x }), m = (nu && nu.data) || d;
+      return [200, ahead(m, d) ? { ok: true, data: m } : { ok: true }];
     },
     "POST logout": async (req) => {
       const a = await auth(req); if (!a) return [200, { ok: true }];
