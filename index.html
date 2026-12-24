@@ -2786,8 +2786,12 @@ function runMahjong(){
   // arkası dönük taş: ilk dokunuşta ön yüzü açılır, ikincide tepsiye gider; başka taşa dokununca yine kapanır
   const face=(i,open)=>{const e=els[i];if(!e||!al[i])return;e.classList.remove("in","fl","no");e.style.animationDelay="";void e.offsetWidth;e.classList.toggle("bk",!open);e.classList.toggle("sh",open);e.classList.add("fl");e.setAttribute("aria-label",open?MJN[T[i][3]]:"arkası dönük taş")};
   const hide=i=>{if(shown>=0&&shown!==i){const q=shown;shown=-1;face(q,false)}};
+  let duo=false;// açık duran taşın eşi açılınca ikisi birlikte tepsiye gider (go: 1 ilk taş, 2 ikinci taş)
   function tap(i,go){
-    if(over||!al[i])return;hide(i);if(tray.length>=MJ.CAP){jam(0);return}run();
+    if(over||!al[i]||duo&&!go)return;
+    if(!go&&shown>=0&&shown!==i&&T[shown][3]===T[i][3]&&MJ.free(A,al,i)&&tray.length<MJ.CAP){const a=shown,T0=T,w=bk[i]?380:60;duo=true;if(bk[i]){run();face(i,true);SND.fx("flip")}
+      setTimeout(()=>{duo=false;if(!alive||over||T!==T0||!al[a]||!al[i])return;tap(a,1);setTimeout(()=>{if(alive&&!over&&T===T0)tap(i,2)},RM?0:130)},w);return}
+    hide(i);if(go!==2&&tray.length>=MJ.CAP){jam(0);return}run();
     if(!MJ.free(A,al,i)){SND.fx("bad");const e=els[i];e.classList.remove("no");void e.offsetWidth;e.classList.add("no");say(A[i][0].some(j=>al[j])?"Bu taşın üstünde başka taş var.":"Bu taşın iki yanı da dolu.");return}
     if(bk[i]&&shown!==i&&!go){shown=i;face(i,true);SND.fx("flip");return}
     if(bk[i]){shown=-1;els[i].classList.remove("bk","sh","fl");els[i].setAttribute("aria-label",MJN[T[i][3]])}
@@ -2797,7 +2801,7 @@ function runMahjong(){
       const j=tray.splice(k,1)[0],f=els[j];els[i]=els[j]=null;SND.fx("tap");
       setTimeout(()=>{if(!alive)return;SND.fx("merge",16);try{navigator.vibrate&&navigator.vibrate(12)}catch{}[e,f].forEach(x=>x&&x.classList.add("go"));setTimeout(()=>[e,f].forEach(x=>x&&x.remove()),RM?0:380);settle()},FLY)}
     else{tray.push(i);SND.fx("place")}
-    upd();if(!left()&&!tray.length){win();return}save();if(tray.length>=MJ.CAP)jam(FLY+450)}
+    upd();if(!left()&&!tray.length){win();return}save();if(go!==1&&tray.length>=MJ.CAP)jam(FLY+450)}
   // dokun: al · basılı tut ya da sürükle: taş kalkar, altındaki görünür, bırakınca yerine döner
   let pd=null;const drop=()=>{if(!pd)return;clearTimeout(pd.tm);if(pd.m){pd.e.classList.remove("lf");pd.e.style.transform="";pd.e.style.transition=""}pd=null};
   const lift=()=>{if(!pd||over||!al[pd.i]||!pd.e.isConnected||A[pd.i][0].some(j=>al[j]))return false;if(!pd.m){pd.m=1;pd.e.classList.remove("in","fl","no");pd.e.classList.add("lf");SND.fx("pick",1)}return true};
@@ -2815,10 +2819,10 @@ function runMahjong(){
       adOffer({name:"mahjong-devam",title:"Tepsi doldu!",text:`4 farklı taş birikti, yer kalmadı. Tepsideki taşları tahtaya geri koyup karıştırarak devam edebilirsin (${left()+tray.length} taş kaldı).`,yes:"Reklam izle, tepsiyi boşalt",no:"Hayır, bitir",
         onYes(){if(alive&&T===L0)doShuffle(true)},onNo(){if(alive&&T===L0)lose()}})},ms)}
   function lose(){SND.fx("lose");loseScreen({title:"TEPSİ DOLDU!",sub:`${lv}. bölüm · ${left()+tray.length} taş kaldı`,btn:"TEKRAR DENE",again:()=>start(lv)})}
-  function doShuffle(all){if(all){tray.forEach(i=>al[i]=1);tray=[]}MJ.shuffle(T,al,TF(),r);used.s++;addH("s");hist=[];shown=-1;SND.fx("chime");draw(" in");say(all?"Tepsi boşaldı, taşlar karıştı!":"Taşlar karıştırıldı!");save();run()}
+  function doShuffle(all){if(all){tray.forEach(i=>al[i]=1);tray=[]}MJ.shuffle(T,al,TF(),r);used.s++;addH("s");hist=[];shown=-1;duo=false;SND.fx("chime");draw(" in");say(all?"Tepsi boşaldı, taşlar karıştı!":"Taşlar karıştırıldı!");save();run()}
   const HELP={
     h(){const p=MJ.hint(T,al,TF(),r);if(!p)return;used.h++;addH("h");unhint();p.forEach(i=>els[i].classList.add("hi"));SND.fx("good");say(p.length>1?"Parlayan iki taş eş, ikisini de al!":TF().includes(T[p[0]][3])?"Parlayan taşın eşi tepside, al!":"Sıradaki en iyi hamle: parlayan taş.",3500);save()},
-    u(){const p=hist.pop();if(!p)return;used.u++;addH("u");unhint();const[i,...t]=p;al[i]=1;tray=t;[i,...t].forEach(j=>{if(!els[j])mk(j," in");place(j,els[j],tray.indexOf(j))});SND.fx("del");upd();save()},
+    u(){const p=hist.pop();if(!p)return;used.u++;addH("u");unhint();const[i,...t]=p;al[i]=1;tray=t;[i,...t].forEach(j=>{if(!els[j])mk(j," in");place(j,els[j],tray.indexOf(j))});if(bk[i])face(i,false);SND.fx("del");upd();save()},
     s(){doShuffle(false)}};
   q(".mjh").onclick=e=>{const b=e.target.closest("[data-h]");if(!b||over||S.querySelector(".adov"))return;const k=b.dataset.h,full=tray.length>=MJ.CAP;
     if(k==="u"&&!hist.length){say("Geri alınacak hamle yok.");return}
