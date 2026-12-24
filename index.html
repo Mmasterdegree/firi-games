@@ -2790,11 +2790,15 @@ function runMahjong(){
   let duo=false;// açık duran taşın eşi açılınca ikisi birlikte tepsiye gider (go: 1 ilk taş, 2 ikinci taş)
   function tap(i,go){
     if(over||!al[i]||duo&&!go)return;
-    if(!go&&shown>=0&&shown!==i&&T[shown][3]===T[i][3]&&MJ.free(A,al,i)&&tray.length<MJ.CAP){const a=shown,T0=T,w=bk[i]?380:60;duo=true;if(bk[i]){run();face(i,true);SND.fx("flip")}
+    const eq=!go&&shown>=0&&shown!==i&&T[shown][3]===T[i][3]&&MJ.free(A,al,i);
+    if(eq&&tray.length<=MJ.CAP-2){/* iki taş için tepside iki boş yer gerekir */const a=shown,T0=T,w=bk[i]?380:60;duo=true;if(bk[i]){run();face(i,true);SND.fx("flip")}
       setTimeout(()=>{duo=false;if(!alive||over||T!==T0||!al[a]||!al[i])return;tap(a,1);setTimeout(()=>{if(alive&&!over&&T===T0)tap(i,2)},RM?0:130)},w);return}
     hide(i);if(go!==2&&tray.length>=MJ.CAP){jam(0);return}run();
     if(!MJ.free(A,al,i)){SND.fx("bad");const e=els[i];e.classList.remove("no");void e.offsetWidth;e.classList.add("no");say(A[i][0].some(j=>al[j])?"Bu taşın üstünde başka taş var.":"Bu taşın iki yanı da dolu.");return}
-    if(bk[i]&&shown!==i&&!go){shown=i;face(i,true);SND.fx("flip");return}
+    if(bk[i]&&shown!==i&&!go){shown=i;face(i,true);SND.fx("flip");
+      if(TF().includes(T[i][3])){const T0=T;duo=true;setTimeout(()=>{duo=false;if(alive&&!over&&T===T0&&al[i]&&shown===i&&TF().includes(T[i][3]))tap(i,true)},380)}// eşi tepside: kendiliğinden çıkar
+      else if(eq)say("Tepside tek boş yer kaldı, ikisi birlikte sığmaz.");
+      return}
     if(bk[i]){shown=-1;els[i].classList.remove("bk","sh","fl");els[i].setAttribute("aria-label",MJN[T[i][3]])}
     unhint();hist.push([i,...tray]);al[i]=0;const e=els[i],k=tray.findIndex(j=>T[j][3]===T[i][3]);e.classList.remove("in","no");e.style.animationDelay="";
     place(i,e,tray.length);
