@@ -163,7 +163,7 @@ function cleanData(d) {
 export function mergeData(a, b) {
   a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {};
   const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
-  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-hx", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
+  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
   const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
   if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
   for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
