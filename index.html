@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script src="/ikon.js?v=1"></script>
 <meta name="google-adsense-account" content="ca-pub-7727739627850435">
 <script>
 // İlk açılışta reklam yok: otomatik reklamlar ilk oyun bitip menüye/lobiye dönülünce başlar.
@@ -895,7 +896,7 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .cwl li em{font-style:normal;color:#5a6084;font-size:13px}
 .ppr{position:relative;margin:0 auto}
 .ppr span{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;font-weight:900;font-size:17px;transition:transform .2s}
-.ppr.hurry .ppc small{font-size:0}.ppr.hurry .ppc small::after{content:"⏰ Acele et!";font-size:15px;color:#ffd23f;font-weight:800}
+.ppr.hurry .ppc small{font-size:0}.ppr.hurry .ppc small::after{content:"Acele et!";font-size:15px;color:#ffd23f;font-weight:800}
 .ppr.hurry .ppc b{color:#ff4f81;animation:pphb 1s infinite}@keyframes pphb{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .ppr span.ok{background:#3ddc97;color:#0b2a1c}.ppr span.no{background:#ff4f81;color:#fff}
 .ppr span.cur{background:#ffd23f;color:#111426;transform:scale(1.35);box-shadow:0 0 12px #ffd23f}
@@ -1354,7 +1355,7 @@ function rewardAd(name,onReward,onCancel){
       adBreakDone(){if(got||!shown)onReward();else onCancel&&onCancel()}});// reklam yoksa ödül yine verilir
     return;
   }
-  let n=3;const d=adLayer(`<div class="tv">📺</div><h3>Reklam</h3><p>Burada kısa bir reklam gösterilecek.</p><b class="n">${n}</b><button class="btn ghost mini" data-x>Vazgeç</button>`,"adfake");
+  let n=3;const d=adLayer(`<div class="tv">${window.firiIkon?firiIkon("reklam"):""}</div><h3>Reklam</h3><p>Burada kısa bir reklam gösterilecek.</p><b class="n">${n}</b><button class="btn ghost mini" data-x>Vazgeç</button>`,"adfake");
   const iv=setInterval(()=>{n--;const b=d.querySelector(".n");if(b)b.textContent=n;if(n<=0){clearInterval(iv);d.remove();onReward()}},1000);
   d.querySelector("[data-x]").onclick=()=>{clearInterval(iv);d.remove();onCancel&&onCancel()};
 }
