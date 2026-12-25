@@ -257,6 +257,22 @@ export function makeApi(db, adminKey) {
     const r = await db.getE("lb/" + b);
     return r ? r : { data: { rows: [] }, etag: null };
   }
+  // tahttan düşenler: Efsaneler'de ilk 3'ün her biri, haftalıkta yalnız 1. (oyuncu siteyi açınca bir kere gösterilir)
+  // kayıt: u.fall["a:oyun" | "w:oyun"] = { f: düşmeden önceki sıra, t, w: hafta }
+  async function addFall(k, id, f, w) {
+    try { await updUser(k, x => { const o = (x.fall || {})[id]; if (o && o.w === w && o.f <= f) return null; x.fall = { ...(x.fall || {}), [id]: { f, t: Date.now(), w } }; return x }) } catch {}
+  }
+  // gösterirken güncel tabloya bakılır: yerini geri alan ya da haftası biten kayıt gösterilmez
+  async function falls(u) {
+    const out = [], W = weekInfo().id;
+    for (const [id, o] of Object.entries(u.fall || {})) {
+      const wk = id[0] === "w", b = id.slice(2), B = BOARDS[b]; if (!B || B.old || (wk && o.w !== W)) continue;
+      const d = wk ? await db.get(`lbw/${b}/${W}`) : (await board(b)).data, rows = (d && d.rows) || [], i = rows.findIndex(r => r.k === u.k), up = rows[o.f - 1];
+      if (!up || up.k === u.k || (i >= 0 && i < o.f)) continue;
+      out.push({ id, t: o.t, b, g: B.t, wk, f: o.f, r: i + 1, by: up.n, l: up.l });
+    }
+    return out.sort((x, y) => x.f - y.f || y.t - x.t).slice(0, 12);
+  }
   async function editBoards(fn) {
     const wid = weekInfo().id;
     for (const key of Object.keys(BOARDS).flatMap(b => ["lb/" + b, `lbw/${b}/${wid}`])) {
@@ -331,7 +347,7 @@ export function makeApi(db, adminKey) {
     "GET me": async (req) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
       a.u = await healed(a.u);
-      return [200, { name: a.u.n, data: a.u.data || {}, own: await owner(a.u), ren: a.u.ren || 0, hasCode: !!a.u.rh }];
+      return [200, { name: a.u.n, data: a.u.data || {}, own: await owner(a.u), fall: await falls(a.u), ren: a.u.ren || 0, hasCode: !!a.u.rh }];
     },
     "POST save": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
@@ -364,6 +380,7 @@ export function makeApi(db, adminKey) {
         const r = await db.set("lb/" + b, { rows: kept }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
         if (!r.modified) continue;
         allRes = { rank: idx + 1, top: kept.slice(0, LEG), legend: idx >= 0 && idx < LEG && !prevIn };
+        if (idx >= 0) for (let j = idx; j < Math.min(LEG, oi < 0 ? rows.length : oi); j++) await addFall(rows[j].k, "a:" + b, j + 1, 0);
       }
       // 2) bu hafta: puan biriktiren oyunlarda bu hafta kazanılan, diğerlerinde haftanın en iyisi
       for (let i = 0; i < 6; i++) {
@@ -379,6 +396,7 @@ export function makeApi(db, adminKey) {
         const r = await db.set(wkey, { rows: kept }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
         if (!r.modified) continue;
         const rank = idx + 1;
+        if (rank === 1 && prevLeader && prevLeader !== a.u.k) await addFall(prevLeader, "w:" + b, 1, W.id);
         return [200, { improved: true, rank: rank <= SHOW ? rank : 0, leader: rank === 1, newLeader: rank === 1 && prevLeader !== a.u.k, top: top(kept), all, end: W.end }];
       }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
@@ -454,7 +472,14 @@ export function makeApi(db, adminKey) {
       a.u = await seedDm(a.u);
       const gl = await allMsgs(), since = (a.u.c || 0) - 7 * 864e5;
       const msgs = [...gl.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
-      return [200, { msgs, mr: a.u.mr || 0, rd: a.u.rd || [] }];
+      return [200, { msgs, mr: a.u.mr || 0, rd: a.u.rd || [], fall: await falls(a.u) }];
+    },
+    // düşüş bildirimi görüldü: o ana kadarki kayıtlar silinir
+    "POST fall/ok": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      const s = Array.isArray(body.s) ? body.s.slice(0, 40) : [];
+      await updUser(a.u.k, x => { if (!x.fall) return null; for (const q of s) { const o = q && x.fall[String(q.id)]; if (o && o.t <= +q.t) delete x.fall[String(q.id)] } return x });
+      return [200, { ok: true }];
     },
     "POST inbox/read": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];

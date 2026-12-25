@@ -3869,7 +3869,7 @@ function runStory(){
 }
 
 window.firiSnd=SND;window.firiBuzz=buzz;
-window.firiSolo={open:()=>{if(window.FA&&FA.needAsk())FA.ask(open);else open()},play:k=>{const f=()=>{open();startGame(k)};if(window.FA&&FA.needAsk())FA.ask(f);else f()},close,notify,isOpen:()=>isOpen,refresh:()=>{if(isOpen&&!inGame)menu()},
+window.firiSolo={open:()=>{if(window.FA&&FA.needAsk())FA.ask(open);else open()},play:k=>{const f=()=>{open();startGame(k)};if(window.FA&&FA.needAsk())FA.ask(f);else f()},close,notify,isOpen:()=>isOpen,idle:()=>!isOpen||!inGame,game:b=>{const g=LIST.find(g=>LBMAP[g.k]===b);return g?g.k:""},refresh:()=>{if(isOpen&&!inGame)menu()},
   synced:ch=>{if(susp&&ch.includes(susp.k))dropSusp();if(isOpen&&inGame&&ch.includes(curKey)){startGame(curKey);setTimeout(()=>LB.toast("✅ İlerlemen hesabından yüklendi, kaldığın seviyeden devam!","",null,5000),500)}else if(isOpen&&!inGame)menu()}};
 })();
 </script>
@@ -6136,6 +6136,8 @@ render();
 })();
 </script>
 <style>
+.flc{font-size:54px;line-height:1;text-align:center;animation:flc .9s ease-out both}@keyframes flc{0%{transform:translateY(-50px) rotate(-20deg);opacity:0}55%{transform:translateY(6px) rotate(16deg);opacity:1}100%{transform:rotate(12deg)}}@media(prefers-reduced-motion:reduce){.flc{animation:none}}
+.fll{display:grid;gap:10px;margin:12px 0;max-height:52vh;overflow:auto}.fli{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff;color:#1a1f4a;border-radius:16px;padding:12px}.fli .flm{font-size:30px;line-height:1}.fli>div{flex:1;min-width:0}.fli strong{font-size:17px}.fli p{margin:2px 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.fli .fls{color:#4d5480;font-size:14px}.fli button{margin-top:8px;width:100%;min-height:44px;border:0;border-radius:12px;background:#ffd23f;color:#3a2400;font:inherit;font-weight:900;font-size:15px;cursor:pointer}.flk{width:100%;min-height:46px;border:0;border-radius:12px;background:#ffffff2b;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .acov{position:fixed;inset:0;z-index:96;background:#0b0f2bd9;display:flex;align-items:flex-end;justify-content:center;animation:fbin .2s ease-out}
 @media (min-width:560px){.acov{align-items:center}}
 .acc{position:relative;width:100%;max-width:460px;max-height:94vh;max-height:94dvh;overflow:auto;color:#fff;border-radius:28px 28px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#8a4cff,#3b2bd0 40%,#1d3bb8 75%);box-shadow:0 -10px 40px #0008;animation:fbup .25s ease-out}
@@ -6207,7 +6209,7 @@ window.FA=(()=>{
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
-  async function boot(){if(!tok)return;try{{const j=await api("GET","me");own(j&&j.own);if(j&&j.data){const lt=+LS.getItem("firi-acc-t")||0,st=+j.data._t||0,mine=!!LS.getItem(DK)||lt>st;take(j.data,mine);if(mine)await push();if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
+  async function boot(){if(!tok)return;try{{const j=await api("GET","me");own(j&&j.own);setTimeout(()=>fallen(j&&j.fall),900);if(j&&j.data){const lt=+LS.getItem("firi-acc-t")||0,st=+j.data._t||0,mine=!!LS.getItem(DK)||lt>st;take(j.data,mine);if(mine)await push();if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
   // uzun süre arkada kalan sekme geri gelince önce hesabın son halini al
   let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(tok&&hid&&Date.now()-hid>180000){hid=0;api("GET","me").then(j=>{if(j&&j.data)take(j.data,!!LS.getItem(DK))}).catch(()=>{})}});
@@ -6341,10 +6343,19 @@ window.FA=(()=>{
     try{if(LS.getItem(DK))await push();await api("POST","logout",{})}catch{}drop();window.firiSolo&&firiSolo.refresh&&firiSolo.refresh()}
   // --- mesaj kutusu (yönetici yazar, oyuncu okur; her mesaj tek tek açılır) ---
   let MB={msgs:[],mr:0,rd:new Set()},mbT=0;
+  // tahttan düşme bildirimi: site açılınca ya da oyun listesindeyken çıkar, oyunun ortasında çıkmaz
+  function fallen(L){if(!tok||!Array.isArray(L)||!L.length||document.querySelector(".acov,.flov,#solo .lbm"))return;const pt=document.getElementById("psTop");if(!window.firiSolo||!firiSolo.idle()||pt&&!pt.hidden)return;
+    const e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),MD=["🥇","🥈","🥉"];
+    const tx=x=>x.wk?`<b>Haftanın liderliği</b> tahtından düştün!`:`<b>Efsaneler</b> tablosunda ${x.f===1?"tahttan düştün!":x.f+". sıradan düştün!"}`;
+    const sub=x=>`${x.wk?"Yeni lider":x.f===1?"Tahtın yeni sahibi":x.f+". sıranın yeni sahibi"}: <b>${e(x.by)}</b> <small>(${e(x.l)})</small>${x.r?`<br>Şu an ${x.r}. sıradasın.`:""}`;
+    const d=document.createElement("div");d.className="acov flov";d.innerHTML=`<div class="acc" role="dialog" aria-modal="true" aria-label="Liderlik bildirimi"><button class="x" data-x aria-label="Kapat">✕</button><div class="flc">👑</div><h3>${L.length>1?`${L.length} yerde sıran elden gitti!`:"Sıran elden gitti!"}</h3><p class="sub">Pes etmek yok, geri alabilirsin! 💪</p><div class="fll">${L.map(x=>`<div class="fli"><span class="flm">${x.wk?"🏆":MD[x.f-1]||"👑"}</span><div><strong>${e(x.g)}</strong><p>${tx(x)}</p><p class="fls">${sub(x)}</p><button data-g="${e(x.b)}">⚔️ ${x.f===1?"Tahtını geri al":"Yerini geri al"}</button></div></div>`).join("")}</div><button class="flk" data-x>Tamam</button></div>`;
+    document.body.appendChild(d);
+    const seen=()=>{d.remove();api("POST","fall/ok",{s:L.map(x=>({id:x.id,t:x.t}))}).catch(()=>{})};
+    d.onclick=v=>{const g=v.target.closest("[data-g]");if(g){const k=firiSolo.game(g.dataset.g);seen();if(k)firiSolo.play(k);return}if(v.target===d||v.target.closest("[data-x]"))seen()}}
   const isRead=m=>m.t<=MB.mr||MB.rd.has(m.id);
   const unread=()=>MB.msgs.filter(m=>!isRead(m)).length;
   function badge(){const n=unread();document.querySelectorAll("#solo .mbar").forEach(b=>{b.classList.toggle("new",n>0);const d=b.querySelector(".bd");if(d)d.textContent=n?`${n} yeni mesaj`:"";const t=b.querySelector(".mtx");if(t)t.textContent=n?"Okumak için dokun 👆":MB.msgs.length?"Yeni mesaj yok":"Henüz mesaj yok"})}
-  async function inbox(){if(!tok)return;try{const j=await api("GET","inbox");if(j&&Array.isArray(j.msgs)){let loc=[];try{loc=JSON.parse(LS.getItem("firi-msg-rd")||"[]")}catch{}MB={msgs:j.msgs,mr:+j.mr||0,rd:new Set([...(j.rd||[]),...loc])};badge()}}catch{}
+  async function inbox(){if(!tok)return;try{const j=await api("GET","inbox");if(j&&Array.isArray(j.msgs)){let loc=[];try{loc=JSON.parse(LS.getItem("firi-msg-rd")||"[]")}catch{}MB={msgs:j.msgs,mr:+j.mr||0,rd:new Set([...(j.rd||[]),...loc])};badge();fallen(j.fall)}}catch{}
     clearInterval(mbT);mbT=setInterval(()=>{if(document.visibilityState==="visible"&&document.querySelector("#solo .mbar"))inbox()},180000)}
   function markRead(m){if(isRead(m))return;MB.rd.add(m.id);try{LS.setItem("firi-msg-rd",JSON.stringify([...MB.rd].slice(-200)))}catch{}badge();api("POST","inbox/read",{id:m.id}).catch(()=>{})}
   function msgs(){const S=document.getElementById("solo")||document.body,d=document.createElement("div");d.className="lbm";
