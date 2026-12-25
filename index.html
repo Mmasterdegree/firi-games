@@ -76,6 +76,7 @@ header.wrap{display:flex;align-items:center;justify-content:space-between;gap:10
 @media (orientation:landscape) and (max-height:480px),(min-width:700px){.rmaps{grid-template-columns:repeat(5,minmax(0,1fr))}.rmap small{display:none}.rmap svg{height:84px}}
 .rgaz{margin:0 0 12px;padding:14px;border-radius:18px;text-align:center;font-weight:900;font-size:20px;line-height:1.25;background:linear-gradient(135deg,#8a4cff,#1d3bb8);color:#fff}.rgaz small{display:block;font-size:15px;font-weight:700;margin-top:4px;color:#ffe89a}
 .npb{display:flex;align-items:center;gap:10px;background:#fff3c4;color:#2a2100;border-radius:16px;padding:10px 12px;margin:8px 0;text-align:left;font-size:15px;width:100%;box-sizing:border-box}.npb span{flex:1}.npb small{display:block;font-size:13px;color:#5b4a10}.npb .btn{flex:0 0 auto;background:#1d3bb8;color:#fff}.npb .npx{background:none;color:#5b4a10;min-width:36px;min-height:44px;font-size:16px}
+.game .hotb{display:inline-block;font-style:normal;font-size:12px;font-weight:800;background:#ff4f2e;color:#fff;border-radius:99px;padding:2px 8px;margin-left:4px;vertical-align:middle;white-space:nowrap}
 .game .adbadge{display:inline-block;font-style:normal;font-size:12px;font-weight:800;background:#ffd23f;color:#111426;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .game span{font-weight:400;color:var(--mute);font-size:14px;line-height:1.35;display:block}
 .step{display:flex;align-items:center;gap:14px}
@@ -1353,6 +1354,16 @@ const LIST=[
  {k:"mem",t:"Hafıza kartları",d:"Kartları çevir, eşlerini bul. 4 seviye; ustada kartlar birbirine benziyor!",b:()=>{const m=store.get("memr",{});const t=MEMLV.map((l,i)=>m[i]?`${l.n} ${m[i]}`:"").filter(Boolean).join(" · ");return "En az hamle: "+(t||"henüz yok")},run:runMem},
  {k:"snake",t:"Yılan",d:"Yemleri ye, uza ama kendine ve duvara çarpma.",b:()=>`Rekor: ${store.get("snake",0)}`,run:runSnake}
 ];
+// en çok oynanan oyun üstte: sayılar sunucudan gelir, son hali telefonda durur ki liste açılır açılmaz doğru sırada olsun
+{let O={};try{O=JSON.parse(localStorage.getItem("og-ord"))||{}}catch{}
+ const n=k=>Number(O[k])||0;
+ // L: liste, key: oyunun sayaç adı, nw: eşitlikte yeni oyun önde
+ window.firiOrder=(L,key,nw)=>L.map((g,i)=>({g,i,c:n(key(g)),w:nw&&nw(g)?1:0})).sort((a,b)=>b.c-a.c||b.w-a.w||a.i-b.i).map(x=>x.g);
+ window.firiHot=k=>n(k)>0&&Object.keys(O).every(q=>q===k||q[0]!==k[0]||n(q)<=n(k));
+ window.firiPlay=k=>{try{const T=JSON.parse(localStorage.getItem("og-pl")||"{}"),t=Date.now();if(t-(T[k]||0)<180000)return;T[k]=t;localStorage.setItem("og-pl",JSON.stringify(T))}catch{}
+  fetch("/api/play",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({g:k}),keepalive:true}).catch(()=>{})};
+ const get=()=>fetch("/api/plays").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){O=j.p;try{localStorage.setItem("og-ord",JSON.stringify(O))}catch{}}}).catch(()=>{});
+ let at=Date.now();get();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-at>600000){at=Date.now();get()}})}
 // yeni oyun etiketi: oyuna ilk kez girilene kadar listede (en üstte) ve ana ekrandaki düğmede görünür. Yeni oyuna LIST içinde nw:"anahtar" yazmak yeter.
 const isNew=g=>g.nw&&!store.get(g.nw,0);
 function firiNew(){const b=document.getElementById("soloBtn");if(!b)return;let t=b.querySelector(".newb");const g=LIST.find(isNew);if(!g){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="newb";b.appendChild(t)}t.textContent="YENİ OYUN: "+g.t}
@@ -1361,7 +1372,7 @@ function menu(){
   firiNew();
   if(inGame)window.firiAutoAds&&firiAutoAds();
   stop&&stop();stop=null;inGame=false;
-  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${[...LIST.filter(isNew),...LIST.filter(g=>!isNew(g))].map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}</b><span>${g.d}</span><span class="grec">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
+  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${firiOrder(LIST,g=>"s:"+g.k,isNew).map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}${firiHot("s:"+g.k)?` <em class="hotb">🔥 En çok oynanan</em>`:""}</b><span>${g.d}</span><span class="grec">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
   S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="msg")FA.msgs();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
@@ -1389,7 +1400,7 @@ function dropSusp(){if(susp){try{susp.stop&&susp.stop()}catch{}susp=null}}
 function startGame(k){
   const g=LIST.find(x=>x.k===k);if(!g)return;
   if(susp&&susp.k===k){askResume(g);return}
-  dropSusp();curKey=k;pauseH=null;resumeH=null;g.run();
+  dropSusp();curKey=k;pauseH=null;resumeH=null;firiPlay("s:"+k);g.run();
 }
 function askResume(g){
   const d=document.createElement("div");d.className="sndp";
@@ -1397,7 +1408,7 @@ function askResume(g){
   S.appendChild(d);
   d.onclick=e=>{const b=e.target.closest("[data-r]");if(!b){if(e.target===d)d.remove();return}d.remove();SND.fx("tap");
     if(b.dataset.r==="cont"){const sv=susp;susp=null;stop&&stop();S.innerHTML="";sv.nodes.forEach(n=>S.appendChild(n));stop=sv.stop;resumeH=sv.resume;cheatH=sv.cheat;curKey=g.k;inGame=true;try{history.pushState({firi:"game"},"")}catch{}try{sv.resume&&sv.resume()}catch{}}
-    else{dropSusp();curKey=g.k;g.run()}};
+    else{dropSusp();curKey=g.k;firiPlay("s:"+g.k);g.run()}};
 }
 function askLeave(){
   if(S.querySelector("#leaveAsk"))return;
@@ -4761,7 +4772,7 @@ function fresh(old){
 const keep=g=>({game:g.game,set:g.set,uw:g.uw,uq:g.uq,un:arr(g.un),um:g.um,us:arr(g.us),r:g.r,tot:obj(g.tot),totN:obj(g.totN)});
 function save(){if(myH)ls.set("og-host",{h:myH,G,priv,t:Date.now(),code:CODE})}
 const slim=g=>{if(!g)return g;const{uw,uq,un,um,us,...r}=g;return r};
-function push(){save();if(G&&G.uw)ls.set("og-hist",{uw:G.uw,uq:G.uq,un:G.un,um:G.um,us:G.us});if(room)room.presence({h:myH,g:slim(G)}).catch(()=>{errMsg="Bağlantı hatası, tekrar dene.";render()});hostTick();render()}
+function push(){save();if(G&&G.id!=="lobby"&&G.r!==pPlR){pPlR=G.r;if(CODE!==BOTCODE&&window.firiPlay)firiPlay("p:"+G.id)}if(G&&G.uw)ls.set("og-hist",{uw:G.uw,uq:G.uq,un:G.un,um:G.um,us:G.us});if(room)room.presence({h:myH,g:slim(G)}).catch(()=>{errMsg="Bağlantı hatası, tekrar dene.";render()});hostTick();render()}
 function claim(){
   const hp=hostPeer();
   const old=hp&&!hp.sameTab?hp.presence.g:G;
@@ -5215,9 +5226,12 @@ function rankList(g){
   return arr(g.pl).map(p=>({p,s:sc[p]|0,t:tm[p]||0})).sort((a,b)=>b.s-a.s||a.t-b.t);
 }
 
+// lobideyken sıra değişmesin (parmağın altından oyun kaymasın): her oda ekranı açılışında bir kez hesaplanır
+let pOrd=null,pPlR=null;
+function pOrder(){const E=Object.entries(GAMES);if(!window.firiOrder)return E;const r=curG()?.r;if(!pOrd||pOrd.r!==r)pOrd={r,l:firiOrder(E,e=>"p:"+e[0],e=>e[1].nw)};return pOrd.l}
 function viewLobby(g,host){
   let h=`<section class="hero"><div><h1>FİRİ GAMES</h1><p>${host?"Bir oyun seç, ayarla ve başlat.":`Yönetici: <b style="color:var(--sun)">${esc(hostName())}</b>. Oyun başlayınca ekranın kendiliğinden değişecek.`}</p></div>${heroArt}</section>`;
-  h+=`<div class="games" style="margin-bottom:14px">${Object.entries(GAMES).map(([k,v])=>`<button class="game${g.game===k?" on":""}" ${host?`data-a="pickGame" data-x="${k}"`:"disabled"}>${ICON[k]}<div><b>${esc(v.t)}${v.ad?' <em class="adbadge">📺 Reklamlı</em>':""}${v.nw?' <em class="adbadge">✨ Yeni</em>':""}</b><span>${esc(v.d)}</span></div></button>`).join("")}</div>`;
+  h+=`<div class="games" style="margin-bottom:14px">${pOrder().map(([k,v])=>`<button class="game${g.game===k?" on":""}" ${host?`data-a="pickGame" data-x="${k}"`:"disabled"}>${ICON[k]}<div><b>${esc(v.t)}${v.ad?' <em class="adbadge">📺 Reklamlı</em>':""}${v.nw?' <em class="adbadge">✨ Yeni</em>':""}${window.firiHot&&firiHot("p:"+k)?' <em class="hotb">🔥 En çok oynanan</em>':""}</b><span>${esc(v.d)}</span></div></button>`).join("")}</div>`;
   const set=obj(g.set);
   if(g.game==="imp"){
     const n=players().length,k=Math.min(set.k||1,Math.max(1,n-1)),cats=arr(set.cats);

@@ -27,6 +27,9 @@ export function weekInfo(now = Date.now()) {
   const day = Math.floor((now + 3 * 3600e3) / 864e5), start = day - ((day + 3) % 7);
   return { id: start, end: (start + 7) * 864e5 - 3 * 3600e3 };
 }
+// oynanma sayacı: s = tek kişilik, p = parti
+const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
+const weekDay = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
 const fmtN = n => Number(n).toLocaleString("tr-TR");
 // otomatik mesajlar
 const WELCOME = n => `🎉 Hoş geldin ${n}!
@@ -589,6 +592,22 @@ export function makeApi(db, adminKey, push) {
       for (let i = 0; i < 6; i++) { const cur = await db.getE(lk); if (!cur) return [200, { ok: true }]; const rows = (cur.data.rows || []).filter(r => r.k !== k);
         const r = await db.set(lk, { rows }, { onlyIfMatch: cur.etag }); if (r.modified) return [200, { ok: true }] }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
+    },
+    // --- en çok oynananlar: son 7 gün, yeni günler daha ağır basar ---
+    "POST play": async (req, url, body) => {
+      const g = String(body.g || ""); if (!PLAYS.has(g)) return [400, { msg: "Bilinmeyen oyun." }];
+      const day = weekDay();
+      for (let i = 0; i < 6; i++) {
+        const cur = await db.getE("plays"), d = {}; for (const [k, v] of Object.entries((cur && cur.data.d) || {})) if (+k > day - 7) d[k] = v;
+        d[day] = { ...(d[day] || {}) }; d[day][g] = (d[day][g] | 0) + 1;
+        const r = await db.set("plays", { d }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) break;
+      }
+      return [200, { ok: true }];
+    },
+    "GET plays": async () => {
+      const day = weekDay(), o = {}, c = await db.get("plays");
+      for (const [k, v] of Object.entries((c && c.d) || {})) { const age = day - k; if (age >= 0 && age < 7) for (const g in v) o[g] = Math.round(((o[g] || 0) + v[g] * 0.8 ** age) * 100) / 100 }
+      return [200, { p: o }];
     },
     "GET top": async (req, url) => {
       const bs = String(url.searchParams.get("b") || "").split(",").filter(b => BOARDS[b]).slice(0, 20);
