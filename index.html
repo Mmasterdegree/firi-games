@@ -2020,7 +2020,7 @@ const H=640,GR=70,BR=15;// dünya yüksekliği, zemin, sincabın çarpma yarıç
   {n:"Kar",c:["#9fc6de","#f4fbff","#d3e6ef","#b2cfdf","#f5fbff","#8b9dac"],b:["#6b4a35","#9a704f","#523624","#e8d3b8"],l:["#eaf6fd","#ffffff","#cfe4f0"],sun:.7,cl:.8,snow:1,fir:1},
   {n:"Uzay",c:["#090b26","#2b1f5c","#3a2f6e","#2a2354","#6d61a8","#3b3366"],b:["#4a4470","#7d74ad","#332e55","#b9b0e6"],l:["#22c7d6","#7be9f2","#128a9b"],star:1,space:1},
   {n:"Deniz altı",c:["#0b5c8e","#2fa7c4","#1a7f9d","#12657f","#e5cf94","#b99a5c"],b:["#a8455a","#e0798a","#7d2f42","#ffc3c4"],l:["#ff8f5c","#ffb07a","#e06a45"],sea:1}];
-  const NT=TH.length,lvl=()=>Math.floor(score/50),spdOf=n=>150+Math.min(n,8)*22+Math.max(0,Math.min(n,16)-8)*8;
+  const NT=TH.length,lvl=()=>Math.floor(score/50),spdOf=n=>Math.min(680,150*Math.pow(1.55,n/2));// her 100 puanda 1,55 katı (50 puanda bir basamak), üst sınır 680
   const D={g:1450,up:-430,gap:196};
   let revived=false,hold=false,eat=0,W=400,S=1,mode="menu",x=0,y=0,vy=0,rot=0,flap=0,trees=[],fx=[],score=0,nuts=0,passed=0,dist=0,shield=0,inv=0,shake=0,sky=0,spd=150,rush=0,lv0=0,t=0,overAt=0,next=0,lastGap=300,live=true,run=true,vw=0,vh=0;
   const rnd=(a,b)=>a+Math.random()*(b-a),buzz=p=>{if(SND.sfx)try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
@@ -2029,8 +2029,8 @@ function tone(f,d,type,v,at=0,to){if(!SND.ctx||!SND.sfx)return;const s=SND.ctx.c
 const SFX={rush:()=>{const c=SND.ctx;if(!c||!SND.sfx)return;SND.noise(.75,.32,500,0,.8,"bandpass",3400);[392,523,784].forEach((q,i)=>tone(q,.16,"triangle",.1,i*.07))},flap:()=>tone(330,.12,"triangle",.16,0,560),pass:()=>{tone(880,.12,"sine",.14);tone(1175,.18,"sine",.14,.07)},nut:()=>{tone(1319,.11,"triangle",.11);tone(1760,.17,"triangle",.09,.07)},shield:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"sine",.15,i*.06)),brk:()=>{tone(500,.25,"square",.09,0,140)},hit:()=>{tone(170,.25,"square",.16,0,55);tone(420,.5,"triangle",.14,.12,110)},rec:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"triangle",.16,.35+i*.09))};
 
 function reset(){revived=hold=false;y=H*.42;vy=0;rot=0;trees=[];fx=[];score=nuts=passed=dist=0;shield=0;inv=0;shake=0;sky=0;spd=150;rush=0;lv0=0;next=W+60;lastGap=H*.42;ui.set("s1",0)}
-const sp=()=>255+(spd-150)*.55;// hız arttıkça ağaç arası da açılır, geçiş aralığı hiç daralmaz
-function addTree(){const h=Math.min(1,passed/45),gap=D.gap,lo=gap/2+46,hi=H-GR-gap/2-46,m=Math.max(lo,Math.min(hi,lastGap+rnd(-1,1)*(150+60*h))),n=trees.count=(trees.count|0)+1;lastGap=m;
+const sp=()=>Math.max(255+(spd-150)*.55,spd*.95);// hız arttıkça ağaç arası da açılır, geçiş aralığı hiç daralmaz
+function addTree(){const h=Math.min(1,passed/45),gap=D.gap,lo=gap/2+46,hi=H-GR-gap/2-46,m=Math.max(lo,Math.min(hi,lastGap+rnd(-1,1)*Math.min(150+60*h,190*(W-x)/spd))),n=trees.count=(trees.count|0)+1;lastGap=m;
   const o={x:W+60,m,gap,done:false,k:n%4,it:null,th:TH[lvl()%NT]};
   if(n%13===8&&!shield)o.it={t:"y",dx:sp()/2,y:m+rnd(-40,40)};else if(n>1&&Math.random()<.55)o.it=Math.random()<.5?{t:"p",dx:0,y:m+rnd(-gap*.22,gap*.22)}:{t:"p",dx:sp()/2,y:Math.max(80,Math.min(H-GR-60,m+rnd(-70,70)))};
   trees.push(o)}
