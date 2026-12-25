@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import { makeApi } from "./core.mjs";
+import * as push from "./push.mjs";
 
 // Not: depo bağlantısı HER istekte yeniden alınır; Netlify'ın verdiği erişim anahtarı
 // isteğe özeldir, önceki istekten kalan bağlantı "Token expired" hatası verir.
@@ -13,5 +14,5 @@ function db() {
     list: async prefix => (await s.list({ prefix })).blobs.map(b => b.key),
   };
 }
-export default async (req) => makeApi(db(), process.env.ADMIN_KEY || "")(req);
+export default async (req) => makeApi(db(), process.env.ADMIN_KEY || "", push)(req);
 export const config = { path: "/api/*" };

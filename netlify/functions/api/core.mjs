@@ -7,6 +7,7 @@ export const BOARDS = {
   block: { t: "Blok patlat", max: 5e7 },
   g2048: { t: "2048", max: 5e6 },
   snake: { t: "Yılan", max: 1e5 },
+  fly: { t: "Uçan Sincap", max: 1e5 },
   story: { t: "Başkan sensin!", max: 1e6 },
   pp: { t: "Pasaparola", max: 1e5 },
   hunt: { t: "Kelime avı (eski)", max: 1e5, old: true },
@@ -98,6 +99,34 @@ Arkadaşlarını topla, Parti oyunları bölümünden oda kur ve hemen başla �
 
 Bakalım ilk +4'ü kim yiyecek? 😂
 
+FİRİ GAMES 🎮` }, { id: "gazla-duyuru-1", x: `🏎️ Yeni parti oyunu geldi: Gazla!
+
+Arkadaşlarınla araba yarışı artık FİRİ GAMES'te! 🎉
+
+👥 8 kişiye kadar, herkes kendi telefonundan sürer
+🗳️ Yarıştan önce haritayı hep birlikte oylayın
+🗺️ 5 harita: Yeşil Vadi, Kızgın Çöl, Karlı Dağ, Gece Şehri, Tropik Ada
+🕹️ Sol elinle dön, sağ elinle gaza bas
+🔥 Turuncu şeritten geç, turboyu kap, arkadaşını solla!
+
+Arkadaşlarını topla, Parti oyunları bölümünden oda kur ve hemen başla 🏁
+
+Bakalım ilk yarışı kim kazanacak? 😎
+
+FİRİ GAMES 🎮` }, { id: "sincap-duyuru-1", x: `🐿️ Tek kişilik yeni oyun geldi: Uçan Sincap!
+
+Sincabımız kanatlandı, uçurmak sana kaldı 🎉
+
+👆 Ekrana dokun, sincap kanat çırpsın
+🌳 Ağaçların arasından geç: 1 puan
+🌰 Palamutları topla: 2 puan
+🍀 Yonca seni bir çarpmadan korur
+🌙 Uçtukça hızlanır; gün batar, gece olur, kar yağar!
+
+🏆 Liderlik tablosu sıfırdan başladı, ilk lider sen olabilirsin 👑
+
+Tek kişilik oyunlar bölümünden hemen dene, bol şans! 🍀
+
 FİRİ GAMES 🎮` }];
 // bir kereye mahsus belirli oyuncuya özel mesaj (isim gevşek eşleşir: büyük/küçük harf, boşluk, Türkçe harf fark etmez)
 const loose = s => String(s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâî]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[c])).replace(/[^a-z0-9]/g, "");
@@ -163,7 +192,7 @@ function cleanData(d) {
 export function mergeData(a, b) {
   a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {};
   const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
-  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
+  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
   const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
   if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
   for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
@@ -176,12 +205,30 @@ export function mergeData(a, b) {
   if (N(a["mj2-lv"]) > N(b["mj2-lv"])) o["mj2-cur"] = a["mj2-cur"] ?? null;
   return o;
 }
-const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
+const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "fly", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
 const ahead = (m, d) => PROG.some(k => JSON.stringify(m[k] ?? null) !== JSON.stringify(d[k] ?? null));
 
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
 // adminKey: Netlify ortam değişkeni ADMIN_KEY (yönetim sayfası için)
-export function makeApi(db, adminKey) {
+// push: { newKeys, okSub, send } (telefon bildirimi; verilmezse bildirimler kapalı çalışır)
+export function makeApi(db, adminKey, push) {
+  // anahtar ilk kullanımda üretilir, yalnız sunucu deposunda durur
+  async function pushKeys() {
+    const c = await db.get("push/vapid"); if (c) return c;
+    await db.set("push/vapid", push.newKeys(), { onlyIfNew: true }); return db.get("push/vapid");
+  }
+  const card = (x, id) => { const l = String(x).split("\n").map(s => s.trim()).filter(Boolean); return { t: (l[0] || "FİRİ GAMES").slice(0, 80), b: (l[1] || "Mesajı okumak için dokun.").slice(0, 160), g: String(id) } };
+  // to: "*" herkes ya da kullanıcı anahtarı; hata mesaj göndermeyi asla bozmaz
+  async function notify(to, m) {
+    if (!push) return 0;
+    try {
+      const keys = (await db.list(to === "*" ? "ps/" : `ps/${sha(to)}/`)).slice(0, 5000); if (!keys.length) return 0;
+      const k = await pushKeys(), msg = card(m.x, m.id); let ok = 0;
+      for (let i = 0; i < keys.length; i += 50) await Promise.all(keys.slice(i, i + 50).map(async q => { const r = await db.get(q); if (!r) return; const s = await push.send(r.s, msg, k); if (s) ok++; else if (s === null) await db.del(q) }));
+      return ok;
+    } catch (e) { console.error("bildirim", e); return 0 }
+  }
+  const psKey = (k, e) => `ps/${sha(k)}/${sha(e).slice(0, 32)}`;
   // bir kereye mahsus onarım: eski sürümde ilerlemesi geri düşmüş hesapları liderlik tablosundaki en iyi sonucuna çıkar
   async function floorOf(k) {
     const f = {}, row = async b => ((await board(b)).data.rows || []).find(r => r.k === k), num = l => { const m = /^(\d+)\. (seviye|bölüm)/.exec(l || ""); return m ? +m[1] : 0 };
@@ -225,7 +272,7 @@ export function makeApi(db, adminKey) {
       const cur = await db.getE("msg/all"), d = cur ? cur.data : { list: [] }, done = d.seeded || [], add = SEED.filter(m => !done.includes(m.id));
       if (!add.length) return d.list || [];
       const nd = { list: [...add.map(m => ({ id: m.id, t: Date.now(), x: m.x })), ...(d.list || [])].slice(0, 30), seeded: [...done, ...add.map(m => m.id)] };
-      const r = await db.set("msg/all", nd, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return nd.list;
+      const r = await db.set("msg/all", nd, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) { for (const m of add) await notify("*", m); return nd.list }
     }
     return [];
   }
@@ -299,6 +346,7 @@ export function makeApi(db, adminKey) {
       const r = await db.set("u/" + nk, nu, { onlyIfNew: true });
       if (!r.modified) return [409, { msg: "Bu kullanıcı adı alınmış, başka bir tane dene." }];
       for (const h of u.toks || []) await db.set("t/" + h, { k: nk, c: Date.now() });
+      for (const q of await db.list(`ps/${sha(oldK)}/`)) { const p = await db.get(q); if (p) await db.set(psKey(nk, p.s.endpoint), p); await db.del(q) }
       await db.del("u/" + oldK);
     }
     await editBoards(rows => { let ch = false; rows.forEach(r => { if (r.k === oldK) { r.k = nk; r.n = n; ch = true } }); return ch ? rows : null });
@@ -460,6 +508,7 @@ export function makeApi(db, adminKey) {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       const k = String(body.k || ""), u = await db.get("u/" + k); if (!u) return [404, { msg: "Kullanıcı bulunamadı." }];
       for (const h of u.toks || []) await db.del("t/" + h);
+      for (const q of await db.list(`ps/${sha(k)}/`)) await db.del(q);
       await db.del("u/" + k);
       await editBoards(rows => { const nr = rows.filter(r => r.k !== k); return nr.length !== rows.length ? nr : null });
       return [200, { ok: true }];
@@ -473,6 +522,20 @@ export function makeApi(db, adminKey) {
       const gl = await allMsgs(), since = (a.u.c || 0) - 7 * 864e5;
       const msgs = [...gl.filter(m => m.t >= since).map(m => ({ id: m.id, t: m.t, x: m.x, all: true })), ...(a.u.inbox || []).map(m => ({ id: m.id, t: m.t, x: m.x, all: false }))].sort((x, y) => y.t - x.t).slice(0, 40);
       return [200, { msgs, mr: a.u.mr || 0, rd: a.u.rd || [], fall: await falls(a.u) }];
+    },
+    // --- telefon bildirimi aboneliği ---
+    "GET push/key": async () => push ? [200, { key: (await pushKeys()).pub }] : [503, { msg: "Bildirimler şu an kapalı." }],
+    "POST push/on": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Bildirim için giriş yapmalısın." }];
+      const s = push && push.okSub(body.s); if (!s) return [400, { msg: "Bu tarayıcıda bildirim açılamadı." }];
+      const old = await db.list(`ps/${sha(a.u.k)}/`), q = psKey(a.u.k, s.endpoint); for (const o of old.filter(o => o !== q).slice(0, Math.max(0, old.length - 5))) await db.del(o); // en çok 6 cihaz
+      await db.set(q, { s, t: Date.now() });
+      await push.send(s, { t: "🔔 Bildirimler açıldı!", b: Date.now() < 1800000000000 ? "Yeni oyunlar geldi: 🏎️ Gazla! ve 🐿️ Uçan Sincap. Hemen dene!" : "Yeni oyunlar ve mesajlar artık telefonuna gelecek.", g: "hg" }, await pushKeys());
+      return [200, { ok: true }];
+    },
+    "POST push/off": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      await db.del(psKey(a.u.k, String(body.e || ""))); return [200, { ok: true }];
     },
     // düşüş bildirimi görüldü: o ana kadarki kayıtlar silinir
     "POST fall/ok": async (req, url, body) => {
@@ -493,11 +556,11 @@ export function makeApi(db, adminKey) {
       const m = { id: crypto.randomBytes(6).toString("hex"), t: Date.now(), x };
       if (to === "*") {
         for (let i = 0; i < 6; i++) { const cur = await db.getE("msg/all"), list = cur ? cur.data.list || [] : [];
-          const r = await db.set("msg/all", { ...(cur ? cur.data : {}), list: [m, ...list].slice(0, 30) }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return [200, { ok: true }] }
+          const r = await db.set("msg/all", { ...(cur ? cur.data : {}), list: [m, ...list].slice(0, 30) }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) return [200, { ok: true, push: await notify("*", m) }] }
         return [503, { msg: "Tekrar dene." }];
       }
       const u = await updUser(to, y => { y.inbox = [m, ...(y.inbox || [])].slice(0, 30); return y });
-      return u ? [200, { ok: true }] : [404, { msg: "Kullanıcı bulunamadı." }];
+      return u ? [200, { ok: true, push: await notify(to, m) }] : [404, { msg: "Kullanıcı bulunamadı." }];
     },
     "GET admin/msgs": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
