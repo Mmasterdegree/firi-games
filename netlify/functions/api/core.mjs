@@ -494,8 +494,9 @@ export function makeApi(db, adminKey, push) {
     "POST admin/login": async (req) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return [200, { ok: true }] },
     "GET admin/users": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
-      const keys = (await db.list("u/")).slice(0, 2000), out = [];
-      for (const key of keys) { const u = await db.get(key); if (u) out.push({ k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, code: !!u.rh, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
+      const keys = (await db.list("u/")).slice(0, 2000), out = [], pn = {};
+      for (const q of await db.list("ps/")) { const h = q.split("/")[1]; pn[h] = (pn[h] || 0) + 1 } // bildirim açık cihaz sayısı
+      for (const key of keys) { const u = await db.get(key); if (u) out.push({ np: pn[sha(u.k)] || 0, k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, code: !!u.rh, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
       out.sort((x, y) => (y.c || 0) - (x.c || 0));
       return [200, { users: out }];
     },

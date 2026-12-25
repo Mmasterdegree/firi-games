@@ -76,7 +76,7 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
 </div>
 <script>
 (()=>{
-  const $=q=>document.querySelector(q);let key=sessionStorage.getItem("firi-admin")||"",users=[],boards={};
+  const $=q=>document.querySelector(q);let key=sessionStorage.getItem("firi-admin")||"",users=[],boards={},npo=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const dt=t=>t?new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
   function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -93,9 +93,9 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
   async function loadUsers(){$("#ul").innerHTML=`<tr><td colspan="4" class="empty">Yükleniyor…</td></tr>`;
     try{users=(await api("GET","admin/users")).users;drawUsers()}catch(e){$("#ul").innerHTML=`<tr><td colspan="4" class="empty">${esc(e.message)}</td></tr>`}}
   function drawUsers(){const q=$("#q").value.trim().toLocaleLowerCase("tr-TR"),day=Date.now()-864e5,week=Date.now()-7*864e5;
-    $("#st").innerHTML=`<div><b>${users.length}</b>üye</div><div><b>${users.filter(u=>u.c>day).length}</b>bugün yeni</div><div><b>${users.filter(u=>(u.m||u.c)>week).length}</b>son 7 günde aktif</div>`;
-    const list=users.filter(u=>!q||u.n.toLocaleLowerCase("tr-TR").includes(q));
-    $("#ul").innerHTML=list.length?list.map(u=>`<tr><td><div class="nm">${esc(u.n)}${u.ren?`<span class="tag">adını değiştirdi</span>`:""}${u.lock?`<span class="tag lk">kilitli</span>`:""}${u.code?"":`<span class="tag">kurtarma kodu yok</span>`}</div>${u.old.length?`<div class="sm">Eski: ${u.old.map(esc).join(", ")}</div>`:""}<div class="sm">${u.dev} cihazda açık</div></td><td class="hm">${dt(u.c)}</td><td class="hm">${dt(u.m)}</td>
+    $("#st").innerHTML=`<div><b>${users.length}</b>üye</div><div><b>${users.filter(u=>u.c>day).length}</b>bugün yeni</div><div><b>${users.filter(u=>(u.m||u.c)>week).length}</b>son 7 günde aktif</div><div id="npf" role="button" tabindex="0" aria-pressed="${npo}" style="cursor:pointer;${npo?"outline:3px solid #ffd23f":""}"><b>🔔 ${users.filter(u=>u.np).length}</b>${npo?"hepsini göster":"bildirimi açık (görmek için dokun)"}</div>`;$("#npf").onclick=()=>{npo=!npo;drawUsers()};
+    const list=users.filter(u=>!npo||u.np).filter(u=>!q||u.n.toLocaleLowerCase("tr-TR").includes(q));
+    $("#ul").innerHTML=list.length?list.map(u=>`<tr><td><div class="nm">${esc(u.n)}${u.ren?`<span class="tag">adını değiştirdi</span>`:""}${u.np?`<span class="tag" style="background:#d9f8e8;color:#0b6b40">🔔 bildirim açık</span>`:""}${u.lock?`<span class="tag lk">kilitli</span>`:""}${u.code?"":`<span class="tag">kurtarma kodu yok</span>`}</div>${u.old.length?`<div class="sm">Eski: ${u.old.map(esc).join(", ")}</div>`:""}<div class="sm">${u.dev} cihazda açık</div></td><td class="hm">${dt(u.c)}</td><td class="hm">${dt(u.m)}</td>
       <td class="act"><button class="g" data-a="ren" data-k="${esc(u.k)}">✏️ İsim</button><button class="g" data-a="pin" data-k="${esc(u.k)}">🔑 PIN</button><button class="r" data-a="del" data-k="${esc(u.k)}">🗑️ Sil</button></td></tr>`).join(""):`<tr><td colspan="4" class="empty">Üye yok.</td></tr>`}
   $("#q").addEventListener("input",drawUsers);$("#rf").onclick=loadUsers;
   $("#ul").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const u=users.find(x=>x.k===b.dataset.k);if(!u)return;
@@ -127,7 +127,7 @@ td.act{white-space:nowrap;text-align:right}td.act button{padding:7px 10px;font-s
   $("#mrf").onclick=loadMsgs;
   $("#msend").onclick=async()=>{const x=$("#mx").value.trim(),to=$("#mto").value;if(!x)return alert("Mesaj boş olamaz.");
     const who=to==="*"?"TÜM kayıtlı oyunculara":`"${$("#mto").selectedOptions[0].textContent.replace("✉️ ","")}" adlı oyuncuya`;if(!confirm(`Bu mesaj ${who} gönderilsin mi?\n\n${x}`))return;
-    $("#msend").disabled=true;try{await api("POST","admin/msg",{to,x});$("#mx").value="";$("#mc").textContent="0/600";toast("Mesaj gönderildi.");loadMsgs()}catch(e){alert(e.message)}$("#msend").disabled=false};
+    $("#msend").disabled=true;try{const r=await api("POST","admin/msg",{to,x});$("#mx").value="";$("#mc").textContent="0/600";toast(r&&r.push?`Mesaj gönderildi. ${r.push} telefona bildirim gitti.`:"Mesaj gönderildi. Bildirimi açık telefon yok.");loadMsgs()}catch(e){alert(e.message)}$("#msend").disabled=false};
   $("#ml").addEventListener("click",async e=>{const b=e.target.closest("[data-id]");if(!b)return;if(!confirm("Bu mesaj silinsin mi? Oyuncular artık görmez."))return;
     try{await api("POST","admin/msgdel",{id:b.dataset.id,to:b.dataset.to});toast("Mesaj silindi.");loadMsgs()}catch(err){alert(err.message)}});
   if(key){$("#login").hidden=true;$("#app").hidden=false;loadUsers()}
