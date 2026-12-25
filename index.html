@@ -4554,7 +4554,7 @@ function pSound(g){
   if(!o||pSolo())return;const w=Math.max(0,cdEnd-Date.now()),nw=o.id!==g.id||o.r!==g.r,mine=obj(g.gain)[me.pid]|0,h=amHost();
   const end=()=>{if(mine>=(g.id==="vamp"||g.id==="imp"?1:20)){FX("tada");FX("clap",0,700);pBuz([80,50,80,50,220])}else{FX("tada");FX("clap",0,700)}};
   if(g.id==="uno"){if(nw)FX("deal",0,w+150);return}
-  if(g.id==="race"){if(g.ph!=="race")setTimeout(()=>scrollTo(0,0));if(g.ph==="map")FX("q");else if(g.ph==="end")end();return}
+  if(g.id==="race"){if(g.ph!=="race")setTimeout(()=>scrollTo(0,0));if(g.ph==="map")FX("q");else if(g.ph==="race")FX("good");else if(g.ph==="end")end();return}
   if(g.id==="quiz"||g.id==="num"){if(g.ph==="q")FX("q",0,w);else if(g.ph==="ans"){if(!arr(g.pl).includes(me.pid))FX("pop");else if(arr(g.right).includes(me.pid)){FX("good");pBuz(40)}else{FX("bad");pBuz([90,40,90])}}else if(g.ph==="end")end();return}
   if(g.id==="meme"||g.id==="draw"){if(g.ph==="pick"||g.ph==="draw")FX("q",0,w);else if(g.ph==="rate")FX("pop");else if(g.ph==="res"||g.ph==="end"){FX("drum");setTimeout(()=>{FX("tada");FX("clap",0,600);if(g.ph==="end"&&mine>=20)pBuz([80,50,80,50,220])},2550)}return}
   if(g.id==="most"){if(g.ph==="vote")FX("q",0,w);else FX("tada");return}
@@ -5450,10 +5450,10 @@ function drSubmit(auto){
   vote(1);
 }
 // ---------- Gazla!: harita oylaması, yarış saati ve sonuç (sürüş /gazla.js dosyasında) ----------
-const RMAPT=5000,RGO=5200,RLAST=30000,RMAX=300000,RCOL=["#e8263c","#1f6fff","#ffc414","#21b04b","#ff7a1a","#8a3ffc","#13c4c9","#ff5fa8"],RCN=["kırmızı","mavi","sarı","yeşil","turuncu","mor","turkuaz","pembe"],RBN=["Şimşek","Rüzgâr","Bıdık","Pati","Fırtına","Zıpzıp","Tozkoparan"];
+const RMAPT=5000,RGO=7000,RLAST=30000,RMAX=300000,RCOL=["#e8263c","#1f6fff","#ffc414","#21b04b","#ff7a1a","#8a3ffc","#13c4c9","#ff5fa8"],RCN=["kırmızı","mavi","sarı","yeşil","turuncu","mor","turkuaz","pembe"],RBN=["Şimşek","Rüzgâr","Bıdık","Pati","Fırtına","Zıpzıp","Tozkoparan"];
 let raceCol=ls.get("og-rcol");if(!(raceCol>=0&&raceCol<8))raceCol=null;
 let raceJs=null,rOff=null,rOffK=0,rSeen={},rProg={},rRes=0;
-const raceLoad=()=>raceJs||(raceJs=new Promise((ok,no)=>{const e=document.createElement("script");e.src="/gazla.js?v=1";e.onload=ok;e.onerror=()=>{raceJs=null;e.remove();no()};document.head.appendChild(e)}).then(()=>{GAZLA.load().catch(()=>{});render()}));
+const raceLoad=()=>raceJs||(raceJs=new Promise((ok,no)=>{const e=document.createElement("script");e.src="/gazla.js?v=2";e.onload=ok;e.onerror=()=>{raceJs=null;e.remove();no()};document.head.appendChild(e)}).then(()=>{GAZLA.load().catch(()=>{});render()}));
 const raceNum=v=>typeof v==="number"&&Number.isFinite(v),raceOk=s=>Array.isArray(s)&&s.length===11&&typeof s[0]==="string"&&s[0].length<60&&s.slice(1).every(raceNum);
 // oylamada kalan süre: her telefon haritaları ilk gördüğü andan sayar
 function raceLeft(g){if(amHost())return Number(g.st)+RMAPT-Date.now();const k=vk(g);if(!rSeen[k])rSeen[k]=Date.now();return rSeen[k]+RMAPT-Date.now()}
@@ -5486,7 +5486,7 @@ function raceSync(g){
   if(!on){if(Z.key())Z.stop();return}
   const hd=peek||pSolo();
   if(Z.key()!==k){if(hd&&!amHost())return;const s=ls.get("og-race"),r=g.r,cur=()=>{const c=curG();return c&&c.id==="race"&&c.r===r?c:g};
-    Z.start({key:k,map:g.map|0,cars:arr(g.cs).map(c=>({...c,name:nameOf(c.id,{nm:{[c.id]:c.name}}).replace(" 🤖","")})),me:me.pid,host:amHost(),saved:s&&s.k===CODE+k?s.l:null,
+    Z.start({key:k,map:g.map|0,votes:arr(g.vn)[g.map|0]|0,cars:arr(g.cs).map(c=>({...c,name:nameOf(c.id,{nm:{[c.id]:c.name}}).replace(" 🤖","")})),me:me.pid,host:amHost(),saved:s&&s.k===CODE+k?s.l:null,
       clock:()=>raceClock(cur()),send:(l,now)=>{const c=curG();if(!c||c.r!==r||c.ph!=="race")return;const m={k:r,l,n:now?1:0};if(amHost())m.h=raceClock(c);room&&room.race(m)},save:l=>ls.set("og-race",{k:CODE+k,l}),
       left:()=>{const c=cur();if(!c.fl)return null;return (Number(c.fl)-Number(c.st))/1000-raceClock(c)},
       snd:()=>psOn,vib:()=>pvOn,sndT:()=>A.psT(),exit:()=>A.peekOn(),gaz:raceGaz})}
