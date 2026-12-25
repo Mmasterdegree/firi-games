@@ -2020,7 +2020,7 @@ const H=640,GR=70,BR=15;// dünya yüksekliği, zemin, sincabın çarpma yarıç
   {n:"Kar",c:["#9fc6de","#f4fbff","#d3e6ef","#b2cfdf","#f5fbff","#8b9dac"],b:["#6b4a35","#9a704f","#523624","#e8d3b8"],l:["#eaf6fd","#ffffff","#cfe4f0"],sun:.7,cl:.8,snow:1,fir:1},
   {n:"Uzay",c:["#090b26","#2b1f5c","#3a2f6e","#2a2354","#6d61a8","#3b3366"],b:["#4a4470","#7d74ad","#332e55","#b9b0e6"],l:["#22c7d6","#7be9f2","#128a9b"],star:1,space:1},
   {n:"Deniz altı",c:["#0b5c8e","#2fa7c4","#1a7f9d","#12657f","#e5cf94","#b99a5c"],b:["#a8455a","#e0798a","#7d2f42","#ffc3c4"],l:["#ff8f5c","#ffb07a","#e06a45"],sea:1}];
-  const NT=TH.length,lvl=()=>Math.floor(score/50),spdOf=n=>Math.min(680,150*Math.pow(1.55,n/2));// her 100 puanda 1,55 katı (50 puanda bir basamak), üst sınır 680
+  const NT=TH.length,lvl=()=>Math.floor(score/50),spdOf=n=>150*Math.min(4.5,1+n*.25);// 100 puan 1,5 kat, 200 puan 2 kat, sonra her 100 puanda +0,5 (50 puanda bir basamak), en çok 4,5 kat
   const D={g:1450,up:-430,gap:196};
   let revived=false,hold=false,eat=0,W=400,S=1,mode="menu",x=0,y=0,vy=0,rot=0,flap=0,trees=[],fx=[],score=0,nuts=0,passed=0,dist=0,shield=0,inv=0,shake=0,sky=0,spd=150,rush=0,lv0=0,t=0,overAt=0,next=0,lastGap=300,live=true,run=true,vw=0,vh=0;
   const rnd=(a,b)=>a+Math.random()*(b-a),buzz=p=>{if(SND.sfx)try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
