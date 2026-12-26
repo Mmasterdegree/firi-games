@@ -28,7 +28,7 @@ export function weekInfo(now = Date.now()) {
   return { id: start, end: (start + 7) * 864e5 - 3 * 3600e3 };
 }
 // oynanma sayacı: s = tek kişilik, p = parti
-const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
+const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["isim", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
 const weekDay = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
 const fmtN = n => Number(n).toLocaleString("tr-TR");
 // otomatik mesajlar
