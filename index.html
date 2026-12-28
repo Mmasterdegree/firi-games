@@ -1465,7 +1465,7 @@ const LIST=[
  let at=Date.now();get();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-at>600000){at=Date.now();get()}})}
 // yeni oyun etiketi: oyuna ilk kez girilene kadar listede (en üstte) ve ana ekrandaki düğmede görünür. Yeni oyuna LIST içinde nw:"anahtar" yazmak yeter.
 // yeni oyun bir gün boyunca herkeste listenin en üstünde durur
-const PINNED={k:"tugla",u:1798578958000},isPin=g=>g.k===PINNED.k&&Date.now()<PINNED.u;
+const PINNED={k:"tugla",u:1798579520000},isPin=g=>g.k===PINNED.k&&Date.now()<PINNED.u;
 const isNew=g=>isPin(g)||g.nw&&!store.get(g.nw,0);
 function firiNew(){const b=document.getElementById("soloBtn");if(!b)return;let t=b.querySelector(".newb");const g=LIST.find(isPin)||LIST.find(isNew);if(!g){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="newb";b.appendChild(t)}t.textContent="YENİ OYUN: "+g.t}
 firiNew();
