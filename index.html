@@ -1436,7 +1436,7 @@ const CLV={k:"Kolay",o:"Orta",z:"Zor",u:"Usta"};
 const LIST=[
  {k:"story",t:"Başkan sensin!",d:"Hayali bir ülkenin başkanısın. Zor kararlar, mini oyunlar, komşularla dalaşma ve savaş! Halkı, hazineyi, orduyu ve diplomasiyi dengede tut, cebini de unutma.",b:()=>{const s=store.get("story-best",null);return s===null?"Rekor: henüz yok":`Rekor: ${s} puan`},run:runStory},
  {k:"facts",t:"İlginç bilgiler",d:"Ortamda hava atmalık şaşırtıcı bilgiler: hayvanlar, uzay, tarih, Türkiye ve daha fazlası.",b:()=>`Okunan: ${store.get("facts-seen",[]).length}/${FACTS.length}`,run:runFacts},
- {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar, her seviyede 3 kelime.",b:()=>{const p=store.get("w-prog",null)||{lv:1};return `Seviye: ${p.lv|0||1}/6 · Kazanılan: ${store.get("w-won",0)}`},run:runWord},
+ {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar. Bir de her gün herkese aynı kelime: Günün kelimesi!",b:()=>{const p=store.get("w-prog",null)||{lv:1},g=gkToday();return `Seviye: ${p.lv|0||1}/6 · Günün kelimesi: ${g&&g.done?(g.ok?"bildin":"olmadı"):"seni bekliyor"}`},run:runWord,gk:1},
  {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
  {k:"hunt",t:"Kelime avı",d:"2 dakikada bulabildiğin kadar kelime bul! Bulmaca bitince yenisi gelir. Süre bitince reklamla +15 saniye, takılınca reklamla ilk harf ipucu.",b:()=>`Rekor: ${store.get("hunt-best",0)} kelime`,run:runHunt},
  {k:"tugla",t:"Tuğla Kırma (dikkat, rahatlatır)",d:"Yönü seç, fındığı fırlat, sayılı tuğlaları kır! Fındığı kaçırırsan tuğlalar aşağı iner. Puan yok, dert yok: sadece kır ve rahatla.",nw:"tug-seen",b:()=>`Bölüm: ${store.get("tug-lv",1)}`,run:runTugla},
@@ -1471,7 +1471,7 @@ function menu(){
   firiNew();
   if(inGame)window.firiAutoAds&&firiAutoAds();
   stop&&stop();stop=null;inGame=false;
-  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${firiOrder(LIST,g=>"s:"+g.k,isNew).map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}${firiHot("s:"+g.k)?` <em class="hotb">🔥 En çok oynanan</em>`:""}</b><span>${g.d}</span><span class="grec">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
+  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${firiOrder(LIST,g=>"s:"+g.k,isNew).map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}${firiHot("s:"+g.k)?` <em class="hotb">🔥 En çok oynanan</em>`:""}</b><span>${g.d}</span>${g.gk&&!(gkToday()||{}).done?`<span class="gkh">Günün kelimesi geldi!</span>`:""}<span class="grec">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
   S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="msg")FA.msgs();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
@@ -1671,7 +1671,7 @@ function runWord(){
   const ui=screen("Kelime bul",[["Seviye","s3",`${prog.lv}/${LVMAX}`],["Kelime","s1",`${prog.n+1}/${PER}`],["Kazanılan","s2",store.get("w-won",0)]]);
   const ALPH="ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ",ROWS=["QWERTYUIOPĞÜ","ASDFGHJKLŞİ","ZXCVBNMÖÇ"];
   let ans,rows,cur,done,ks,anim,hints,hintsLeft,nextT,alive=true;
-  ui.area.innerHTML=`<div class="whint" id="wh"></div><div class="wmain"><div class="wgrid" id="wg"></div><div class="wcol"><span>🏆</span><div class="wbar" id="wbar"></div><span>🐿️</span></div></div><div class="whrow"><button class="btn mini whbtn" id="whb">🎬 İpucu al</button></div><div class="kb" id="kb"></div><button class="btn big wenter" id="wEnter">GİR</button>`;
+  ui.area.innerHTML=`<div class="gkt" role="tablist"><button data-m="0">Seviyeler</button><button data-m="1">Günün kelimesi</button></div><div id="gkR" hidden></div><div class="whint" id="wh"></div><div class="wmain"><div class="wgrid" id="wg"></div><div class="wcol"><span>🏆</span><div class="wbar" id="wbar"></div><span>🐿️</span></div></div><div class="whrow"><button class="btn mini whbtn" id="whb">🎬 İpucu al</button></div><div class="kb" id="kb"></div><button class="btn big wenter" id="wEnter">GİR</button>`;
   const wh=ui.area.querySelector("#wh"),whb=ui.area.querySelector("#whb");
   function drawHint(){wh.innerHTML=hints.size?[...Array(L).keys()].map(j=>`<span class="${hints.has(j)?"on":""}">${hints.has(j)?[...ans][j]:""}</span>`).join(""):"";wh.style.setProperty("--wl",L);wh.style.maxWidth=Math.min(66*L,430)+"px";whb.innerHTML=`🎬 İpucu al <span class="adtag">reklam</span>`;whb.disabled=done}
   const freeH=()=>{const known=new Set([...hints]);rows.forEach(r=>{if(r.s)r.s.forEach((x,j)=>{if(x==="ok")known.add(j)})});return [...Array(L).keys()].filter(j=>!known.has(j))};
@@ -1707,6 +1707,24 @@ function runWord(){
     d.querySelector("[data-y]").onclick=()=>{clearInterval(iv);d.remove();SND.fx("tap");first=true;start()};
     d.querySelector("[data-n]").onclick=()=>{clearInterval(iv);d.remove();const b=S.querySelector("#sBack");b&&b.click()};
   }ui.area.querySelector("#wEnter").onclick=()=>key("ENTER");
+  // --- günün kelimesi ---
+  let day=false,gkIv=null;const gkR=ui.area.querySelector("#gkR"),tabs=ui.area.querySelector(".gkt"),box=s=>ui.area.querySelector(s);
+  tabs.onclick=e=>{const b=e.target.closest("[data-m]");if(!b||anim)return;const v=b.dataset.m==="1";if(v===day)return;SND.fx("tap");mode2(v)};
+  function mode2(v){day=v;clearTimeout(nextT);S.querySelectorAll(".wlv,.lose").forEach(x=>x.remove());tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",(b.dataset.m==="1")===v));box(".wcol").hidden=v;box(".whrow").hidden=v;ui.ctl.hidden=v;gkR.hidden=true;kb.hidden=false;box("#wEnter").hidden=false;clearInterval(gkIv);const l=S.querySelector("#sLdr");if(l)l.hidden=v;S.querySelectorAll("#s1,#s2,#s3").forEach(x=>{const p=x.parentElement;if(p)p.hidden=v});if(v)startDay();else start()}
+  function startDay(){L=5;const d=gkDay(),g=gkToday();ans=gkWord(d);if(g&&g.w)ans=g.w;hints=new Set();ks={};anim=false;rows=Array.from({length:6},()=>({g:[],s:null}));cur=0;done=false;
+    if(g)g.g.forEach((w,i)=>{const r=rows[i];r.g=[...w];r.s=score(r.g);r.g.forEach((c,j)=>{const s=r.s[j],o=ks[c];if(s==="ok"||(s==="in"&&o!=="ok")||!o)ks[c]=s});cur=i+1});
+    ui.clk.reset();drawHint();drawGrid();drawKb();ui.msg("Bugün herkese aynı kelime: 5 harf, 6 deneme. Yenisi her sabah saat 9’da.");if(g&&g.done){done=true;ui.clk.stop();dayEnd(g)}}
+  function daySave(ok){const d=gkDay(),old=gkToday(),g={d,w:ans,g:rows.filter(r=>r.s).map(r=>r.g.join("")),done:ok||cur>=5,ok};store.set("gk",g);if(g.done&&!(old&&old.done)){const s=store.get("gk-s",{l:0,n:0,m:0}),n=ok?(s.l===d-1?s.n+1:1):0;store.set("gk-s",{l:ok?d:s.l,n,m:Math.max(s.m|0,n)})}return g}
+  // bilince: havai fişek, dans eden sincaplar, kocaman kelime
+  function dayParty(g){const n=g.g.length,s=store.get("gk-s",{n:0}),art=(window.firiDanceArt&&firiDanceArt())||"",d=document.createElement("div");d.className="wwin gkw";
+    d.innerHTML=`<div class="wbg"></div>${[...Array(18).keys()].map(i=>`<span class="ht" style="left:${2+i*5.5}%;font-size:${22+(i*7)%24}px;animation-delay:${((i*37)%30)/10}s;animation-duration:${2.4+(i%4)*.5}s">${["🍀","⭐","💛","💚","🎉"][i%5]}</span>`).join("")}<h2>Günün kelimesini</h2><h1>BİLDİN!</h1><div class="gkb">${[...g.w].map((c,i)=>`<i style="animation-delay:${.15+i*.13}s">${c}</i>`).join("")}</div><div class="sq"><div class="dz s m">${art}</div><div class="dz">${art}</div><div class="dz s">${art}</div></div><p class="gkp">${n}. denemede buldun${s.n>1?`<br><b>${s.n} gündür</b> üst üste biliyorsun!`:""}</p><div class="ask"><button class="btn adyes" data-sh>Sonucu paylaş</button><button class="btn ghost" data-n>Kapat</button></div>`;
+    S.appendChild(d);SND.fx("win");let k=0,lb=0;fireworks(6,()=>{const t=Date.now();if(t-lb>350){lb=t;SND.fx("boom",1)}});gBuzz([80,50,80,50,220]);const iv=setInterval(()=>{if(!alive||!d.isConnected||k++>5){clearInterval(iv);return}confetti();if(k%2)SND.fx("win")},1000);confetti();
+    d.querySelector("[data-n]").onclick=()=>{clearInterval(iv);d.remove();SND.fx("tap")};d.querySelector("[data-sh]").onclick=()=>gkR.querySelector("[data-sh]").click()}
+  function dayEnd(g){const n=g.g.length,s=store.get("gk-s",{n:0,m:0}),sq={ok:"🟩",in:"🟨",no:"⬛"},R=rows.filter(r=>r.s),dt=new Date(g.d*864e5+9*3600e3).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
+    const txt=`FİRİ GAMES Günün Kelimesi\n${dt} · ${g.ok?n:"X"}/6\n\n${R.map(r=>r.s.map(x=>sq[x]).join("")).join("\n")}\n\nSen kaçta bulursun? firigames.net`;
+    kb.hidden=true;box("#wEnter").hidden=true;gkR.hidden=false;gkR.innerHTML=`<div class="gkc"><b>${g.ok?["Vay, ilk denemede!","Müthiş!","Harika!","Güzel!","İyi kurtardın!","Kıl payı!"][n-1]:"Bu sefer olmadı"}</b><p>${g.ok?`${n}. denemede buldun.`:`Kelime: <strong>${ans}</strong>`} ${s.n>1?`${s.n} gündür üst üste biliyorsun!`:""}</p><button class="btn big" data-sh>Sonucu paylaş</button><small>Kelimeyi göstermez, sadece renkleri paylaşır.</small><p class="gkn">Yeni kelime saat 9’da: <span>${gkLeft()}</span></p></div>`;
+    gkR.querySelector("[data-sh]").onclick=async()=>{SND.fx("tap");try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(txt);ui.msg("Kopyalandı! WhatsApp'a yapıştırabilirsin.")}catch{ui.msg("Paylaşılamadı, tekrar dene.")}};
+    clearInterval(gkIv);const d0=gkDay();gkIv=setInterval(()=>{const e=gkR.querySelector(".gkn span");if(!alive||!e){clearInterval(gkIv);return}if(gkDay()!==d0){clearInterval(gkIv);if(day)mode2(true);return}e.textContent=gkLeft()},1000)}
   function score(gs){const a=[...ans],r=Array(L).fill("no"),left={};
     a.forEach((c,i)=>{if(gs[i]===c)r[i]="ok";else left[c]=(left[c]||0)+1});
     gs.forEach((c,i)=>{if(r[i]!=="ok"&&left[c]){r[i]="in";left[c]--}});return r}
@@ -1721,6 +1739,7 @@ function runWord(){
     r.hide=false;anim=false;
     r.g.forEach((c,i)=>{const s=r.s[i],o=ks[c];if(s==="ok"||(s==="in"&&o!=="ok")||!o)ks[c]=s});
     drawKb();
+    if(day){const ok=r.s.every(x=>x==="ok"),g=daySave(ok);if(!g.done){cur++;ui.msg("");return}done=true;ui.clk.stop();if(ok){SND.fx("win");confetti();wg.querySelector(`[data-r="${rw}"]`).classList.add("won")}else SND.fx("lose");nextT=setTimeout(()=>{if(!alive||!day)return;dayEnd(g);if(ok)dayParty(g)},ok?900:600);return}
     if(r.s.every(x=>x==="ok")){
       done=true;store.set("w-won",store.get("w-won",0)+1);store.set("w-streak",store.get("w-streak",0)+1);
       prog.n++;const passed=prog.lv;let lvUp=false,fin=false;
@@ -1752,10 +1771,14 @@ function runWord(){
   function start(){ui.clk.reset();L=prog.lv+2;ui.set("s3",`${prog.lv}/${LVMAX}`);ui.set("s1",`${prog.n+1}/${PER}`);drawBar();if(first||prog.n===0)showIntro();first=false;const pool=WBY[L],uk="w-used-"+L;let fr=pool.filter(w=>!usedGet(uk).has(w));if(!fr.length){store.set(uk,[]);fr=pool}ans=fr[rnd(fr.length)];usedAdd(uk,[ans],3000);rows=Array.from({length:6},()=>({g:[],s:null}));cur=0;done=false;anim=false;ks={};hints=new Set();hintsLeft=2;clearTimeout(nextT);drawHint();ui.msg(`${prog.lv}. seviye: ${L} harfli kelime (${prog.n+1}/${PER}). Yeşil: doğru yerde, sarı: var ama başka yerde, koyu: yok.`);drawGrid();drawKb()}
   ui.ctl.innerHTML=`<button class="btn wnew">Yeni kelime</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   const offK=onKey(e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Enter"){e.preventDefault();key("ENTER")}else if(e.key==="Backspace")key("DEL");else if(e.key.length===1)key(e.key.toLocaleUpperCase("tr-TR"))});
-  stop=()=>{alive=false;clearTimeout(nextT);offK()};
-  start();
+  stop=()=>{alive=false;clearTimeout(nextT);clearInterval(gkIv);offK()};
+  mode2(false);
 }
 
+// ---------- Günün kelimesi: her gün saat 9.00’da (Türkiye) herkese aynı yeni kelime; liderliğe puan yazmaz ----------
+const gkDay=()=>Math.floor((Date.now()-6*3600e3)/864e5),gkWord=d=>{const L=[...WBY[5]].sort(),n=L.length;let p=7919;while(n%p===0||p%n===0)p+=2;return L[((d*p)%n+n)%n]};
+const gkLeft=()=>{const s=Math.max(0,Math.floor(((gkDay()+1)*864e5+6*3600e3-Date.now())/1000)),z=v=>String(v).padStart(2,"0");return `${z(s/3600|0)}:${z((s/60|0)%60)}:${z(s%60)}`};
+const gkToday=()=>{const g=store.get("gk",null);return g&&g.d===gkDay()?g:null};
 // ---------- Kelime avı ----------
 const HUNT={
  "Meyveler":"ELMA ARMUT KİRAZ ÇİLEK MUZ ÜZÜM KAVUN KARPUZ İNCİR ŞEFTALİ ERİK LİMON PORTAKAL NAR AYVA",
@@ -7005,6 +7028,8 @@ window.FA=(()=>{
     if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
     for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
     for (const k of ["chess", "mj2-help"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) if (N(a[k][q]) > N(r[q])) r[q] = a[k][q]; o[k] = r }
+    if (isO(a.gk) && (!isO(b.gk) || N(a.gk.d) > N(b.gk.d) || a.gk.d === b.gk.d && a.gk.done && !b.gk.done)) o.gk = a.gk;
+    if (isO(a["gk-s"]) && (!isO(b["gk-s"]) || N(a["gk-s"].l) > N(b["gk-s"].l))) o["gk-s"] = a["gk-s"];
     if (Array.isArray(a["facts-seen"])) o["facts-seen"] = [...new Set([...a["facts-seen"], ...(Array.isArray(b["facts-seen"]) ? b["facts-seen"] : [])])];
     const W = d => N(d["w-fin"]) * 1000 + (isO(d["w-prog"]) ? N(d["w-prog"].lv) * 10 + N(d["w-prog"].n) : 0);
     if (W(a) > W(b)) o["w-prog"] = a["w-prog"] ?? null;

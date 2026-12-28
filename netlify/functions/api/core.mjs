@@ -46,7 +46,21 @@ Rekorların ve seviyelerin hesabında güvende 🔒 Hangi telefondan girersen gi
 Hadi ilk oyununu seç, eğlence başlasın! 🚀
 Sevgiyle, FİRİ GAMES 🤗`;
 // bir kereye mahsus herkese gidecek duyurular (yönetimden silinirse bir daha eklenmez)
-const SEED = [{ id: "lb-duyuru-1", x: `🏆 Yeni liderlik sistemi geldi!
+// günün kelimesi tanıtımı bu saatten önce gitmez: 29 Aralık 2026, 9.00 (Türkiye)
+const GKT = Date.UTC(2026, 11, 29, 6), GKD = Math.floor((GKT - 6 * 3600e3) / 864e5);
+const SEED = [{ id: "gk-duyuru-1", at: GKT, x: `🍀 Günün kelimesi geldi!
+
+Artık her sabah saat 9'da herkese aynı yeni kelime 🔤
+
+✏️ 5 harf, 6 deneme
+🟩 Yeşil: harf doğru yerde
+🟨 Sarı: harf var ama yeri başka
+🎉 Bilirsen büyük kutlama seni bekliyor
+📲 Sonucunu WhatsApp'ta paylaş, arkadaşın kaçta bulmuş gör!
+
+Tek kişilik oyunlardan Kelime bul'u aç, "Günün kelimesi"ne dokun. Bakalım bugün kaçta bulacaksın? 👀
+
+FİRİ GAMES 🎮` }, { id: "lb-duyuru-1", x: `🏆 Yeni liderlik sistemi geldi!
 
 Artık her oyunda iki liste var:
 
@@ -228,7 +242,9 @@ export function mergeData(a, b) {
   if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
   for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
   for (const k of ["chess", "mj2-help"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) if (N(a[k][q]) > N(r[q])) r[q] = a[k][q]; o[k] = r }
-  if (Array.isArray(a["facts-seen"])) o["facts-seen"] = [...new Set([...a["facts-seen"], ...(Array.isArray(b["facts-seen"]) ? b["facts-seen"] : [])])];
+  if (isO(a.gk) && (!isO(b.gk) || N(a.gk.d) > N(b.gk.d) || a.gk.d === b.gk.d && a.gk.done && !b.gk.done)) o.gk = a.gk;
+    if (isO(a["gk-s"]) && (!isO(b["gk-s"]) || N(a["gk-s"].l) > N(b["gk-s"].l))) o["gk-s"] = a["gk-s"];
+    if (Array.isArray(a["facts-seen"])) o["facts-seen"] = [...new Set([...a["facts-seen"], ...(Array.isArray(b["facts-seen"]) ? b["facts-seen"] : [])])];
   const W = d => N(d["w-fin"]) * 1000 + (isO(d["w-prog"]) ? N(d["w-prog"].lv) * 10 + N(d["w-prog"].n) : 0);
   if (W(a) > W(b)) o["w-prog"] = a["w-prog"] ?? null;
   // yarım kalan bölüm, seviyesi ileride olan kayıttan gelir
@@ -315,7 +331,7 @@ export function makeApi(db, adminKey, push) {
   }
   async function allMsgs() {
     for (let i = 0; i < 6; i++) {
-      const cur = await db.getE("msg/all"), d = cur ? cur.data : { list: [] }, done = d.seeded || [], add = SEED.filter(m => !done.includes(m.id));
+      const cur = await db.getE("msg/all"), d = cur ? cur.data : { list: [] }, done = d.seeded || [], add = SEED.filter(m => !done.includes(m.id) && (!m.at || Date.now() + 6e4 >= m.at));
       if (!add.length) return d.list || [];
       const nd = { list: [...add.map(m => ({ id: m.id, t: Date.now(), x: m.x })), ...(d.list || [])].slice(0, 30), seeded: [...done, ...add.map(m => m.id)] };
       const r = await db.set("msg/all", nd, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true }); if (r.modified) { for (const m of add) await notify("*", m); return nd.list }
@@ -664,7 +680,7 @@ export function makeApi(db, adminKey, push) {
     },
   };
 
-  return async function handle(req) {
+  async function handle(req) {
     const url = new URL(req.url);
     const name = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
     const fn = routes[req.method + " " + name];
@@ -681,5 +697,16 @@ export function makeApi(db, adminKey, push) {
       console.error(e);
       return new Response(JSON.stringify({ msg: "Sunucu hatası, biraz sonra tekrar dene." }), { status: 500, headers: H });
     }
+  }
+  // zamanlı iş (gunluk.mjs) çağırır, dışarıya açık adresi yoktur: her gün 9.00'da bildirimi açık telefonlara günün kelimesi haberi, günde bir kez
+  handle.daily = async () => {
+    const d = Math.floor((Date.now() - 6 * 3600e3 + 6e4) / 864e5);
+    if (!(await db.set("gk/" + d, { t: Date.now() }, { onlyIfNew: true })).modified) return 0;
+    await db.del("gk/" + (d - 1));
+    // duyuru günü: mesaj kutusuna düşen tanıtım zaten bildirim olarak gider, ikinci bildirim atılmaz
+    const m0 = ((await db.get("msg/all")) || {}).seeded || []; await allMsgs(); const m1 = ((await db.get("msg/all")) || {}).seeded || [];
+    if (m1.includes("gk-duyuru-1") && (!m0.includes("gk-duyuru-1") || d === GKD)) return -1;
+    return notify("*", { id: "gunun-kelimesi", x: "🍀 Günün kelimesi geldi!\n5 harf, 6 deneme. Bakalım bugün kaçta bulacaksın?" });
   };
+  return handle;
 }
