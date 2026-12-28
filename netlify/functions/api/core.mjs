@@ -30,6 +30,8 @@ export function weekInfo(now = Date.now()) {
 }
 // oynanma sayacı: s = tek kişilik, p = parti
 const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
+// günün kelimesinin günü: sabah 9.00 (Türkiye) başlar
+const gkDay = () => Math.floor((Date.now() - 6 * 3600e3) / 864e5);
 const weekDay = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
 const fmtN = n => Number(n).toLocaleString("tr-TR");
 // otomatik mesajlar
@@ -385,7 +387,7 @@ export function makeApi(db, adminKey, push) {
   }
   async function editBoards(fn) {
     const wid = weekInfo().id;
-    for (const key of Object.keys(BOARDS).flatMap(b => ["lb/" + b, `lbw/${b}/${wid}`])) {
+    for (const key of [...Object.keys(BOARDS).flatMap(b => ["lb/" + b, `lbw/${b}/${wid}`]), "gkl/" + gkDay()]) {
       for (let i = 0; i < 6; i++) {
         const cur = await db.getE(key); if (!cur) break;
         const rows = cur.data.rows || [], nr = fn(rows.map(r => ({ ...r })));
@@ -666,6 +668,23 @@ export function makeApi(db, adminKey, push) {
       }
       return [200, { ok: true }];
     },
+    // --- günün kelimesini bilenler: en az denemede bulan üstte, eşitlikte önce bulan; kişi başı tek kayıt, ilki geçerli ---
+    "POST gk": async (req, url, body) => {
+      const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      const d = Math.floor(Number(body.d)), n = Math.floor(Number(body.n));
+      if (d !== gkDay() || !(n >= 1 && n <= 6)) return [400, { msg: "Bu kelimenin süresi doldu." }];
+      for (let i = 0; i < 8; i++) {
+        const cur = await db.getE("gkl/" + d), rows = (cur && cur.data.rows) || [];
+        if (rows.some(x => x.k === a.u.k)) return [200, { ok: true }];
+        const nr = [...rows, { k: a.u.k, n: a.u.n, c: n, t: Date.now() }].sort((x, y) => x.c - y.c || x.t - y.t).slice(0, 3000);
+        if ((await db.set("gkl/" + d, { rows: nr }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true })).modified) return [200, { ok: true }];
+      }
+      return [503, { msg: "Yoğunluk var, tekrar dene." }];
+    },
+    "GET gk": async (req) => {
+      const a = await auth(req), rows = ((await db.get("gkl/" + gkDay())) || {}).rows || [], i = a ? rows.findIndex(x => x.k === a.u.k) : -1;
+      return [200, { d: gkDay(), total: rows.length, rows: rows.slice(0, 50).map(x => ({ n: x.n, c: x.c })), me: i >= 0 ? { r: i + 1, c: rows[i].c } : null }];
+    },
     "GET plays": async () => {
       const day = weekDay(), o = {}, c = await db.get("plays");
       for (const [k, v] of Object.entries((c && c.d) || {})) { const age = day - k; if (age >= 0 && age < 7) for (const g in v) o[g] = Math.round(((o[g] || 0) + v[g] * 0.8 ** age) * 100) / 100 }
@@ -703,7 +722,7 @@ export function makeApi(db, adminKey, push) {
   handle.daily = async () => {
     const d = Math.floor((Date.now() - 6 * 3600e3 + 6e4) / 864e5);
     if (!(await db.set("gk/" + d, { t: Date.now() }, { onlyIfNew: true })).modified) return 0;
-    await db.del("gk/" + (d - 1));
+    await db.del("gk/" + (d - 1)); await db.del("gkl/" + (d - 2));
     // duyuru günü: mesaj kutusuna düşen tanıtım zaten bildirim olarak gider, ikinci bildirim atılmaz
     const m0 = ((await db.get("msg/all")) || {}).seeded || []; await allMsgs(); const m1 = ((await db.get("msg/all")) || {}).seeded || [];
     if (m1.includes("gk-duyuru-1") && (!m0.includes("gk-duyuru-1") || d === GKD)) return -1;
