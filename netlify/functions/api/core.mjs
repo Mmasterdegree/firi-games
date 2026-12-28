@@ -8,6 +8,7 @@ export const BOARDS = {
   g2048: { t: "2048", max: 5e6 },
   snake: { t: "Yılan", max: 1e5 },
   fly: { t: "Uçan Sincap", max: 1e5 },
+  tugla: { t: "Tuğla Kırma", max: 1e4 },
   story: { t: "Başkan sensin!", max: 1e6 },
   pp: { t: "Pasaparola", max: 1e5 },
   hunt: { t: "Kelime avı (eski)", max: 1e5, old: true },

@@ -1306,7 +1306,7 @@ const LB={cache:{},
     try{const q=store.get("lb-pend",{});
       const W={k:100,o:300,z:600,u:1000},ch=store.get("chess",{}),cp=Object.keys(W).reduce((a,k)=>a+(ch[k]||0)*W[k],0),cn=Object.values(ch).reduce((a,b)=>a+(b|0),0);
       const loc={block:[store.get("blk",0),"puan"],g2048:[store.get("2048",0),"puan"],snake:[store.get("snake",0),"puan"],fly:[store.get("fly",0),"puan"],story:[store.get("story-best",0)||0,"puan"],
-        tubes:[store.get("tube-lv",1)-1,"seviye"],wheel:[store.get("wc-pts",0),"wc"],chess:[cp,"ch"],mj2:[store.get("mj2-pts",0),"mj"]};
+        tubes:[store.get("tube-lv",1)-1,"seviye"],tugla:[store.get("tug-lv",1)-1,"bölüm"],wheel:[store.get("wc-pts",0),"wc"],chess:[cp,"ch"],mj2:[store.get("mj2-pts",0),"mj"]};
       for(const[b,[v,t]]of Object.entries(loc)){if(!(v>0))continue;const l=t==="seviye"||t==="bölüm"?`${v}. ${t}`:t==="wc"?`${store.get("wc-lv",1)-1}. seviye · ${fmtN(v)} puan`:t==="mj"?`${store.get("mj2-lv",1)-1}. bölüm · ${fmtN(v)} puan`:t==="ch"?`${fmtN(v)} puan · ${cn} galibiyet`:`${fmtN(v)} puan`;if(!q[b]||q[b].v<v)q[b]={v,l}}
       const wb=store.get("w-best",0);if(wb>0&&(!q.word||q.word.v<wb)){const F=Math.floor(wb/1000),r=wb%1000;q.word={v:wb,l:F?`${F}× tamamladı${r?` · ${Math.floor(r/10)+1}. seviye`:""}`:`${Math.floor(r/10)+1}. seviye · ${r%10}/3`}}
       const done=store.get("lb-sent",{});
@@ -1409,7 +1409,7 @@ function adOffer(o){
   d.querySelector("[data-n]").onclick=()=>{d.remove();o.onNo()};
 }
 
-const LBMAP={wheel:"wheel",hunt:"hunt2",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem",mj:"mj2",fly:"fly"};
+const LBMAP={wheel:"wheel",hunt:"hunt2",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem",mj:"mj2",fly:"fly",tugla:"tugla"};
 const CLOCKG=new Set(["wheel","block","g2048","snake","word","tubes","chess","story","mj"]);
 let clkIv=null;
 // ---------- site sahibine özel yardım: oyun başlığına 3 kez hızlı dokun = bir adım, 1 sn basılı tut = bölümü geç ----------
@@ -1439,7 +1439,7 @@ const LIST=[
  {k:"word",t:"Kelime bul",d:"Gizli kelimeyi 6 denemede bul. 6 seviye: 3 harften 8 harfe kadar. Bir de her gün herkese aynı kelime: Günün kelimesi!",b:()=>{const p=store.get("w-prog",null)||{lv:1},g=gkToday();return `Seviye: ${p.lv|0||1}/6 · Günün kelimesi: ${g&&g.done?(g.ok?"bildin":"olmadı"):"seni bekliyor"}`},run:runWord,gk:1},
  {k:"wheel",t:"Kelime çarkı",d:"Çemberdeki harfleri parmağınla birleştir, bulmacadaki bütün kelimeleri bul. Yüzlerce seviye, gittikçe zorlaşıyor! Süreye karşı oyna, takılırsan reklamla ipucu al.",b:()=>`Seviye: ${store.get("wc-lv",1)} · ${fmtN(store.get("wc-pts",0))} puan`,run:runWheel},
  {k:"hunt",t:"Kelime avı",d:"2 dakikada bulabildiğin kadar kelime bul! Bulmaca bitince yenisi gelir. Süre bitince reklamla +15 saniye, takılınca reklamla ilk harf ipucu.",b:()=>`Rekor: ${store.get("hunt-best",0)} kelime`,run:runHunt},
- {k:"tugla",t:"Tuğla Kırma (dikkat, rahatlatır)",d:"Yönü seç, fındığı fırlat, sayılı tuğlaları kır! Fındığı kaçırırsan tuğlalar aşağı iner. Puan yok, dert yok: sadece kır ve rahatla.",nw:"tug-seen",b:()=>`Bölüm: ${store.get("tug-lv",1)}`,run:runTugla},
+ {k:"tugla",t:"Tuğla Kırma (dikkat, rahatlatır)",d:"Yönü seç, fındığı fırlat, sayılı tuğlaları kır! Fındığı kaçırırsan tuğlalar aşağı iner. Puan yok, dert yok: kır, rahatla, en ileri bölüme çıkan lider olsun!",nw:"tug-seen",b:()=>`Bölüm: ${store.get("tug-lv",1)}`,run:runTugla},
  {k:"fly",t:"Uçan Sincap",d:"Dokundukça kanat çırp, ağaçların arasından geç, palamutları topla! Her 50 puanda hızlanır: orman, çöl, uzay, deniz altı… Her 250 puanda kayıt noktası var: düşsen de oradan devam edersin.",nw:"fly-seen",b:()=>`Rekor: ${store.get("fly",0)}`,run:runFly},
  {k:"mj",t:"Mahjong",d:"Taşlara dokun, üstteki 4 yuvalı tepside eşleştir. Tepsi dolmadan bütün taşları temizle! Yüzlerce bölüm, gittikçe zorlaşıyor. Takılırsan reklamla ipucu, geri al ve karıştır.",nw:"mj2-seen",b:()=>`Bölüm: ${store.get("mj2-lv",1)} · ${fmtN(store.get("mj2-pts",0))} puan`,run:runMahjong},
  {k:"chess",t:"Satranç",d:"Bilgisayara karşı oyna: kolay, orta, zor ve usta.",b:()=>{const w=store.get("chess",{});const t=Object.keys(CLV).filter(k=>w[k]).map(k=>`${CLV[k]} ${w[k]}`).join(" · ");return "Galibiyet: "+(t||"henüz yok")},run:runChess},
@@ -1464,14 +1464,16 @@ const LIST=[
  const get=()=>fetch("/api/plays").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){O=j.p;try{localStorage.setItem("og-ord",JSON.stringify(O))}catch{}}}).catch(()=>{});
  let at=Date.now();get();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-at>600000){at=Date.now();get()}})}
 // yeni oyun etiketi: oyuna ilk kez girilene kadar listede (en üstte) ve ana ekrandaki düğmede görünür. Yeni oyuna LIST içinde nw:"anahtar" yazmak yeter.
-const isNew=g=>g.nw&&!store.get(g.nw,0);
-function firiNew(){const b=document.getElementById("soloBtn");if(!b)return;let t=b.querySelector(".newb");const g=LIST.find(isNew);if(!g){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="newb";b.appendChild(t)}t.textContent="YENİ OYUN: "+g.t}
+// yeni oyun bir gün boyunca herkeste listenin en üstünde durur
+const PINNED={k:"tugla",u:1798578958000},isPin=g=>g.k===PINNED.k&&Date.now()<PINNED.u;
+const isNew=g=>isPin(g)||g.nw&&!store.get(g.nw,0);
+function firiNew(){const b=document.getElementById("soloBtn");if(!b)return;let t=b.querySelector(".newb");const g=LIST.find(isPin)||LIST.find(isNew);if(!g){t&&t.remove();return}if(!t){t=document.createElement("span");t.className="newb";b.appendChild(t)}t.textContent="YENİ OYUN: "+g.t}
 firiNew();
 function menu(){
   firiNew();
   if(inGame)window.firiAutoAds&&firiAutoAds();
   stop&&stop();stop=null;inGame=false;
-  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${firiOrder(LIST,g=>"s:"+g.k,isNew).map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}${firiHot("s:"+g.k)?` <em class="hotb">🔥 En çok oynanan</em>`:""}</b><span>${g.d}</span>${g.gk&&!(gkToday()||{}).done?`<span class="gkh">Günün kelimesi geldi!</span>`:""}<span class="grec">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
+  S.innerHTML=`<div id="sNote"></div><div class="top"><button class="btn ghost mini" id="sBack">← Geri</button><h2>Tek kişilik oyunlar</h2>${window.FA?FA.bar():""}<div class="sndrow">${sndBar()}<div class="volhint">🔊 Daha iyi oyun deneyimi için telefonunun sesini aç 🙃</div></div></div><div class="area"><div class="sg-list">${firiOrder(LIST,g=>"s:"+g.k,isNew).sort((a,b)=>isPin(b)-isPin(a)).map(g=>`<button class="game${isNew(g)?" isnew":""}" data-g="${g.k}">${isNew(g)?`<span class="newb">✨ YENİ OYUN</span>`:""}${ICONS[g.k]}<div><b>${g.t}${firiHot("s:"+g.k)?` <em class="hotb">🔥 En çok oynanan</em>`:""}</b><span>${g.d}</span>${g.gk&&!(gkToday()||{}).done?`<span class="gkh">Günün kelimesi geldi!</span>`:""}<span class="grec">${g.b()}</span></div></button>`).join("")}${window.firiFeedback?`<button class="game sugg" id="sSugg"><span class="si">💡</span><div><b>Oyun önermek istiyorum</b><span>Burada görmek istediğin bir oyun mu var? Tarif et; beğenirsek ileride uygulamaya gelebilir!</span><span class="go">Oyun öner →</span></div></button>`:""}</div><p style="text-align:center;color:#c9cff5;font-size:13px;margin:14px 0 0">iPhone sessiz moddaysa ses gelmeyebilir.</p></div>`;
   S.querySelector("#sBack").onclick=close;wireSnd();
   const sg=S.querySelector("#sSugg");if(sg)sg.onclick=()=>{SND.fx("tap");window.firiFeedback("oyun")};
   S.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{SND.fx("tap");const a=b.dataset.acc;if(a==="out")FA.logout();else if(a==="msg")FA.msgs();else if(a==="ren")FA.rename();else if(a==="menu")FA.menu();else FA.ask(null,a)});
@@ -2152,7 +2154,7 @@ function runTugla(){
   function take(d){SF.up();gBuzz(30);say(d.x,py()-50,NM[d.t],"#ffd23f");
     if(d.t==="x2"||d.t==="x3"){const k=d.t==="x2"?1:2,N=[];for(const b of balls){if(b.st)continue;for(let i=0;i<k;i++){if(balls.length+N.length>=60)break;const a=Math.atan2(b.vy,b.vx)+(i?-.45:.45),s=Math.hypot(b.vx,b.vy);N.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,n:NL()*2})}}balls.push(...N)}
     else if(d.t==="t20"){SF.rain();shake=.2;gBuzz([40,30,60]);for(let i=0;i<20;i++)pend.push({t:i*.022,x:px,y:py()-20,a:-Math.PI/2+(i%2?1:-1)*(.08+(i>>1)*.105),n:NL()})}else if(d.t==="wide")wideT=14;else if(d.t==="net")net=1;else if(d.t==="fire")fireT=6;else if(d.t==="slow")slowT=8;else{miss=Math.max(0,miss-1);tpT=miss?tpT-(tpT-TOP)/2:TOP;ui.set("s3",miss+"/3")}}
-  function win(){if(mode!=="play")return;mode="won";wonAt=t;que=[];pend=[];for(const b of balls)pop(b.x,b.y,"#ffd23f",6);SF.win();confetti();const L=lv;if(L+1>store.get("tug-lv",1))store.set("tug-lv",L+1);
+  function win(){if(mode!=="play")return;mode="won";wonAt=t;que=[];pend=[];for(const b of balls)pop(b.x,b.y,"#ffd23f",6);SF.win();confetti();const L=lv;if(L+1>store.get("tug-lv",1))store.set("tug-lv",L+1);LB.submit("tugla",L,`${L}. bölüm`,{once:true});
     setTimeout(()=>{if(!A.live||mode!=="won")return;levelAd("tugla-bolum",()=>{if(!A.live||!S.contains(A.wr))return;const d=document.createElement("div");d.className="wlv";d.innerHTML=`<div class="bx"><small>🎉 ${L}. bölüm bitti!</small><b>${L+1}. BÖLÜM</b><em>${["Hızlanıyoruz!","Sayılar büyüyor!","Devam, çok iyisin!","Bombaları kaçırma!"][L%4]}</em><button class="btn big" style="margin-top:14px" data-go>Devam</button><button class="btn big adyes" style="margin-top:10px" data-ad>🎬 Reklam izle, 5 fındıkla başla</button></div>`;S.appendChild(d);d.onclick=e=>{if(e.target.closest("[data-ad]")){d.remove();rewardAd("tugla-5",()=>{if(!A.live)return;start(L+1);bonus=1},()=>{if(A.live)start(L+1)})}else if(e.target.closest("[data-go]")){d.remove();if(A.live)start(L+1)}}})},900)}
   // fındık kaçınca tuğlalar aşağı iner; üçüncüde oyun biter
   const low=()=>br.reduce((m,b)=>Math.max(m,b.y+1),0)*BH;
