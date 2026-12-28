@@ -6710,6 +6710,8 @@ window.FA=(()=>{
   addEventListener("visibilitychange",()=>{if(document.hidden&&tok&&LS.getItem(DK)){clearTimeout(tmr);push()}});
   addEventListener("pagehide",()=>{if(tok&&LS.getItem(DK))push()});
   // açılışta: kayıtlı oturum varsa sormadan gir, ilerlemeyi eşitle
+  // bir kereye mahsus: yanlışlıkla yükselen 2048 rekoru (sunucudaki düzeltmenin telefondaki karşılığı)
+  try{if(/^mmasterdegree/i.test(LS.getItem(NK)||"")&&JSON.parse(LS.getItem("firi-2048"))===34040)LS.setItem("firi-2048","20364")}catch{}
   async function boot(){if(!tok)return;try{{const j=await api("GET","me");own(j&&j.own);setTimeout(()=>fallen(j&&j.fall),900);if(j&&j.data){const lt=+LS.getItem("firi-acc-t")||0,st=+j.data._t||0,mine=!!LS.getItem(DK)||lt>st;take(j.data,mine);if(mine)await push();if(j.name){nm=j.name;LS.setItem(NK,nm)}LS.setItem(RK,String(j.ren||0));if(j.hasCode===false)setTimeout(giveCode,1500)}}window.firiSolo&&firiSolo.refresh&&firiSolo.refresh();window.firiLBFlush&&firiLBFlush()}catch{}}
   setTimeout(boot,300);
   // uzun süre arkada kalan sekme geri gelince önce hesabın son halini al

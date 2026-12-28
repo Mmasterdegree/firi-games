@@ -257,6 +257,21 @@ export function makeApi(db, adminKey, push) {
     if (!due.length) return u;
     return (await updUser(u.k, y => { const now = Date.now(); y.dms = [...(y.dms || []), ...due.map(m => m.id)]; y.inbox = [...due.map(m => ({ id: m.id, t: now, x: m.x })), ...(y.inbox || [])].slice(0, 30); return y })) || u;
   }
+  // bir kereye mahsus düzeltme: hesabın sahibi 2048 puanını yanlışlıkla fazla yaptı (34.040 → 20.364); yalnız o kayıt değişir
+  async function fixScore() {
+    if (await db.get("fix/2048-1")) return;
+    const bad = 34040, good = 20364, hit = x => loose(x.n) === "mmasterdegree" && x.v === bad;
+    let k = null;
+    for (const lk of ["lb/g2048", `lbw/g2048/${weekInfo().id}`]) {
+      let done = false;
+      for (let i = 0; i < 6 && !done; i++) { const cur = await db.getE(lk), rows = (cur && cur.data.rows) || [], h = rows.find(hit); if (!h) { done = true; break } k = h.k;
+        const nr = rows.map(x => x === h ? { ...x, v: good, l: `${fmtN(good)} puan` } : x).sort((x, y) => y.v - x.v || x.t - y.t);
+        done = (await db.set(lk, { ...cur.data, rows: nr }, { onlyIfMatch: cur.etag })).modified }
+      if (!done) return;
+    }
+    if (k) await updUser(k, u => { if (((u.data || {})["2048"]) !== bad) return null; u.data["2048"] = good; return u });
+    await db.set("fix/2048-1", { t: Date.now() });
+  }
   // yeni hafta başlayınca geçen haftanın liderlerine bir kere tebrik mesajı
   async function weekCongrats() {
     const W = weekInfo(), prev = W.id - 7, cur = await db.getE("msg/wk");
@@ -396,6 +411,7 @@ export function makeApi(db, adminKey, push) {
       return [200, { token: t, name: nu.n, data: (await healed(nu)).data || {}, own: await owner(nu), ren: nu.ren || 0 }];
     },
     "GET me": async (req) => {
+      try { await fixScore() } catch {}
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
       a.u = await healed(a.u);
       return [200, { name: a.u.n, data: a.u.data || {}, own: await owner(a.u), fall: await falls(a.u), ren: a.u.ren || 0, hasCode: !!a.u.rh }];
@@ -611,6 +627,7 @@ export function makeApi(db, adminKey, push) {
       return [200, { p: o }];
     },
     "GET top": async (req, url) => {
+      try { await fixScore() } catch {}
       const bs = String(url.searchParams.get("b") || "").split(",").filter(b => BOARDS[b]).slice(0, 20);
       const out = {};
       const W = weekInfo();
