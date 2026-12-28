@@ -28,7 +28,7 @@ export function weekInfo(now = Date.now()) {
   return { id: start, end: (start + 7) * 864e5 - 3 * 3600e3 };
 }
 // oynanma sayacı: s = tek kişilik, p = parti
-const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["isim", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
+const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
 const weekDay = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
 const fmtN = n => Number(n).toLocaleString("tr-TR");
 // otomatik mesajlar
@@ -130,6 +130,34 @@ Sincabımız kanatlandı, uçurmak sana kaldı 🎉
 
 Tek kişilik oyunlar bölümünden hemen dene, bol şans! 🍀
 
+FİRİ GAMES 🎮` }, { id: "tugla-duyuru-1", x: `🧱 Yeni oyun geldi: Tuğla Kırma (dikkat, rahatlatır)!
+
+Puan yok, dert yok: sadece kır ve rahatla 😌
+
+👆 Yönü seç, fındığı aralıktan içeri fırlat
+🌰 Fındık tuğlaların arasında tak tak seksin, sayılar erisin
+📦 Sarı kutulara vur, fındıklar çoğalsın
+💣 Bombaları patlat, zincirleme gitsin!
+
+🐍 Yılan da yenilendi: Artık kenar yok, bir taraftan çık öbür taraftan gir. Sadece kaydırarak oyna!
+🀄 Mahjong'da taşlar büyüdü, dokunmak çok daha rahat.
+
+Tek kişilik oyunlar bölümünden hemen dene 🍀
+
+FİRİ GAMES 🎮` }, { id: "parti-duyuru-1", x: `🎉 İki yeni parti oyunu geldi!
+
+🤐 Yasak Kelime
+👥 En az 4 kişi, ikişerli takım olun
+🗣️ Kelimeyi arkadaşına anlat ama yasak kelimeleri sakın söyleme!
+🕵️ Rakip takım yasak kelimeleri görür, seni dinler
+
+✍️ Bunu kim yazdı?
+👥 En az 3 kişi
+🤫 Komik soruya gizlice cevap yaz
+🔍 Cevaplar isimsiz çıkar, yazanı bil, 10 puanı kap!
+
+Arkadaşlarını topla, Parti oyunları bölümünden oda kur ve hemen başla 🥳
+
 FİRİ GAMES 🎮` }];
 // bir kereye mahsus belirli oyuncuya özel mesaj (isim gevşek eşleşir: büyük/küçük harf, boşluk, Türkçe harf fark etmez)
 const loose = s => String(s).toLocaleLowerCase("tr-TR").replace(/[çğıöşüâî]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[c])).replace(/[^a-z0-9]/g, "");
@@ -195,7 +223,7 @@ function cleanData(d) {
 export function mergeData(a, b) {
   a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {};
   const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
-  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
+  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-seen", "tug-lv", "tug-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
   const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
   if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
   for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
@@ -208,7 +236,7 @@ export function mergeData(a, b) {
   if (N(a["mj2-lv"]) > N(b["mj2-lv"])) o["mj2-cur"] = a["mj2-cur"] ?? null;
   return o;
 }
-const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "fly", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
+const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "fly", "tug-lv", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
 const ahead = (m, d) => PROG.some(k => JSON.stringify(m[k] ?? null) !== JSON.stringify(d[k] ?? null));
 
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
@@ -550,7 +578,7 @@ export function makeApi(db, adminKey, push) {
       const s = push && push.okSub(body.s); if (!s) return [400, { msg: "Bu tarayıcıda bildirim açılamadı." }];
       const old = await db.list(`ps/${sha(a.u.k)}/`), q = psKey(a.u.k, s.endpoint); for (const o of old.filter(o => o !== q).slice(0, Math.max(0, old.length - 5))) await db.del(o); // en çok 6 cihaz
       await db.set(q, { s, t: Date.now() });
-      await push.send(s, { t: "🔔 Bildirimler açıldı!", b: Date.now() < 1800000000000 ? "Yeni oyunlar geldi: 🏎️ Gazla! ve 🐿️ Uçan Sincap. Hemen dene!" : "Yeni oyunlar ve mesajlar artık telefonuna gelecek.", g: "hg" }, await pushKeys());
+      await push.send(s, { t: "🔔 Bildirimler açıldı!", b: Date.now() < 1800000000000 ? "Yeni oyunlar geldi: 🧱 Tuğla Kırma, 🤐 Yasak Kelime ve ✍️ Bunu kim yazdı? Hemen dene!" : "Yeni oyunlar ve mesajlar artık telefonuna gelecek.", g: "hg" }, await pushKeys());
       return [200, { ok: true }];
     },
     "POST push/off": async (req, url, body) => {
