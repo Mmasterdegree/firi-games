@@ -2132,9 +2132,9 @@ function runTugla(){
     ["..........",".##G##G##.",".#P####P#.","....*.....","S########S","#G......G#","#..B##B..#","#...o#...#","###....###"],
     ["#####.####","#G..#.#.G#","#...#.#..#","#P.*#.#.P#","##.##.##.#","#.o......#","#.B####B.#","#..G##G..#","SS..##..SS"],
     ["....##....","...#G##...","..#*..o#..",".#P....P#.","#G..BB..G#","#...##...#",".#......#.","..##..##..","..S#..#S.."]];
-  function build(){ft=lv%7===6?"o":"htbh"[(lv-1)%4];const r=rng(lv*7919+13),k=(lv-1)%SHP.length,M=SHP[k],h=M.length,fl=lv>10&&r()<.5,base=Math.min(500,(44+lv*5.5+lv*lv*.13)*(ft==="t"?1.15:1));br=[];
+  function build(){ft=lv%7===6?"o":"htbh"[(lv-1)%4];const r=rng(lv*7919+13),k=(lv-1)%SHP.length,M=SHP[k],h=M.length,fl=lv>10&&r()<.5,base=Math.min(115,(44+lv*4)*(ft==="t"?1.15:1));br=[];
     for(let y=0;y<h;y++)for(let x=0;x<CO;x++){let q=M[y][fl?CO-1-x:x];if(q===".")continue;if(q==="*"&&ft!=="t"||q==="o"&&ft!=="o")q="#";
-      const n=Math.max(1,Math.min(500,Math.round(base*(y>h-4?.45:1)*(r()<.12?1.5:.55+r()*.6)))),b={x,y,n,m:n,b:q==="B",k:q==="P",s:q==="S",g:q==="G",h:q==="*"?1:0,o:q==="o"?1:0,f:0};if(b.g)b.n=b.m=Math.min(14,5+Math.floor(lv/3));else if(q!=="#")b.n=b.m=1;br.push(b)}
+      const n=Math.max(1,Math.min(150,Math.round(base*(y>h-4?.45:1)*(r()<.12?1.5:.55+r()*.6)))),b={x,y,n,m:n,b:q==="B",k:q==="P",s:q==="S",g:q==="G",h:q==="*"?1:0,o:q==="o"?1:0,f:0};if(b.g)b.n=b.m=Math.min(14,5+Math.floor(lv/3));else if(q!=="#")b.n=b.m=1;br.push(b)}
     // ilerledikçe sayılar büyür ama fındık çoğaltan kutular da artar
     const put=(f,n)=>{while(n-->0){const c=br.filter(b=>!b.b&&!b.k&&!b.h&&!b.o&&!b.g&&!b.s);if(!c.length)return;const q=c[Math.floor(r()*c.length)];q[f]=1;q.n=q.m=f==="g"?Math.min(14,5+Math.floor(lv/3)):1}};
     put("g",Math.min(5,Math.floor(lv/5)));put("b",ft==="b"?4:0);put("k",Math.min(4,Math.floor(lv/8)));put("q",lv>1?1+(lv>12):0);ring={x:VW/2,d:1,a:0};upT=upN=0;hp0=br.reduce((n,b)=>n+(b.s?0:b.n),0);mxN=Math.max(9,...br.map(b=>b.n));tt=0;ahead=1
