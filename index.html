@@ -2178,6 +2178,14 @@ function runTugla(){
     for(let i=0;i<(q.b?3:1);i++)fx.push({ring:1,x:q.x,y:q.y,vx:0,vy:0,l:.55+i*.16,L:.55+i*.16,c:i%2?"#fff":k,r:(q.b?190:85)+i*70});
     for(let i=0;i<n&&fx.length<620;i++){const a=i/n*6.283+R(-.15,.15),v=R(150,430)*z;fx.push(i%3?{x:q.x,y:q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,l:R(.6,1.15),c:i%2?k:k2,r:R(3,q.b?8:5.5)}:{q:1,x:q.x,y:q.y,vx:Math.cos(a)*v*.8,vy:Math.sin(a)*v*.8-140,l:R(.8,1.4),c:i%2?k:k2,r:R(8,14),a:R(0,6),w:R(-10,10)})}
     if(!RM)shake=Math.max(shake,q.b?.5:.22);if(q.b&&q.t<-9)return;q.b?SF.mega():SF.boom()}
+  // tuğlanın içinde doğan ya da içinde kalan fındık (kutudan çıkış, alevin bitmesi, tuğlaların inmesi) en yakın boş yere alınır; hiçbir fındık sıkışıp kalmaz
+  const sol=(i,j)=>{const q=GR[i+","+j];return q&&!q.o?q:null};
+  function free(b){const i=Math.floor(b.x/BW),j=Math.floor((b.y-tp)/BH);let hit=!!sol(i,j);
+    if(!hit){const x0=Math.floor((b.x-BRD+.6)/BW),x1=Math.floor((b.x+BRD-.6)/BW),y0=Math.floor((b.y-BRD+.6-tp)/BH),y1=Math.floor((b.y+BRD-.6-tp)/BH);for(let x=x0;x<=x1&&!hit;x++)for(let y=y0;y<=y1;y++)if(sol(x,y)){hit=true;break}if(!hit)return;
+      // yalnız kenarı değiyorsa kendi boşluğunun içine çekilir
+      if(i>=0&&i<CO){if(sol(i-1,j)||sol(i-1,j-1)||sol(i-1,j+1))b.x=Math.max(b.x,i*BW+BRD+.2);if(sol(i+1,j)||sol(i+1,j-1)||sol(i+1,j+1))b.x=Math.min(b.x,(i+1)*BW-BRD-.2)}if(sol(i,j-1))b.y=Math.max(b.y,tp+j*BH+BRD+.2);if(sol(i,j+1))b.y=Math.min(b.y,tp+(j+1)*BH-BRD-.2);return}
+    let g=null,gd=1e9;for(let y=j-9;y<=j+9;y++)for(let x=0;x<CO;x++){const Y0=tp+(y+.5)*BH;if(sol(x,y)||Y0<TOP-8)continue;const e=Math.hypot((x+.5)*BW-b.x,Y0-b.y);if(e<gd){gd=e;g=[(x+.5)*BW,Y0]}}
+    if(g){const s=Math.hypot(b.vx,b.vy)||spB(),dx=g[0]-b.x,dy=g[1]-b.y,a=Math.atan2(dy,dx)+R(-.4,.4);b.x=g[0];b.y=g[1];b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s}}
   function step1(d){t+=d;flash=Math.max(0,flash-d*1.5);if(wb.length&&mode==="won"){for(const q of wb)q.t-=d;for(const q of wb)if(q.t<=0)mega(q);wb=wb.filter(q=>q.t>0)}else wb=[];shake=Math.max(0,shake-d);for(const p of fx){p.x+=p.vx*d;p.y+=p.vy*d;if(!p.s&&!p.ring)p.vy+=480*d;p.l-=d}fx=fx.filter(p=>p.l>0);for(const b of br)b.f=Math.max(0,b.f-d);
     tp+=(tpT-tp)*Math.min(1,d*5);if(mode!=="play")return;wideT=Math.max(0,wideT-d);fireT=Math.max(0,fireT-d);slowT=Math.max(0,slowT-d);pw+=((wideT>0?160:104)-pw)*Math.min(1,d*9);px=Math.max(pw/2,Math.min(VW-pw/2,px));if(aim)px=Math.max(pw/2,Math.min(VW-pw/2,px+aim*600*d));
     const Y=py(),sp0=spB();let sp=sp0;lowV=low();quiet+=d;cbT-=d;gate=Math.max(0,gate-d);
@@ -2195,9 +2203,10 @@ function runTugla(){
     for(const b of balls){sp=sp0*spT(b);if(b.st){b.x=px;b.y=Y-BRD-8;continue}b.r=(b.r||0)+b.vx*d*.03;b.rc=Math.max(0,(b.rc||0)-d);if(ring&&ring.on&&!b.rc&&!b.n&&Math.hypot(b.x-ring.x,(b.y-ring.y)*1.5)<31){b.rc=.9;if(born.length<room()){const a=Math.atan2(b.vy,b.vx);ring.p=1;born.push({x:b.x,y:b.y,vx:Math.cos(a+.3)*sp,vy:Math.sin(a+.3)*sp,rc:.9,n:NL()*2});b.vx=Math.cos(a-.12)*sp;b.vy=Math.sin(a-.12)*sp;SF.dbl();pop(b.x,b.y,"#8dffb0",5,120)}}const s=Math.hypot(b.vx,b.vy)||1,k=sp/s;b.vx*=k;b.vy*=k;
       if(quiet>9){const a=Math.atan2(b.vy,b.vx)+R(-.5,.5);b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp}
       if(Math.abs(b.vy)<sp*.2){b.vy=(b.vy<0?-1:1)*sp*.22}
+      if(fireT<=0)free(b);
       for(const ax of["x","y"]){b[ax]+=(ax==="x"?b.vx:b.vy)*d;const x0=Math.floor((b.x-BRD)/BW),x1=Math.floor((b.x+BRD)/BW),y0=Math.floor((b.y-BRD-tp)/BH),y1=Math.floor((b.y+BRD-tp)/BH);let h=null,hd=1e9;for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const q=GR[i+","+j];if(q){const e=Math.hypot(b.x-(i+.5)*BW,(b.y-tp-(j+.5)*BH)*1.8);if(e<hd){hd=e;h=q}}}
         if(h&&h.o){if(!h.sw){h.sw=.55;b.dead=b.sk=1;quiet=0;SF.gulp();gBuzz(30);break}h=null}if(h){if(fireT>0&&!h.s){if(b.fb!==h){b.fb=h;hurt(h,3)}}else{b[ax]-=(ax==="x"?b.vx:b.vy)*d;if(ax==="x")b.vx=-b.vx;else b.vy=-b.vy;const q=R(-.13,.13),C=Math.cos(q),Z=Math.sin(q),X0=b.vx;b.vx=X0*C-b.vy*Z;b.vy=X0*Z+b.vy*C;hurt(h)}if(mode!=="play")return}}
-      const lo=tp+lowV;if(br.length>6){if(b.y<lo-BH*1.6&&!b.io&&!(b.ic>t)){b.io=ahead>1.15?1:4;b.it=t+5}if(b.io&&b.vy>0&&b.y>lo+7){if(t<b.it&&b.y<lo+40){b.io--;b.y=lo+6;b.vy=-Math.abs(b.vy);gate=.5;SF.steel();fx.length<300&&fx.push({ring:1,x:b.x,y:lo+10,vx:0,vy:0,l:.25,L:.25,c:"#8dffb0",r:18});if(!b.io)b.ic=t+2.5}else{b.io=0;b.ic=t+2.5}}}
+      const lo=tp+lowV;if(br.length>6){if(b.y<lo-BH*1.6&&!b.io&&!(b.ic>t)){b.io=ahead>1.15?1:4;b.it=t+5}if(b.io&&b.vy>0&&b.y>lo+BRD+1&&!(b.y<lo+40&&sol(Math.floor(b.x/BW),Math.floor((lo-6-tp)/BH)))){if(t<b.it&&b.y<lo+40){b.io--;b.y=lo+BRD+.6;b.vy=-Math.abs(b.vy);gate=.5;SF.steel();fx.length<300&&fx.push({ring:1,x:b.x,y:lo+10,vx:0,vy:0,l:.25,L:.25,c:"#8dffb0",r:18});if(!b.io)b.ic=t+2.5}else{b.io=0;b.ic=t+2.5}}}
       if(b.x<BRD){b.x=BRD;b.vx=Math.abs(b.vx)}if(b.x>VW-BRD){b.x=VW-BRD;b.vx=-Math.abs(b.vx)}if(b.y<TOP-22+BRD){b.y=TOP-22+BRD;b.vy=Math.abs(b.vy)}
       if(b.vy>0&&b.y+BRD>=Y-8&&b.y-BRD<Y+10&&Math.abs(b.x-px)<pw/2+BRD){const o=Math.max(-1,Math.min(1,(b.x-px)/(pw/2))),a=-Math.PI/2+o*1.05;b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;b.y=Y-8-BRD;combo=0;upT=upN=0;SF.pad()}
       else if(net&&b.vy>0&&b.y>VH-34){b.vy=-Math.abs(b.vy);b.y=VH-34;net=0;SF.up();pop(b.x,b.y,"#2fbf5a",14)}}
