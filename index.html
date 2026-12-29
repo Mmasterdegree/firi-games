@@ -2132,14 +2132,14 @@ function runTugla(){
     ["..........",".##G##G##.",".#P####P#.","....*.....","S########S","#G......G#","#..B##B..#","#...o#...#","###....###"],
     ["#####.####","#G..#.#.G#","#...#.#..#","#P.*#.#.P#","##.##.##.#","#.o......#","#.B####B.#","#..G##G..#","SS..##..SS"],
     ["....##....","...#G##...","..#*..o#..",".#P....P#.","#G..BB..G#","#...##...#",".#......#.","..##..##..","..S#..#S.."]];
-  function build(){ft=lv%7===6?"o":"htbh"[(lv-1)%4];const r=rng(lv*7919+13),k=(lv-1)%SHP.length,M=SHP[k],h=M.length,fl=lv>10&&r()<.5,base=Math.min(500,(24+lv*4+lv*lv*.12)*(ft==="t"?1.15:1));br=[];
+  function build(){ft=lv%7===6?"o":"htbh"[(lv-1)%4];const r=rng(lv*7919+13),k=(lv-1)%SHP.length,M=SHP[k],h=M.length,fl=lv>10&&r()<.5,base=Math.min(500,(36+lv*4.5+lv*lv*.12)*(ft==="t"?1.15:1));br=[];
     for(let y=0;y<h;y++)for(let x=0;x<CO;x++){let q=M[y][fl?CO-1-x:x];if(q===".")continue;if(q==="*"&&ft!=="t"||q==="o"&&ft!=="o")q="#";
       const n=Math.max(1,Math.min(500,Math.round(base*(y>h-4?.45:1)*(r()<.12?1.5:.55+r()*.6)))),b={x,y,n,m:n,b:q==="B",k:q==="P",s:q==="S",g:q==="G",h:q==="*"?1:0,o:q==="o"?1:0,f:0};if(b.g)b.n=b.m=Math.min(14,5+Math.floor(lv/3));else if(q!=="#")b.n=b.m=1;br.push(b)}
     // ilerledikçe sayılar büyür ama fındık çoğaltan kutular da artar
     const put=(f,n)=>{while(n-->0){const c=br.filter(b=>!b.b&&!b.k&&!b.h&&!b.o&&!b.g&&!b.s);if(!c.length)return;const q=c[Math.floor(r()*c.length)];q[f]=1;q.n=q.m=f==="g"?Math.min(14,5+Math.floor(lv/3)):1}};
     put("g",Math.min(5,Math.floor(lv/5)));put("b",ft==="b"?4:0);put("k",Math.min(4,Math.floor(lv/8)));put("q",lv>1?1+(lv>12):0);ring={x:VW/2,d:1,a:0};upT=upN=0;hp0=br.reduce((n,b)=>n+(b.s?0:b.n),0);mxN=Math.max(9,...br.map(b=>b.n));tt=0;ahead=1
     tot=left=cnt();ui.set("s2",left);ui.set("s1",lv)}
-  const cnt=()=>br.reduce((n,b)=>n+(b.s?0:1),0),sN=()=>bonus?50:Math.min(40,8+Math.floor((lv-1)/2)),many=()=>Math.min(50,18+Math.floor(lv*.5)),CAP=RM?100:180,dbl=k=>{const N=[];for(const b of balls){if(b.st)continue;const s=Math.hypot(b.vx,b.vy)||spB(),a=Math.atan2(b.vy,b.vx);for(let i=0;i<k&&balls.length+pend.length+N.length<CAP;i++){const q=a+(i?-1:1)*R(.2,.6);N.push({x:b.x,y:b.y,vx:Math.cos(q)*s,vy:Math.sin(q)*s,rc:.5,n:NL()*2,io:b.io,it:b.it})}}for(const q of pend.slice())for(let i=0;i<k&&balls.length+pend.length+N.length<CAP;i++)pend.push({...q,t:q.t+.03,a:q.a+R(-.12,.12)});return N},NL=()=>Math.round(8+lv*.75);
+  const cnt=()=>br.reduce((n,b)=>n+(b.s?0:1),0),sN=()=>bonus?50:Math.min(40,8+Math.floor((lv-1)/2)),many=()=>Math.min(50,18+Math.floor(lv*.5)),CAP=RM?80:120,dbl=k=>{const N=[];for(const b of balls){if(b.st)continue;const s=Math.hypot(b.vx,b.vy)||spB(),a=Math.atan2(b.vy,b.vx);for(let i=0;i<k&&balls.length+pend.length+N.length<CAP;i++){const q=a+(i?-1:1)*R(.2,.6);N.push({x:b.x,y:b.y,vx:Math.cos(q)*s,vy:Math.sin(q)*s,rc:.5,n:NL()*2,io:b.io,it:b.it})}}for(const q of pend.slice())for(let i=0;i<k&&balls.length+pend.length+N.length<CAP;i++)pend.push({...q,t:q.t+.03,a:q.a+R(-.12,.12)});return N},NL=()=>Math.round(8+lv*.75);
   const grid=()=>{const g={};for(const b of br)g[b.x+","+b.y]=b;return g},ungrid=b=>{delete GR[b.x+","+b.y]};let GR={};
   function serve(){balls=[{x:px,y:py()-BRD-8,vx:0,vy:0,st:1}];combo=0;quiet=0;ang=-Math.PI/2+.0001;aimOn=false}
   function start(l){SND.init();if(l)lv=l;build();GR=grid();drops=[];fx=[];que=[];pend=[];cbT=0;last=0;miss=0;tp=tpT=TOP;revived=false;hold=false;wideT=fireT=slowT=0;net=0;pw=160;dev=1;giant=null;ui.set("s3","0/3");px=VW/2;serve();mode="play"}
@@ -2157,7 +2157,7 @@ function runTugla(){
     if(b.q){SF.up();pop(X,Y,"#c08bff",18,260);const T=["dev","x3","fire","net"];drops.push({x:X,y:Y,t:T[Math.floor(Math.random()*T.length)]})}
     if(b.b){SF.boom();gBuzz(40);shake=Math.max(shake,.3);pop(X,Y,"#ffd23f",22,320);pop(X,Y,"#ff5a3c",12,240);fx.push({ring:1,x:X,y:Y,vx:0,vy:0,l:.45,L:.45,c:"#ffd23f",r:92});for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const q=GR[(b.x+dx)+","+(b.y+dy)];if(q&&q!==b&&!que.some(z=>z.b===q))que.push({b:q,t:.07+Math.random()*.07})}}
     else if(b.k){SF.burst();gBuzz(30);shake=Math.max(shake,.24);pop(X,Y,"#ff5fa8",18,300);fx.push({ring:1,x:X,y:Y,vx:0,vy:0,l:.4,L:.4,c:"#ff9fd0",r:70});for(let i=0;i<4&&balls.length&&balls.length+pend.length<many()+6;i++)pend.push({t:.02+i*.03,x:X,y:Y,a:Math.PI/4+i*Math.PI/2+R(-.3,.3),n:NL()});for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=GR[(b.x+dx)+","+(b.y+dy)];if(q)que.push({b:q,t:.06,k:1})}}
-    else if(!b.q&&Math.random()<Math.min(.2,.11+lv*.002)&&drops.length<4){const r=Math.random(),t2=r<.6?(Math.random()<Math.min(.5,(lv-10)*.03)?"x3":"x2"):r<.75?"net":r<.9||!miss?"fire":"up";drops.push({x:X,y:Y,t:t2})}
+    else if(!b.q&&Math.random()<.09&&drops.length<2){const r=Math.random(),t2=r<.45?"x2":r<.75?"net":r<.9||!miss?"fire":"up";drops.push({x:X,y:Y,t:t2})}
     if(!left)win();else if(left<=Math.max(5,tot*.16)&&br.some(b=>b.s)){for(const q of br.filter(b=>b.s)){const[X,Y]=mid(q);delete GR[q.x+","+q.y];pop(X,Y,"#dfe7f5",10,220)}br=br.filter(b=>!b.s);SF.boom();shake=Math.max(shake,.25)}}
   const devAt=()=>[VW-36,VH-36],canDev=()=>dev>0&&!giant&&mode==="play"&&!balls.some(b=>b.st);
   function devGo(){if(!canDev())return;dev--;store.set("tug-dev",1);giant={x:px,y:py()-34,a:0,h:0};SF.rocket();gBuzz([30,20,60]);shake=Math.max(shake,.2);say(VW/2,VH*.6,"DEV FINDIK!","#ffd23f")}
@@ -2203,12 +2203,12 @@ function runTugla(){
     if(que.length){const D=[];for(const q of que){q.t-=d;if(q.t<=0)D.push(q)}if(D.length){que=que.filter(q=>q.t>0);for(const q of D){hurt(q.b,q.k||99);if(mode!=="play")return}}}
     if(pend.length){for(const q of pend){q.t-=d;if(q.t<=0&&balls.length<CAP)balls.push({x:q.tr?px:q.x,y:q.tr?py()-18:q.y,vx:Math.cos(q.a)*sp0,vy:Math.sin(q.a)*sp0,n:q.n,rc:.5})}pend=pend.filter(q=>q.t>0)}
     // çoğaltan halka: içinden geçen fındık ikiye katlanır
-    if(balls.length&&balls.length<14&&!balls.some(b=>b.st)&&br.length&&!drops.some(q=>q.t==="x2")){fewT+=d;if(fewT>1.6){fewT=0;const b=(F=>F[Math.floor(Math.random()*F.length)]||br[0])(br.filter(b=>Math.abs(mid(b)[0]-px)>pw*.6)),[X,Y2]=mid(b);drops.push({x:X,y:Y2,t:"x2"})}}else fewT=0;
+    if(balls.length&&balls.length<7&&!balls.some(b=>b.st)&&br.length&&!drops.some(q=>q.t==="x2")){fewT+=d;if(fewT>3){fewT=0;const b=(F=>F[Math.floor(Math.random()*F.length)]||br[0])(br.filter(b=>Math.abs(mid(b)[0]-px)>pw*.6)),[X,Y2]=mid(b);drops.push({x:X,y:Y2,t:"x2"})}}else fewT=0;
     if(ring){ring.a+=d*3;ring.cd=Math.max(0,(ring.cd||0)-d);ring.x+=ring.d*78*d;if(ring.x>VW-48)ring.d=-1;if(ring.x<48)ring.d=1;ring.y=tp+low()+76;ring.on=ring.y<Y-95;ring.p=Math.max(0,(ring.p||0)-d*3)}
     // az tuğla kalınca oyalanmak yok: son vuruş
     if(left<=Math.max(3,tot*.07)&&tot>9&&!balls.some(b=>b.st)){last+=d;if(last>4){last=0;say(VW/2,VH*.5,"SON VURUŞ!","#ffd23f");br.forEach((b,i)=>{b.b=true;que.push({b,t:.12+i*.18})})}}
     const born=[];
-    for(const b of balls){sp=sp0*spT(b);if(b.st){b.x=px;b.y=Y-BRD-8;continue}b.r=(b.r||0)+b.vx*d*.03;b.rc=Math.max(0,(b.rc||0)-d);if(ring&&ring.on&&b.pd&&!b.rc&&!(ring.cd>0)&&Math.hypot(b.x-ring.x,(b.y-ring.y)*1.5)<31){b.rc=.9;if(!(ring.cd>0)){ring.cd=Math.max(5,9-lv*.08);ring.p=1;born.push(...dbl(1));say(ring.x,ring.y+44,"HEPSİ ×2!","#8dffb0");SF.dbl();pop(b.x,b.y,"#8dffb0",5,120)}}const s=Math.hypot(b.vx,b.vy)||1,k=sp/s;b.vx*=k;b.vy*=k;
+    for(const b of balls){sp=sp0*spT(b);if(b.st){b.x=px;b.y=Y-BRD-8;continue}b.r=(b.r||0)+b.vx*d*.03;b.rc=Math.max(0,(b.rc||0)-d);if(ring&&ring.on&&b.pd&&!b.rc&&!(ring.cd>0)&&Math.hypot(b.x-ring.x,(b.y-ring.y)*1.5)<31){b.rc=.9;if(!(ring.cd>0)){ring.cd=14;ring.p=1;born.push(...dbl(1));say(ring.x,ring.y+44,"HEPSİ ×2!","#8dffb0");SF.dbl();pop(b.x,b.y,"#8dffb0",5,120)}}const s=Math.hypot(b.vx,b.vy)||1,k=sp/s;b.vx*=k;b.vy*=k;
       if(quiet>9){const a=Math.atan2(b.vy,b.vx)+R(-.5,.5);b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp}
       if(Math.abs(b.vy)<sp*.2){b.vy=(b.vy<0?-1:1)*sp*.22}
       free(b);
