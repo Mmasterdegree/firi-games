@@ -1289,18 +1289,18 @@ const LB={cache:{},
   toast(html,btn,fn,ms){S.querySelectorAll(".lbtoast").forEach(x=>x.remove());const d=document.createElement("div");d.className="lbtoast";d.innerHTML=`<span>${html}</span>${btn?`<button class="btn adyes">${btn}</button>`:""}`;S.appendChild(d);
     if(btn)d.querySelector("button").onclick=()=>{d.remove();fn&&fn()};setTimeout(()=>d.remove(),ms||6000)},
   // v: büyük olan iyi; l: tabloda görünen yazı
-  async submit(b,v,l,o){v=Math.floor(v);if(!(v>0))return;
+  async submit(b,v,l,o){v=Math.floor(v);if(!(v>0))return;const M=trGet(b);
     if(!(window.FA&&FA.logged())){
       const d=await this.get(b),rows=d?d.w:null;const would=rows&&(rows.length<10||v>rows[rows.length-1].v);
       if(o&&o.once&&this._gt)return;if(would&&o&&o.once)this._gt=1;
       if(would&&S.contains(S.querySelector("#sArea")))setTimeout(()=>this.toast(`${escH(l)} ${rows&&(!rows.length||v>rows[0].v)?"· Bu sonuçla <b>haftanın lideri</b> olurdun!":"· Haftanın liderleri listesine girerdin!"}`,"Kullanıcı adı al",()=>FA.ask(null,"reg"),8000),1800);
       return}
-    try{const r=await FA.api("POST","score",{b,v,l});if(!r||!r.top)return;this.cache[b]={t:Date.now(),d:{w:r.top,a:(r.all&&r.all.top)||[],end:r.end||0}};this.bar(b);this.flush();
+    try{const r=await FA.api("POST","score",{b,v,l,...M});if(!r||!r.top)return;this.cache[b]={t:Date.now(),d:{w:r.top,a:(r.all&&r.all.top)||[],end:r.end||0}};this.bar(b);this.flush();
       const wl=(r.top.find(x=>x.n===FA.name())||{}).l||l;
       if(r.improved&&r.leader&&(!(o&&o.once)||r.newLeader))setTimeout(()=>this.crown(wl,r.all&&r.all.legend),1500);
       else if(r.all&&r.all.legend)setTimeout(()=>this.toast(`⭐ <b>Efsaneler</b> listesine girdin! Tüm zamanların ${r.all.rank}.'sisin.`),1600);
       else if(r.improved&&r.rank)setTimeout(()=>this.toast(`🏅 Haftanın liderleri listesinde <b>${r.rank}. sıradasın!</b> · ${escH(wl)}`),1600)}
-    catch(e){if(e&&e.st===401)return;const q=store.get("lb-pend",{});if(!q[b]||q[b].v<v){q[b]={v,l};store.set("lb-pend",q)}}},
+    catch(e){if(e&&e.st===401)return;const q=store.get("lb-pend",{});if(!q[b]||q[b].v<v){q[b]={v,l,...M};store.set("lb-pend",q)}}},
   // gönderilemeyen puanları ve telefondaki eski rekorları sessizce gönder
   async flush(){if(this._fl||!(window.FA&&FA.logged()))return;gkSend();this._fl=1;
     try{const q=store.get("lb-pend",{});
@@ -1310,7 +1310,7 @@ const LB={cache:{},
       for(const[b,[v,t]]of Object.entries(loc)){if(!(v>0))continue;const l=t==="seviye"||t==="bölüm"?`${v}. ${t}`:t==="wc"?`${store.get("wc-lv",1)-1}. seviye · ${fmtN(v)} puan`:t==="mj"?`${store.get("mj2-lv",1)-1}. bölüm · ${fmtN(v)} puan`:t==="ch"?`${fmtN(v)} puan · ${cn} galibiyet`:`${fmtN(v)} puan`;if(!q[b]||q[b].v<v)q[b]={v,l}}
       const wb=store.get("w-best",0);if(wb>0&&(!q.word||q.word.v<wb)){const F=Math.floor(wb/1000),r=wb%1000;q.word={v:wb,l:F?`${F}× tamamladı${r?` · ${Math.floor(r/10)+1}. seviye`:""}`:`${Math.floor(r/10)+1}. seviye · ${r%10}/3`}}
       const done=store.get("lb-sent",{});
-      for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
+      for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l,d:x.d,m:x.m});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
       store.set("lb-pend",q);store.set("lb-sent",done)}catch{}this._fl=0},
   crown(l,leg){S.querySelectorAll(".lose").forEach(x=>x.remove());const d=document.createElement("div");d.className="lwin";
     d.innerHTML=`<div class="lbx"><div class="bigcup">🏆</div><h1>HAFTANIN LİDERİ OLDUN!</h1><div class="who">${escH(FA.name())}</div><div class="val">${escH(l)}</div>${leg?`<div class="who" style="font-size:18px;margin:-4px 0 12px">⭐ Efsaneler listesine de girdin!</div>`:""}<button class="btn adyes" data-x>Süper!</button></div>`;
@@ -1411,7 +1411,13 @@ function adOffer(o){
 
 const LBMAP={wheel:"wheel",hunt:"hunt2",block:"block",g2048:"g2048",snake:"snake",story:"story",pp:"pp",word:"word",tubes:"tubes",chess:"chess",mine:"mine",sud:"sud",cw:"cw",mem:"mem",mj:"mj2",fly:"fly",tugla:"tugla"};
 const CLOCKG=new Set(["wheel","block","g2048","snake","word","tubes","chess","story","mj"]);
-let clkIv=null;
+let clkIv=null,curClk=null;
+// puanın kaç saniyede ve kaç dokunuşla yapıldığı: puanla birlikte gider, oyunculara gösterilmez
+const TR={},trNew=k=>{if(k)TR[k]={s:0,m:0}};let trT=Date.now();
+setInterval(()=>{const n=Date.now(),d=Math.min(1500,n-trT);trT=n;if(inGame&&curKey&&!document.hidden){if(!TR[curKey])trNew(curKey);TR[curKey].s+=d}},500);
+const trHit=e=>{if(e.repeat||!inGame||!curKey)return;if(!TR[curKey])trNew(curKey);TR[curKey].m++};
+S.addEventListener("pointerdown",trHit,true);addEventListener("keydown",trHit,true);
+const trGet=b=>{const k=Object.keys(LBMAP).find(k=>LBMAP[k]===b),x=TR[k]||{s:0,m:0},r={d:Math.max(Math.round(x.s/1000),k===curKey&&curClk?curClk.sec():0),m:x.m};trNew(k);return r};
 // ---------- site sahibine özel yardım: oyun başlığına 3 kez hızlı dokun = bir adım, 1 sn basılı tut = bölümü geç ----------
 const isOwn=()=>!!(window.FA&&FA.own&&FA.own());
 {let n=0,t0=0,ht=null;const T=e=>e.target.closest&&e.target.closest(".top h2");
@@ -1427,7 +1433,8 @@ function screen(title,stats){
   S.querySelector("#sBack").onclick=()=>{SND.fx("tap");suspend();menu()};wireSnd();S.scrollTop=0;
   if(lbId){LB.bar(lbId);S.querySelector("#sLdr").onclick=()=>{SND.fx("tap");LB.show(lbId)}}
   clearInterval(clkIv);const clkEl=S.querySelector("#sClk");
-  const clk={t0:Date.now(),acc:0,run:!!clkEl,sec(){return Math.floor((this.acc+(this.run?Date.now()-this.t0:0))/1000)},reset(){this.acc=0;this.t0=Date.now();this.run=true;this.draw()},stop(){if(this.run){this.acc+=Date.now()-this.t0;this.run=false}this.draw()},draw(){if(clkEl)clkEl.textContent="⏱ "+mmss(this.sec())}};
+  const clk={t0:Date.now(),acc:0,run:!!clkEl,sec(){return Math.floor((this.acc+(this.run?Date.now()-this.t0:0))/1000)},reset(){this.acc=0;this.t0=Date.now();this.run=true;trNew(curKey);this.draw()},stop(){if(this.run){this.acc+=Date.now()-this.t0;this.run=false}this.draw()},draw(){if(clkEl)clkEl.textContent="⏱ "+mmss(this.sec())}};
+  curClk=clk;
   if(clkEl)clkIv=setInterval(()=>{if(!clkEl.isConnected){clearInterval(clkIv);return}if(!document.hidden)clk.draw();else if(clk.run){clk.acc+=Date.now()-clk.t0;clk.t0=Date.now()}},500);
   return {area:S.querySelector("#sArea"),ctl:S.querySelector("#sCtl"),clk,msg:t=>S.querySelector("#sMsg").textContent=t||"",set:(id,v)=>{const e=S.querySelector("#"+id);if(e)e.textContent=v}};
 }
@@ -1501,7 +1508,7 @@ function dropSusp(){if(susp){try{susp.stop&&susp.stop()}catch{}susp=null}}
 function startGame(k){
   const g=LIST.find(x=>x.k===k);if(!g)return;
   if(susp&&susp.k===k){askResume(g);return}
-  dropSusp();curKey=k;pauseH=null;resumeH=null;firiPlay("s:"+k);g.run();
+  dropSusp();curKey=k;pauseH=null;resumeH=null;firiPlay("s:"+k);trNew(k);g.run();
 }
 function askResume(g){
   const d=document.createElement("div");d.className="sndp";
@@ -1509,7 +1516,7 @@ function askResume(g){
   S.appendChild(d);
   d.onclick=e=>{const b=e.target.closest("[data-r]");if(!b){if(e.target===d)d.remove();return}d.remove();SND.fx("tap");
     if(b.dataset.r==="cont"){const sv=susp;susp=null;stop&&stop();S.innerHTML="";sv.nodes.forEach(n=>S.appendChild(n));stop=sv.stop;resumeH=sv.resume;cheatH=sv.cheat;curKey=g.k;inGame=true;try{history.pushState({firi:"game"},"")}catch{}try{sv.resume&&sv.resume()}catch{}}
-    else{dropSusp();curKey=g.k;firiPlay("s:"+g.k);g.run()}};
+    else{dropSusp();curKey=g.k;firiPlay("s:"+g.k);trNew(g.k);g.run()}};
 }
 function askLeave(){
   if(S.querySelector("#leaveAsk"))return;

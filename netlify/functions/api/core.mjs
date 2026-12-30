@@ -28,6 +28,22 @@ export function weekInfo(now = Date.now()) {
   const day = Math.floor((now + 3 * 3600e3) / 864e5), start = day - ((day + 3) % 7);
   return { id: start, end: (start + 7) * 864e5 - 3 * 3600e3 };
 }
+// puan ölçümü: d = saniye, m = dokunuş, p = önceki en iyi. Yalnız yönetim paneli ve sunucu günlüğü görür
+const STEP = new Set(["tubes", "tugla", "word"]);
+export function checkRows(b, rows) {
+  const gain = r => (BOARDS[b].cum || STEP.has(b)) && r.p ? r.v - r.p : r.v, rate = r => r.d > 0 ? gain(r) / r.d * 60 : 0;
+  return rows.map((r, i) => {
+    const o = { r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t }, w = [];
+    if (b === "g2048" && r.v % 4) w.push("2048'de puan 4'ün katı olur, bu değil");
+    if (r.d == null) return { ...o, w };
+    const q = rate(r), oth = rows.filter(x => x.k !== r.k && x.d > 0).map(rate).sort((x, y) => x - y), med = oth[oth.length >> 1] || 0;
+    if (r.d < 3) w.push("süre çok kısa");
+    else if (oth.length >= 3 && q > med * 4) w.push(`diğerlerinden ${Math.round(q / med)} kat hızlı`);
+    if (r.d > 0 && r.m / r.d > 12) w.push("saniyede 12'den çok dokunuş");
+    if (b === "g2048" && r.v / Math.max(1, r.m) > 40) w.push("hamle sayısı bu puana az");
+    return { ...o, d: r.d, m: r.m, g: gain(r), q: Math.round(q), w };
+  });
+}
 // oynanma sayacı: s = tek kişilik, p = parti
 const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
 // günün kelimesinin günü: sabah 9.00 (Türkiye) başlar
@@ -481,6 +497,7 @@ export function makeApi(db, adminKey, push) {
       const a = await auth(req); if (!a) return [401, { msg: "Liderlik tablosu için giriş yapmalısın." }];
       const b = String(body.b || ""), B = BOARDS[b]; if (!B || B.old) return [400, { msg: "Bilinmeyen oyun." }];
       const v = Math.floor(Number(body.v)); if (!Number.isFinite(v) || v <= 0 || v > B.max) return [400, { msg: "Geçersiz puan." }];
+      const mz = (x, hi) => x == null || !Number.isFinite(Number(x)) ? null : Math.min(hi, Math.max(0, Math.floor(Number(x)))), sd = mz(body.d, 6048e2), sm = mz(body.m, 1e6), ms = sd == null ? {} : { d: sd, m: sm || 0 };
       const l = String(body.l || "").slice(0, 40), W = weekInfo(), wkey = `lbw/${b}/${W.id}`;
       // 1) tüm zamanlar (Efsaneler): kişinin en iyi değeri
       let allOld = 0, allRes = null;
@@ -489,7 +506,7 @@ export function makeApi(db, adminKey, push) {
         allOld = old ? old.v : 0;
         if (old && old.v >= v) { allRes = { rank: oi + 1, top: rows.slice(0, LEG), legend: false }; break }
         const prevIn = oi >= 0 && oi < LEG;
-        const nr = rows.filter(r => r.k !== a.u.k); nr.push({ k: a.u.k, n: a.u.n, v, l, t: Date.now() }); nr.sort((x, y) => y.v - x.v || x.t - y.t);
+        const nr = rows.filter(r => r.k !== a.u.k); nr.push({ k: a.u.k, n: a.u.n, v, l, t: Date.now(), ...ms, p: allOld }); nr.sort((x, y) => y.v - x.v || x.t - y.t);
         const kept = nr.slice(0, KEEP), idx = kept.findIndex(r => r.k === a.u.k);
         const r = await db.set("lb/" + b, { rows: kept }, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
         if (!r.modified) continue;
@@ -504,7 +521,7 @@ export function makeApi(db, adminKey, push) {
         if (B.cum) { base = old ? old.base : allOld; vw = v - base; lw = `+${fmtN(vw)} puan`; }
         const all = { rank: allRes ? allRes.rank : 0, top: top(allRes ? allRes.top : []), legend: !!(allRes && allRes.legend) };
         if (vw <= 0 || (old && old.v >= vw)) { const rank = oi + 1; return [200, { improved: false, rank: oi >= 0 && rank <= SHOW ? rank : 0, leader: oi === 0, top: top(rows), all, end: W.end }] }
-        const nr = rows.filter(r => r.k !== a.u.k); nr.push({ k: a.u.k, n: a.u.n, v: vw, l: lw, t: Date.now(), base }); nr.sort((x, y) => y.v - x.v || x.t - y.t);
+        const nr = rows.filter(r => r.k !== a.u.k); nr.push({ k: a.u.k, n: a.u.n, v: vw, l: lw, t: Date.now(), base, ...ms, p: BOARDS[b].cum ? (old ? old.v : 0) : allOld }); nr.sort((x, y) => y.v - x.v || x.t - y.t);
         const kept = nr.slice(0, KEEP), idx = kept.findIndex(r => r.k === a.u.k);
         if (idx < 0) return [200, { improved: true, rank: 0, leader: false, top: top(rows), all, end: W.end }];
         const r = await db.set(wkey, { rows: kept }, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
@@ -645,8 +662,8 @@ export function makeApi(db, adminKey, push) {
     },
     "GET admin/boards": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
-      const out = {}, W = weekInfo(), m = rows => rows.map((r, i) => ({ r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t }));
-      for (const b of Object.keys(BOARDS)) { const cur = await board(b), wk = await db.get(`lbw/${b}/${W.id}`); out[b] = { t: BOARDS[b].t, rows: m(cur.data.rows || []), wrows: m((wk && wk.rows) || []) } }
+      const out = {}, W = weekInfo();
+      for (const b of Object.keys(BOARDS)) { const cur = await board(b), wk = await db.get(`lbw/${b}/${W.id}`); out[b] = { t: BOARDS[b].t, rows: checkRows(b, cur.data.rows || []), wrows: checkRows(b, (wk && wk.rows) || []) } }
       return [200, { boards: out }];
     },
     "POST admin/lbdel": async (req, url, body) => {
@@ -695,7 +712,9 @@ export function makeApi(db, adminKey, push) {
       const bs = String(url.searchParams.get("b") || "").split(",").filter(b => BOARDS[b]).slice(0, 20);
       const out = {};
       const W = weekInfo();
-      for (const b of bs) { const cur = await board(b), wk = await db.get(`lbw/${b}/${W.id}`); out[b] = { w: top((wk && wk.rows) || []), a: top((cur.data.rows || []).slice(0, LEG)) } }
+      for (const b of bs) { const cur = await board(b), wk = await db.get(`lbw/${b}/${W.id}`); out[b] = { w: top((wk && wk.rows) || []), a: top((cur.data.rows || []).slice(0, LEG)) };
+        // ?kayit=1: süreleri yalnız sunucu günlüğüne yazar, cevap herkese verilenle aynıdır
+        if (url.searchParams.get("kayit") === "1") for (const [w, rs] of [["tum", cur.data.rows || []], ["hafta", (wk && wk.rows) || []]]) console.log("PUAN " + b + " " + w + " " + JSON.stringify(checkRows(b, rs).slice(0, 12).map(({ k, r, l, ...x }) => x))) }
       return [200, { boards: out, end: W.end }];
     },
   };
