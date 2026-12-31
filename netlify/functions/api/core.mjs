@@ -31,7 +31,7 @@ export function weekInfo(now = Date.now()) {
 // puan ölçümü: d = saniye, m = dokunuş, p = önceki en iyi. Yalnız yönetim paneli ve sunucu günlüğü görür
 const STEP = new Set(["tubes", "tugla", "word"]);
 export function checkRows(b, rows) {
-  const gain = r => (BOARDS[b].cum || STEP.has(b)) && r.p ? r.v - r.p : r.v, rate = r => r.d > 0 ? gain(r) / r.d * 60 : 0;
+  const gain = r => r.f > 0 ? r.v - r.f : (BOARDS[b].cum || STEP.has(b)) && r.p ? r.v - r.p : r.v, rate = r => r.d > 0 ? gain(r) / r.d * 60 : 0;
   return rows.map((r, i) => {
     const o = { r: i + 1, k: r.k, n: r.n, v: r.v, l: r.l || "", t: r.t }, w = [];
     if (b === "g2048" && r.v % 4) w.push("2048'de puan 4'ün katı olur, bu değil");
@@ -41,7 +41,7 @@ export function checkRows(b, rows) {
     else if (oth.length >= 3 && q > med * 4) w.push(`diğerlerinden ${Math.round(q / med)} kat hızlı`);
     if (r.d > 0 && r.m / r.d > 12) w.push("saniyede 12'den çok dokunuş");
     if (b === "g2048" && r.v / Math.max(1, r.m) > 40) w.push("hamle sayısı bu puana az");
-    return { ...o, d: r.d, m: r.m, g: gain(r), q: Math.round(q), w };
+    return { ...o, d: r.d, m: r.m, p: r.p || 0, ...(r.f ? { f: r.f } : {}), g: gain(r), q: Math.round(q), w };
   });
 }
 // oynanma sayacı: s = tek kişilik, p = parti
@@ -497,7 +497,7 @@ export function makeApi(db, adminKey, push) {
       const a = await auth(req); if (!a) return [401, { msg: "Liderlik tablosu için giriş yapmalısın." }];
       const b = String(body.b || ""), B = BOARDS[b]; if (!B || B.old) return [400, { msg: "Bilinmeyen oyun." }];
       const v = Math.floor(Number(body.v)); if (!Number.isFinite(v) || v <= 0 || v > B.max) return [400, { msg: "Geçersiz puan." }];
-      const mz = (x, hi) => x == null || !Number.isFinite(Number(x)) ? null : Math.min(hi, Math.max(0, Math.floor(Number(x)))), sd = mz(body.d, 6048e2), sm = mz(body.m, 1e6), ms = sd == null ? {} : { d: sd, m: sm || 0 };
+      const mz = (x, hi) => x == null || !Number.isFinite(Number(x)) ? null : Math.min(hi, Math.max(0, Math.floor(Number(x)))), sd = mz(body.d, 6048e2), sm = mz(body.m, 1e6), sf = mz(body.f, v), ms = sd == null ? {} : { d: sd, m: sm || 0, ...(sf ? { f: sf } : {}) };
       const l = String(body.l || "").slice(0, 40), W = weekInfo(), wkey = `lbw/${b}/${W.id}`;
       // 1) tüm zamanlar (Efsaneler): kişinin en iyi değeri
       let allOld = 0, allRes = null;

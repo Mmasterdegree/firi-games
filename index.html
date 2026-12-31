@@ -1289,7 +1289,7 @@ const LB={cache:{},
   toast(html,btn,fn,ms){S.querySelectorAll(".lbtoast").forEach(x=>x.remove());const d=document.createElement("div");d.className="lbtoast";d.innerHTML=`<span>${html}</span>${btn?`<button class="btn adyes">${btn}</button>`:""}`;S.appendChild(d);
     if(btn)d.querySelector("button").onclick=()=>{d.remove();fn&&fn()};setTimeout(()=>d.remove(),ms||6000)},
   // v: büyük olan iyi; l: tabloda görünen yazı
-  async submit(b,v,l,o){v=Math.floor(v);if(!(v>0))return;const M=trGet(b);
+  async submit(b,v,l,o){v=Math.floor(v);if(!(v>0))return;const M=trGet(b);if(o&&o.f>0)M.f=o.f;
     if(!(window.FA&&FA.logged())){
       const d=await this.get(b),rows=d?d.w:null;const would=rows&&(rows.length<10||v>rows[rows.length-1].v);
       if(o&&o.once&&this._gt)return;if(would&&o&&o.once)this._gt=1;
@@ -1310,7 +1310,7 @@ const LB={cache:{},
       for(const[b,[v,t]]of Object.entries(loc)){if(!(v>0))continue;const l=t==="seviye"||t==="bölüm"?`${v}. ${t}`:t==="wc"?`${store.get("wc-lv",1)-1}. seviye · ${fmtN(v)} puan`:t==="mj"?`${store.get("mj2-lv",1)-1}. bölüm · ${fmtN(v)} puan`:t==="ch"?`${fmtN(v)} puan · ${cn} galibiyet`:`${fmtN(v)} puan`;if(!q[b]||q[b].v<v)q[b]={v,l}}
       const wb=store.get("w-best",0);if(wb>0&&(!q.word||q.word.v<wb)){const F=Math.floor(wb/1000),r=wb%1000;q.word={v:wb,l:F?`${F}× tamamladı${r?` · ${Math.floor(r/10)+1}. seviye`:""}`:`${Math.floor(r/10)+1}. seviye · ${r%10}/3`}}
       const done=store.get("lb-sent",{});
-      for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l,d:x.d,m:x.m});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
+      for(const[b,x]of Object.entries(q)){if(done[b]>=x.v)continue;try{await FA.api("POST","score",{b,v:x.v,l:x.l,d:x.d,m:x.m,f:x.f});done[b]=x.v;delete q[b]}catch(e){if(e&&e.st===400){delete q[b]}}}
       store.set("lb-pend",q);store.set("lb-sent",done)}catch{}this._fl=0},
   crown(l,leg){S.querySelectorAll(".lose").forEach(x=>x.remove());const d=document.createElement("div");d.className="lwin";
     d.innerHTML=`<div class="lbx"><div class="bigcup">🏆</div><h1>HAFTANIN LİDERİ OLDUN!</h1><div class="who">${escH(FA.name())}</div><div class="val">${escH(l)}</div>${leg?`<div class="who" style="font-size:18px;margin:-4px 0 12px">⭐ Efsaneler listesine de girdin!</div>`:""}<button class="btn adyes" data-x>Süper!</button></div>`;
@@ -2304,7 +2304,7 @@ const H=640,GR=70,BR=15;// dünya yüksekliği, zemin, sincabın çarpma yarıç
   {n:"Uzay",c:["#090b26","#2b1f5c","#3a2f6e","#2a2354","#6d61a8","#3b3366"],b:["#4a4470","#7d74ad","#332e55","#b9b0e6"],l:["#22c7d6","#7be9f2","#128a9b"],star:1,space:1},
   {n:"Deniz altı",c:["#0b5c8e","#2fa7c4","#1a7f9d","#12657f","#e5cf94","#b99a5c"],b:["#a8455a","#e0798a","#7d2f42","#ffc3c4"],l:["#ff8f5c","#ffb07a","#e06a45"],sea:1}];
   const NT=TH.length,lvl=()=>Math.floor(score/50),spdOf=n=>150*Math.min(4.5,1+n*.25);// 100 puan 1,5 kat, 200 puan 2 kat, sonra her 100 puanda +0,5 (50 puanda bir basamak), en çok 4,5 kat
-  const CP=250,cpGet=()=>{const v=store.get("fly-cp",0);return typeof v==="number"&&v>0?Math.floor(v/CP)*CP:0},zb=wr.querySelector("[data-z]");let zero=false,cps=-1;// kayıt noktası: 250, 500, 750…
+  const CP=250,cpGet=()=>{const v=store.get("fly-cp",0);return typeof v==="number"&&v>0?Math.floor(v/CP)*CP:0},zb=wr.querySelector("[data-z]");let zero=false,cps=-1,cp0=0;// kayıt noktası: 250, 500, 750…
   const D={g:1450,up:-430,gap:196};
   let revived=false,hold=false,eat=0,W=400,S=1,mode="menu",x=0,y=0,vy=0,rot=0,flap=0,trees=[],fx=[],score=0,nuts=0,passed=0,dist=0,shield=0,inv=0,shake=0,sky=0,spd=150,rush=0,lv0=0,t=0,overAt=0,next=0,lastGap=300,live=true,run=true,vw=0,vh=0;
   const rnd=(a,b)=>a+Math.random()*(b-a),buzz=p=>{if(SND.sfx)try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
@@ -2326,7 +2326,7 @@ const say=(px,py,s,cl)=>fx.push({x:px,y:py,vx:0,vy:-60,l:.9,s,c:cl});
 const full=on=>{wr.classList.toggle("full",on);size()};
 function jump(){if(hold)return;if(mode==="play"){vy=D.up;flap=1;SFX.flap();pop(x-12,y+12,["#fff","#dff3c8"],3,60)}else if(mode==="ready"){mode="play";jump()}else if(mode==="menu"||mode==="over"&&performance.now()-overAt>600)start()}
 // kayıt noktasından başlar: puan, hız ve manzara oradaki gibidir; ilk ağaç biraz geç gelir
-function start(){SND.init();full(true);reset();const c=zero?0:cpGet();zero=false;if(c){score=c;lv0=lvl();sky=lv0;spd=spdOf(lv0);passed=Math.min(45,c>>2);inv=2;next=W+60+spd*.9;ui.set("s1",score)}mode="ready"}
+function start(){SND.init();full(true);reset();const c=zero?0:cpGet();zero=false;cp0=c;if(c){score=c;lv0=lvl();sky=lv0;spd=spdOf(lv0);passed=Math.min(45,c>>2);inv=2;next=W+60+spd*.9;ui.set("s1",score)}mode="ready"}
 function cpHit(){const k=Math.floor(score/CP)*CP;if(k<CP||k<=cpGet())return;store.set("fly-cp",k);SFX.cp();buzz([40,50,40,50,120]);pop(x,y,["#ffd23f","#fff","#2fbf5a","#ff5fa8"],34,320);
   fx.push({x:W/2,y:240,vx:0,vy:-10,l:2.8,s:`${k} KAYDEDİLDİ!`,c:"#8dffb0",z:29},{x:W/2,y:271,vx:0,vy:-10,l:2.8,s:k%1000===0?"Efsanesin! Yuvan artık burası":["Düşersen buradan uçarsın","Sincap yuvayı buraya kurdu!","Artık geri dönüş yok!"][(k/CP-1)%3],c:"#fff",z:19})}
 function crash(){if(inv>0)return;if(shield){shield=0;inv=1.3;vy=D.up*.8;SFX.brk();buzz(60);pop(x,y,["#2fbf5a","#fff"],18,230);say(x,y-34,"Yonca korudu!","#fff");return}
@@ -2337,7 +2337,7 @@ function over(){mode="over";hold=true;overAt=performance.now();const s0=score;
   if(!revived&&score>0){adOffer({name:"sincap-devam",title:"Düştün! 🐿️",text:`${score} puandasın. Kısa bir reklam izle, puanınla kaldığın yerden devam et. ${cpGet()?`İzlemezsen ${cpGet()} puandaki kayıt noktandan başlarsın.`:"Bu hak oyun başına bir kez kullanılır."}`,yes:"Reklam izle, devam et",
     onYes:()=>{if(!live||!hold||score!==s0)return;hold=false;revived=true;trees=Object.assign([],{count:trees.count});next=W+60;lastGap=H*.42;y=H*.42;vy=0;rot=0;inv=2;mode="ready";SFX.shield()},onNo:()=>finish()});return}
   setTimeout(finish,600)}
-function finish(){if(!live||mode!=="over")return;levelAd("sincap-son",()=>{if(!live)return;hold=false;overAt=performance.now();LB.submit("fly",score,`${fmtN(score)} puan`);const rec=score>store.get("fly",0);if(rec){store.set("fly",score);ui.set("s2",score);SFX.rec();confetti()}
+function finish(){if(!live||mode!=="over")return;levelAd("sincap-son",()=>{if(!live)return;hold=false;overAt=performance.now();LB.submit("fly",score,`${fmtN(score)} puan`,{f:cp0});const rec=score>store.get("fly",0);if(rec){store.set("fly",score);ui.set("s2",score);SFX.rec();confetti()}
   if(S0.contains(wr))loseScreen({title:"OYUN BİTTİ!",sub:`Skorun: ${score}${cpGet()?`<br>${cpGet()} puandan devam edeceksin`:""}`,rec,btn:cpGet()?`${cpGet()} PUANDAN DEVAM`:"",again:start})})}
 function step(d){t+=d;flap=Math.max(0,flap-d*5);inv=Math.max(0,inv-d);eat=Math.max(0,eat-d);shake=Math.max(0,shake-d);
   for(const p of fx){p.x+=p.vx*d;p.y+=p.vy*d;if(!p.s)p.vy+=500*d;p.l-=d}fx=fx.filter(p=>p.l>0);
