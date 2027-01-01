@@ -9,6 +9,7 @@ export const BOARDS = {
   snake: { t: "Yılan", max: 1e5 },
   fly: { t: "Uçan Sincap", max: 1e5 },
   tugla: { t: "Tuğla Kırma", max: 1e4 },
+  kosu: { t: "Sincap Koşusu", max: 1e6 },
   story: { t: "Başkan sensin!", max: 1e6 },
   pp: { t: "Pasaparola", max: 1e5 },
   hunt: { t: "Kelime avı (eski)", max: 1e5, old: true },
@@ -41,11 +42,12 @@ export function checkRows(b, rows) {
     else if (oth.length >= 3 && q > med * 4) w.push(`diğerlerinden ${Math.round(q / med)} kat hızlı`);
     if (r.d > 0 && r.m / r.d > 12) w.push("saniyede 12'den çok dokunuş");
     if (b === "g2048" && r.v / Math.max(1, r.m) > 40) w.push("hamle sayısı bu puana az");
+    if (b === "kosu" && q > 5000) w.push("bu sürede bu puan mümkün değil");
     return { ...o, d: r.d, m: r.m, p: r.p || 0, ...(r.f ? { f: r.f } : {}), g: gain(r), q: Math.round(q), w };
   });
 }
 // oynanma sayacı: s = tek kişilik, p = parti
-const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["chess", "isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
+const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "kosu", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["chess", "isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
 // günün kelimesinin günü: sabah 9.00 (Türkiye) başlar
 const gkDay = () => Math.floor((Date.now() - 6 * 3600e3) / 864e5);
 const weekDay = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
@@ -67,7 +69,25 @@ Sevgiyle, FİRİ GAMES 🤗`;
 // bir kereye mahsus herkese gidecek duyurular (yönetimden silinirse bir daha eklenmez)
 // günün kelimesi tanıtımı bu saatten önce gitmez: 29 Aralık 2026, 9.00 (Türkiye)
 const GKT = Date.UTC(2026, 11, 29, 6), GKD = Math.floor((GKT - 6 * 3600e3) / 864e5);
-const SEED = [{ id: "gk-duyuru-1", at: GKT, x: `🍀 Günün kelimesi geldi!
+const SEED = [{ id: "kosu-duyuru-1", x: `🐿️ Yeni oyun geldi: Sincap Koşusu!
+
+Ormanda durmadan koş, hiçbir şeye takılma 🌲
+
+👉 Sağa sola kaydır, şerit değiştir
+👆 Yukarı kaydır, zıpla
+👇 Aşağı kaydır, eğil
+
+🌰 Altın fındığı kap, önüne çıkanı parçala
+🪽 Kanadı al, engellerin üstünden uç
+🍀 Yonca seni bir çarpmadan korur
+
+⚡ Gittikçe hızlanır, zikzaklar ve tüneller seni bekler. 50.000 metreye ulaşan olacak mı?
+
+🏆 Liderlik tablosu bomboş, ilk lider sen ol 👑
+
+Tek kişilik oyunlar bölümünde en üstte, hemen dene!
+
+FİRİ GAMES 🎮` }, { id: "gk-duyuru-1", at: GKT, x: `🍀 Günün kelimesi geldi!
 
 Artık her sabah saat 9'da herkese aynı yeni kelime 🔤
 
@@ -256,7 +276,7 @@ function cleanData(d) {
 export function mergeData(a, b) {
   a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {};
   const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
-  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-cp", "fly-seen", "tug-lv", "tug-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
+  for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-cp", "fly-seen", "kosu", "kosu-seen", "tug-lv", "tug-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
   const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
   if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
   for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
@@ -271,7 +291,7 @@ export function mergeData(a, b) {
   if (N(a["mj2-lv"]) > N(b["mj2-lv"])) o["mj2-cur"] = a["mj2-cur"] ?? null;
   return o;
 }
-const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "fly", "fly-cp", "tug-lv", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
+const PROG = ["wc-lv", "wc-pts", "tube-lv", "mj2-lv", "mj2-pts", "2048", "blk", "snake", "fly", "fly-cp", "kosu", "tug-lv", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin", "w-prog", "mine", "sud", "memr", "mj2-best", "chess", "cw-best"];
 const ahead = (m, d) => PROG.some(k => JSON.stringify(m[k] ?? null) !== JSON.stringify(d[k] ?? null));
 
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
