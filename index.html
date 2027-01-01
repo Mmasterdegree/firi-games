@@ -2590,7 +2590,7 @@ function runSnake(){
   }
   const hud=()=>{const h=(i,t,c)=>`<span class="snp ${c}">${i}${Math.ceil(t/1000)} sn</span>`,z=inf?"":(x3T>gt?h(X3I,x3T-gt,"g"):"")+(slT>gt?h(SLI,slT-gt,"b"):"");if(chips.innerHTML!==z)chips.innerHTML=z};
   const V={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]},OPP={L:"R",R:"L",U:"D",D:"U"};
-  const spd=()=>{if(inf)return Math.max(75,150-snake.length*.3);const v=Math.max(70,150-4*eaten);return slT>gt?Math.max(165,v*1.7):v};
+  const spd=()=>{if(inf)return Math.max(62,120-snake.length*.58);const v=Math.max(70,150-4*eaten);return slT>gt?Math.max(165,v*1.7):v};
   function turn(d){if(offering||!snake||wr.querySelector(".snmn"))return;
     if(paused){if(!d||(d===OPP[dir]&&snake.length>1))return;paused=false;alive=true;next=d;q2=[];ui.msg("");loop=setTimeout(tick,220);return}
     if(!alive){if(d)start();return}const l=q2.length?q2[q2.length-1]:dir;if(d&&d!==l&&d!==OPP[l]&&q2.length<2)q2.push(d)}
