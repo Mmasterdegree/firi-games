@@ -45,7 +45,7 @@ export function checkRows(b, rows) {
   });
 }
 // oynanma sayacı: s = tek kişilik, p = parti
-const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
+const PLAYS = new Set(["story", "facts", "word", "wheel", "hunt", "fly", "tugla", "mj", "chess", "block", "cw", "pp", "tubes", "mine", "g2048", "sud", "mem", "snake"].map(k => "s:" + k).concat(["chess", "isim", "yazdi", "tabu", "meme", "imp", "quiz", "most", "num", "draw", "uno", "race", "vamp"].map(k => "p:" + k)));
 // günün kelimesinin günü: sabah 9.00 (Türkiye) başlar
 const gkDay = () => Math.floor((Date.now() - 6 * 3600e3) / 864e5);
 const weekDay = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
