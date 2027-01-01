@@ -1,5 +1,6 @@
 // FİRİ GAMES hesap + ilerleme + liderlik çekirdeği (depo dışarıdan verilir, test edilebilir)
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 
 // Liderlik tabloları: hepsi "büyük olan iyi" (puan / seviye)
 export const BOARDS = {
@@ -278,7 +279,7 @@ export function mergeData(a, b) {
   const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
   for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-cp", "fly-seen", "kosu", "kosu-seen", "tug-lv", "tug-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
   const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
-  if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
+  for (const k of ["cw-best", "snk-inf-best"]) if (N(a[k]) > 0) o[k] = least(a[k], b[k]);
   for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
   for (const k of ["chess", "mj2-help"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) if (N(a[k][q]) > N(r[q])) r[q] = a[k][q]; o[k] = r }
   if (isO(a.gk) && (!isO(b.gk) || N(a.gk.d) > N(b.gk.d) || a.gk.d === b.gk.d && a.gk.done && !b.gk.done)) o.gk = a.gk;
@@ -297,7 +298,8 @@ const ahead = (m, d) => PROG.some(k => JSON.stringify(m[k] ?? null) !== JSON.str
 // db: { get(key) -> obj|null, getE(key) -> {data,etag}|null, set(key,obj,opts) -> {modified}, del(key), list(prefix) -> [keys] }
 // adminKey: Netlify ortam değişkeni ADMIN_KEY (yönetim sayfası için)
 // push: { newKeys, okSub, send } (telefon bildirimi; verilmezse bildirimler kapalı çalışır)
-export function makeApi(db, adminKey, push) {
+// bk: yedek deposu { get, set, del } (verilmezse yedek kapalı çalışır)
+export function makeApi(db, adminKey, push, bk) {
   // anahtar ilk kullanımda üretilir, yalnız sunucu deposunda durur
   async function pushKeys() {
     const c = await db.get("push/vapid"); if (c) return c;
@@ -454,6 +456,74 @@ export function makeApi(db, adminKey, push) {
     await editBoards(rows => { let ch = false; rows.forEach(r => { if (r.k === oldK) { r.k = nk; r.n = n; ch = true } }); return ch ? rows : null });
     return [200, { ok: true, name: n }];
   }
+  // aynı anda en çok n iş
+  async function pool(list, n, fn) { const out = new Array(list.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const j = i++; out[j] = await fn(list[j]) } })); return out }
+  const allUsers = async () => (await pool((await db.list("u/")).slice(0, 2000), 20, k => db.get(k))).filter(Boolean);
+
+  // ---------- yedek ----------
+  // Bütün kayıtlar tek parça halinde ayrı depoya yazılır. Oturumlar (t/) yazılmaz, hesaptaki listeden yeniden kurulur.
+  const BKDAYS = 14, trDate = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bkIdx = async () => ((await bk.get("idx")) || {}).list || [];
+  // w: gece | el | once (geri yüklemeden hemen önce) | dosya (panelden yüklenen)
+  async function takeBackup(w, d0, t0) {
+    const t = Date.now(), d = d0 || {};
+    if (!d0) { const keys = (await db.list("")).filter(k => !k.startsWith("t/")); await pool(keys, 20, async k => { const v = await db.get(k); if (v != null) d[k] = v }) }
+    const u = Object.keys(d).filter(k => k.startsWith("u/")).length, id = w === "gece" ? trDate(t) : `${trDate(t)}-${w}-${t.toString(36)}`, e = { id, t: t0 || t, a: t, w, u, b: JSON.stringify(d).length };
+    await bk.set("g/" + id, { v: 1, t: e.t, d });
+    let L = [e, ...(await bkIdx()).filter(x => x.id !== id)].sort((x, y) => y.a - x.a);
+    // üye sayısı birden yarıya düştüyse bir şeyler ters gitmiştir: sağlam eski yedekler silinmez
+    const most = Math.max(0, ...L.slice(1).map(x => x.u)); if (w === "gece" && u < most / 2) e.bad = 1;
+    else { const cnt = {}, gone = L.filter(x => x.id !== id && (x.a < t - BKDAYS * 864e5 || (cnt[x.w] = (cnt[x.w] || (x.w === w ? 1 : 0)) + 1) > (x.w === "gece" ? BKDAYS : 5))); for (const x of gone) await bk.del("g/" + x.id); L = L.filter(x => !gone.includes(x)) }
+    await bk.set("idx", { list: L }); return e;
+  }
+  // k verilirse yalnız o oyuncu: kaybolan puan ve seviyeler geri gelir, sonradan kazandıkları da durur.
+  // k yoksa herkes o günkü haline döner; o günden sonra üye olanlara, şifrelere ve açık oturumlara dokunulmaz.
+  async function restore(id, k) {
+    const s = await bk.get("g/" + id); if (!s) return [404, { msg: "Yedek bulunamadı." }];
+    const D = s.d, W = weekInfo().id, snapU = Object.keys(D).filter(x => x.startsWith("u/")).map(x => x.slice(2));
+    if (k && !D["u/" + k]) return [404, { msg: "Bu oyuncu o yedekte yok." }];
+    await takeBackup("once");
+    const cur = await allUsers(), here = new Map(cur.map(u => [u.k, u])), byC = new Map(cur.filter(u => u.c).map(u => [u.c, u.k]));
+    const nowK = o => here.has(o) ? o : byC.get((D["u/" + o] || {}).c) || o; // adını değiştirmiş oyuncu yeni adıyla bulunur
+    const gone = new Set(); if (!k) for (const o of snapU) { const m = !here.has(nowK(o)) && await db.get("sil/" + sha(o)); if (m && m.t > s.t) gone.add(o) } // panelden bilerek silinen hesap topluca geri gelmez
+    const todo = (k ? [k] : snapU).filter(o => !gone.has(o)); let back = 0;
+    await pool(todo, 10, async o => {
+      const su = D["u/" + o], nk = nowK(o);
+      if (here.has(nk)) { await updUser(nk, x => { x.data = k ? mergeData(su.data, x.data || {}) : su.data || {}; return x }); return }
+      if ((await db.set("u/" + nk, su, { onlyIfNew: true })).modified) { back++; for (const h of su.toks || []) await db.set("t/" + h, { k: nk, c: Date.now() }); await db.del("sil/" + sha(o)) }
+    });
+    const nameOf = new Map(todo.map(o => { const nk = nowK(o); return [nk, (here.get(nk) || D["u/" + o]).n] }));
+    for (const key of Object.keys(D).filter(x => x.startsWith("lb/") || x.startsWith("lbw/") && x.endsWith("/" + W))) {
+      const sr = (D[key].rows || []).filter(r => k ? r.k === k : !gone.has(r.k)).map(r => { const nk = nowK(r.k); return { ...r, k: nk, n: nameOf.get(nk) || r.n } }); if (k && !sr.length) continue;
+      for (let i = 0; i < 6; i++) {
+        const c = await db.getE(key), rows = (c && c.data.rows) || [], m = new Map(sr.map(r => [r.k, r])), old = new Set(snapU.map(nowK));
+        if (k && rows.some(r => r.k === sr[0].k && r.v >= sr[0].v)) break;
+        const nr = [...sr, ...rows.filter(r => !m.has(r.k) && (k || !old.has(r.k)))].sort((x, y) => y.v - x.v || x.t - y.t).slice(0, KEEP);
+        if ((await db.set(key, { ...(c ? c.data : {}), rows: nr }, c ? { onlyIfMatch: c.etag } : { onlyIfNew: true })).modified) break;
+      }
+    }
+    // geri kalanlar (mesajlar, sayaçlar, bildirim anahtarı) yalnız tamamen kaybolmuşsa yerine konur
+    if (!k) { const noPs = !(await db.list("ps/")).length; for (const key of Object.keys(D)) if (!/^(u|lb|lbw)\//.test(key) && (noPs || !key.startsWith("ps/")) || key.startsWith("lbw/") && !key.endsWith("/" + W)) await db.set(key, D[key], { onlyIfNew: true }) }
+    return [200, { ok: true, n: todo.length, back }];
+  }
+  // indirilen dosya yönetim şifresiyle kilitlidir; bildirim anahtarı ve telefon adresleri dosyaya girmez
+  const fkey = (pw, salt) => crypto.scryptSync("yedek:" + pw, salt, 32);
+  function lockFile(s, pw) {
+    const d = {}; for (const q in s.d) if (!q.startsWith("push/") && !q.startsWith("ps/")) d[q] = s.d[q];
+    const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", fkey(pw, salt), iv), x = Buffer.concat([c.update(zlib.gzipSync(JSON.stringify({ v: 1, t: s.t, d }))), c.final()]);
+    return { firi: "yedek", v: 1, t: s.t, salt: salt.toString("base64"), iv: iv.toString("base64"), tag: c.getAuthTag().toString("base64"), x: x.toString("base64") };
+  }
+  function openFile(f, pw) {
+    const B = q => Buffer.from(String(q || ""), "base64"), c = crypto.createDecipheriv("aes-256-gcm", fkey(pw, B(f.salt)), B(f.iv)); c.setAuthTag(B(f.tag));
+    return JSON.parse(zlib.gunzipSync(Buffer.concat([c.update(B(f.x)), c.final()]), { maxOutputLength: 2e8 }).toString());
+  }
+
+  // ---------- ziyaret ölçümü ----------
+  // zy/<gün>: yalnız toplam sayılar; ad, IP adresi ya da cihaz numarası yazılmaz. Üyenin kendi sayacı hesabında durur (vn, vl, vis).
+  const ZSRC = new Set(["direk", "app", "oda", "kelime", "bildirim", "google", "arama", "instagram", "tiktok", "facebook", "whatsapp", "youtube", "x", "diger"]), ZDEV = new Set(["ios", "android", "pc"]), ZKEEP = 90;
+  const BOT = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp\//i;
+  async function zyEdit(day, fn) {
+    for (let i = 0; i < 8; i++) { const c = await db.getE("zy/" + day), d = c ? c.data : {}; fn(d); if ((await db.set("zy/" + day, d, c ? { onlyIfMatch: c.etag } : { onlyIfNew: true })).modified) return; await new Promise(r => setTimeout(r, Math.random() * 60)) }
+  }
   const isAdmin = req => { const k = req.headers.get("x-admin-key") || ""; return !!adminKey && k.length >= 8 && eq(sha(k), sha(adminKey)) };
   const slow = () => new Promise(r => setTimeout(r, 600));
   const top = rows => rows.slice(0, SHOW).map((r, i) => ({ r: i + 1, n: r.n, v: r.v, l: r.l || "" }));
@@ -595,9 +665,9 @@ export function makeApi(db, adminKey, push) {
     "POST admin/login": async (req) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return [200, { ok: true }] },
     "GET admin/users": async (req) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
-      const keys = (await db.list("u/")).slice(0, 2000), out = [], pn = {};
+      const out = [], pn = {};
       for (const q of await db.list("ps/")) { const h = q.split("/")[1]; pn[h] = (pn[h] || 0) + 1 } // bildirim açık cihaz sayısı
-      for (const key of keys) { const u = await db.get(key); if (u) out.push({ np: pn[sha(u.k)] || 0, k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, code: !!u.rh, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
+      for (const u of await allUsers()) { out.push({ np: pn[sha(u.k)] || 0, k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, code: !!u.rh, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
       out.sort((x, y) => (y.c || 0) - (x.c || 0));
       return [200, { users: out, gp: pn.misafir || 0 }];
     },
@@ -614,7 +684,7 @@ export function makeApi(db, adminKey, push) {
       const k = String(body.k || ""), u = await db.get("u/" + k); if (!u) return [404, { msg: "Kullanıcı bulunamadı." }];
       for (const h of u.toks || []) await db.del("t/" + h);
       for (const q of await db.list(`ps/${sha(k)}/`)) await db.del(q);
-      await db.del("u/" + k);
+      await db.del("u/" + k); await db.set("sil/" + sha(k), { t: Date.now() }); // toplu geri yüklemede geri gelmesin diye işaret (isim yazmaz)
       await editBoards(rows => { const nr = rows.filter(r => r.k !== k); return nr.length !== rows.length ? nr : null });
       return [200, { ok: true }];
     },
@@ -698,6 +768,56 @@ export function makeApi(db, adminKey, push) {
         const r = await db.set(lk, { rows }, { onlyIfMatch: cur.etag }); if (r.modified) return [200, { ok: true }] }
       return [503, { msg: "Yoğunluk var, tekrar dene." }];
     },
+    // --- yedek (yönetim) ---
+    "GET admin/yedek": async (req) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return bk ? [200, { list: await bkIdx() }] : [503, { msg: "Yedek deposu kapalı." }] },
+    "POST admin/yedek/al": async (req) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return [200, { ok: true, e: await takeBackup("el") }] },
+    "GET admin/yedek/uye": async (req, url) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const s = await bk.get("g/" + String(url.searchParams.get("id") || "")); if (!s) return [404, { msg: "Yedek bulunamadı." }];
+      const cur = await allUsers(), K = new Set(cur.map(u => u.k)), T = new Set(cur.map(u => u.c).filter(Boolean));
+      return [200, { users: Object.keys(s.d).filter(q => q.startsWith("u/")).map(q => s.d[q]).map(u => ({ k: u.k, n: u.n, yok: !K.has(u.k) && !T.has(u.c) })).sort((x, y) => x.n.localeCompare(y.n, "tr")) }];
+    },
+    "GET admin/yedek/indir": async (req, url) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const s = await bk.get("g/" + String(url.searchParams.get("id") || "")); if (!s) return [404, { msg: "Yedek bulunamadı." }];
+      return [200, { name: `firi-yedek-${trDate(s.t)}.json`, file: lockFile(s, adminKey) }];
+    },
+    "POST admin/yedek/yukle": async (req, url, body) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const f = body.f; if (!f || f.firi !== "yedek") return [400, { msg: "Bu bir FİRİ GAMES yedek dosyası değil." }];
+      let s; try { s = openFile(f, body.pw ? String(body.pw) : adminKey) } catch { return [422, { msg: "Dosya açılamadı. Yedek alındığında yönetim şifresi farklıysa o şifreyi yaz.", pw: 1 }] }
+      if (!s || !s.d || !Object.keys(s.d).some(q => q.startsWith("u/"))) return [400, { msg: "Dosyanın içi boş." }];
+      return [200, { ok: true, e: await takeBackup("dosya", s.d, s.t) }];
+    },
+    "POST admin/yedek/geri": async (req, url, body) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return restore(String(body.id || ""), body.k ? String(body.k) : "") },
+    // --- ziyaret ölçümü: telefon, en az 30 dakika aradan sonra açılınca bir kez haber verir ---
+    "POST selam": async (req, url, body, cc) => {
+      if (BOT.test(req.headers.get("user-agent") || "bot")) return [200, { ok: true }];
+      const a = await auth(req), day = weekDay(), now = Date.now(); let mu = 0, skip = false;
+      if (body.u && !a) return [200, { ok: true }];
+      if (a) await updUser(a.u.k, x => { const v = x.vis || {}; skip = !!body.u && now - (x.vl || 0) < 18e5; if (skip) return null; mu = v[day] ? 0 : 1; x.vis = {}; for (const q in v) if (+q > day - 30) x.vis[q] = v[q]; x.vis[day] = (v[day] | 0) + 1; x.vn = (x.vn || 0) + 1; x.vl = now; return x });
+      if (skip) return [200, { ok: true }];
+      const s = ZSRC.has(body.s) ? body.s : "diger", dv = ZDEV.has(body.c) ? body.c : "pc", p = body.p === "n" || body.p === "e" ? body.p : Math.floor(Number(body.p)), h = Math.floor((now + 3 * 3600e3) % 864e5 / 3600e3), add = (o, k, q) => { o[k] = o[k] || {}; o[k][q] = (o[k][q] | 0) + 1 };
+      await zyEdit(day, d => {
+        if (a) d.mu = (d.mu | 0) + mu; else if (p === "n" || p === "e" || p >= 1) add(d, "g", p > 31 ? 31 : p); // g: o günkü ayrı misafir telefonlar, kaç gün sonra geldiğine göre
+        if (body.u) return; // açıkken giriş yapan: ziyaret zaten sayıldı
+        d.v = (d.v | 0) + 1; add(d, "s", s); if (body.g) { add(d, "d", dv); add(d, "c", /^[A-Z]{2}$/.test(cc || "") ? cc : "??") } (d.h = d.h || new Array(24).fill(0))[h]++;
+      });
+      const r = Math.floor(Number(body.r)); if (r >= day - 30 && r < day) await zyEdit(r, d => { d.rb = (d.rb | 0) + 1 }); // o gün ilk kez gelen biri sonra geri döndü
+      return [200, { ok: true }];
+    },
+    "GET admin/zy": async (req) => {
+      if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
+      const day = weekDay(), N = 30, ds = Array.from({ length: N }, (_, i) => day - N + 1 + i), Z = await pool(ds, 15, d => db.get("zy/" + d)), P = ((await db.get("plays")) || {}).d || {}, us = await allUsers(), g = z => Object.values((z && z.g) || {}).reduce((x, y) => x + y, 0);
+      // n günlük pencerede ayrı misafir telefon sayısı: pencerenin içinde daha önce gelmemiş olanlar sayılır
+      const uniq = (i0, i1) => { let t = 0; for (let i = i0; i <= i1; i++) for (const [q, c] of Object.entries((Z[i] && Z[i].g) || {})) if (q === "n" || q === "e" || +q > i - i0) t += c; return t };
+      const mem = (i0, i1) => us.filter(u => Object.keys(u.vis || {}).some(q => +q >= ds[i0] && +q <= ds[i1])).length;
+      const win = (i0, i1) => { const o = { g: uniq(i0, i1), m: mem(i0, i1), v: 0, n: 0, s: {}, c: {}, d: {}, h: new Array(24).fill(0) }; for (let i = i0; i <= i1; i++) { const z = Z[i]; if (!z) continue; o.v += z.v | 0; o.n += ((z.g || {}).n) | 0; for (const q of ["s", "c", "d"]) for (const k in z[q] || {}) o[q][k] = (o[q][k] | 0) + z[q][k]; (z.h || []).forEach((x, j) => { o.h[j] += x }) } return o };
+      let cn = 0, cb = 0; for (let i = 0; i < N - 1; i++) if (Z[i]) { cn += ((Z[i].g || {}).n) | 0; cb += Z[i].rb | 0 } // bugün gelenler henüz dönemez, sayılmaz
+      const pl = {}; for (const [q, v] of Object.entries(P)) if (+q > day - 7) for (const k in v) pl[k] = (pl[k] | 0) + v[k];
+      return [200, { day, first: ds.find((_, i) => Z[i]) || null, days: ds.map((d, i) => ({ d, g: g(Z[i]), m: mem(i, i), v: (Z[i] && Z[i].v) | 0, n: (Z[i] && Z[i].g && Z[i].g.n) | 0 })), w: { 1: win(N - 1, N - 1), 7: win(N - 7, N - 1), 30: win(0, N - 1) }, ret: { n: cn, b: Math.min(cn, cb) }, plays: pl,
+        users: us.filter(u => u.vn).map(u => ({ k: u.k, n: u.n, t: u.vn, l: u.vl || 0, d1: (u.vis || {})[day] | 0, d7: Object.entries(u.vis || {}).reduce((s, [q, c]) => s + (+q > day - 7 ? c : 0), 0), g: Object.keys(u.vis || {}).length })) }];
+    },
     // --- en çok oynananlar: son 7 gün, yeni günler daha ağır basar ---
     "POST play": async (req, url, body) => {
       const g = String(body.g || ""); if (!PLAYS.has(g)) return [400, { msg: "Bilinmeyen oyun." }];
@@ -743,7 +863,7 @@ export function makeApi(db, adminKey, push) {
     },
   };
 
-  async function handle(req) {
+  async function handle(req, cc) {
     const url = new URL(req.url);
     const name = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
     const fn = routes[req.method + " " + name];
@@ -751,10 +871,10 @@ export function makeApi(db, adminKey, push) {
     if (!fn) return new Response(JSON.stringify({ msg: "Bulunamadı." }), { status: 404, headers: H });
     let body = {};
     if (req.method === "POST") {
-      try { const txt = await req.text(); if (txt.length > MAXDATA * 2) return new Response(JSON.stringify({ msg: "Çok büyük." }), { status: 413, headers: H }); body = txt ? JSON.parse(txt) : {} } catch { return new Response(JSON.stringify({ msg: "Geçersiz istek." }), { status: 400, headers: H }) }
+      try { const txt = await req.text(); if (txt.length > (name === "admin/yedek/yukle" && isAdmin(req) ? 5.5e6 : MAXDATA * 2)) return new Response(JSON.stringify({ msg: "Çok büyük." }), { status: 413, headers: H }); body = txt ? JSON.parse(txt) : {} } catch { return new Response(JSON.stringify({ msg: "Geçersiz istek." }), { status: 400, headers: H }) }
     }
     try {
-      const [st, js] = await fn(req, url, body || {});
+      const [st, js] = await fn(req, url, body || {}, cc);
       return new Response(JSON.stringify(js), { status: st, headers: H });
     } catch (e) {
       console.error(e);
@@ -771,5 +891,7 @@ export function makeApi(db, adminKey, push) {
     if (m1.includes("gk-duyuru-1") && (!m0.includes("gk-duyuru-1") || d === GKD)) return -1;
     return notify("*", { id: "gunun-kelimesi", x: "🍀 Günün kelimesi geldi!\n5 harf, 6 deneme. Bakalım bugün kaçta bulacaksın?" });
   };
+  // yedek.mjs her gece çağırır: yedek alır, 90 günü geçen ziyaret sayılarını siler
+  handle.nightly = async () => { const e = await takeBackup("gece"), lim = weekDay() - ZKEEP; for (const q of await db.list("zy/")) if (+q.slice(3) < lim) await db.del(q); return e };
   return handle;
 }

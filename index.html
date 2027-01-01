@@ -17,10 +17,15 @@ window.firiAutoAds=function(){if(window.firiAdsOn)return;window.firiAdsOn=1;(win
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FİRİ GAMES">
-<meta property="og:title" content="FİRİ GAMES | Arkadaşlarla telefondan parti oyunları">
-<meta property="og:description" content="Vampir Köylü, Imposter, bilgi yarışması ve daha fazlası. Ücretsiz, üyelik yok: oda kur, linki at, oynamaya başla.">
+<meta property="og:title" content="Biri yalan söylüyor. Kim olduğunu bulabilir misin?">
+<meta property="og:description" content="Arkadaşlarınla telefondan oyna: Imposter, Vampir Köylü ve 30’dan fazla oyun. Ücretsiz, üyelik yok.">
 <meta property="og:url" content="https://firigames.net/">
-<meta property="og:image" content="https://firigames.net/icon-512.png">
+<meta property="og:image" content="https://firigames.net/paylas/ana.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Biri yalan söylüyor. Kim olduğunu bulabilir misin?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="FİRİ GAMES">
@@ -1489,6 +1494,23 @@ const LIST=[
   fetch("/api/play",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({g:k}),keepalive:true}).catch(()=>{})};
  const get=()=>fetch("/api/plays").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){O=j.p;try{localStorage.setItem("og-ord",JSON.stringify(O))}catch{}}}).catch(()=>{});
  let at=Date.now();get();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-at>600000){at=Date.now();get()}})}
+// ziyaret ölçümü: site, en az 30 dakika aradan sonra açılınca sunucuya bir kez "selam" der. Ad ya da cihaz numarası gitmez; kaç gün sonra gelindiğini telefon kendisi hesaplar.
+{const ZK="og-zy",rd=()=>{try{return JSON.parse(localStorage.getItem(ZK))}catch{return null}},wr=z=>{try{localStorage.setItem(ZK,JSON.stringify(z));return true}catch{return false}},tok=()=>{try{return localStorage.getItem("firi-acc-tok")||""}catch{return ""}};
+ let had=false;try{had=["og-ord","og-me","og-pl","firi-acc-tok","firi-acc-name"].some(k=>localStorage.getItem(k))}catch{}
+ const ua=navigator.userAgent,app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,dev=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1?"ios":/Android/.test(ua)?"android":"pc";
+ let src=(()=>{const q=new URLSearchParams(location.search),k=q.get("k");let h="";
+  if(k!==null){q.delete("k");try{history.replaceState(history.state,"",location.pathname+(String(q)?"?"+q:"")+location.hash)}catch{}if(k)return k.slice(0,12)}
+  try{h=sessionStorage.getItem("og-ref")||document.referrer;sessionStorage.removeItem("og-ref")}catch{}try{h=new URL(h).hostname}catch{h=""}
+  if(q.get("oda"))return "oda";const t=h+" "+ua,f=[["instagram",/instagram/i],["tiktok",/tiktok|musical_ly|bytedance/i],["facebook",/facebook|fb\.|FBA[NV]/],["whatsapp",/whatsapp/i],["youtube",/youtube|youtu\.be/i],["x",/(^|\.)(t\.co|twitter\.com|x\.com) /],["google",/^[^ ]*google/],["arama",/^[^ ]*(bing|yandex|duckduckgo|yahoo)/]].find(x=>x[1].test(t));
+  return f?f[0]:app?"app":!h||h===location.hostname?"direk":"diger"})();
+ const send=b=>{const t=tok();fetch("/api/selam",{method:"POST",headers:{"content-type":"application/json",...(t?{authorization:"Bearer "+t}:{})},body:JSON.stringify({s:src,c:dev,...b}),keepalive:true}).catch(()=>{})};
+ const go=()=>{if(document.hidden||navigator.webdriver&&!window.__zy)return;const t=Date.now(),d=Math.floor((t+108e5)/864e5),z=rd()||{f:had?0:d,l:0,d:0,g:0};
+  if(t-z.l<18e5){z.l=t;wr(z);return}
+  const b={};if(!tok()){b.p=z.g===d?0:z.g?d-z.g:z.f===d?"n":"e";z.g=d}if(z.d!==d){b.g=1;z.d=d}if(z.f&&d>z.f&&!z.b){z.b=1;b.r=z.f}
+  z.l=t;if(wr(z))send(b);src=app?"app":"direk"};
+ const bye=()=>{const z=rd();if(z){z.l=Date.now();wr(z)}};
+ setTimeout(go,900);document.addEventListener("visibilitychange",()=>document.hidden?bye():go());addEventListener("pagehide",bye);
+ window.firiSelam=()=>{if(tok())send({u:1})}}
 // yeni oyun etiketi: oyuna ilk kez girilene kadar listede (en üstte) ve ana ekrandaki düğmede görünür. Yeni oyuna LIST içinde nw:"anahtar" yazmak yeter.
 // yeni oyun bir gün boyunca herkeste listenin en üstünde durur
 const PINNED={k:"kosu",u:1798876401000},isPin=g=>g.k===PINNED.k&&Date.now()<PINNED.u;
@@ -1755,7 +1777,7 @@ function runWord(){
     el.innerHTML=`<h3>Bugün bilenler${j&&j.total?` <small>${j.total} kişi</small>`:""}</h3>${!L?`<p>Liste şu an açılamadı, birazdan tekrar denenecek.</p>`:L.length?`<ol>${L.map(row).join("")}${j.me&&j.me.r>L.length?`<li class="gap">…</li>${row({n:my,c:j.me.c},j.me.r-1)}`:""}</ol>${j.total>L.length?`<p>ve ${j.total-L.length} kişi daha</p>`:""}`:`<p>${g.ok?"Şimdilik listede kimse yok.":"Bugün henüz kimse bulamadı."}</p>`}${g.ok&&!lg?`<button class="btn big adyes" data-in>Listeye adını yazdır</button><p>Kullanıcı adı alman yeterli, ücretsiz.</p>`:""}`;
     const b=el.querySelector("[data-in]");if(b)b.onclick=()=>{SND.fx("tap");FA.ask(()=>{if(alive&&day)gkList(g)},"reg")}}
   function dayEnd(g){const n=g.g.length,s=store.get("gk-s",{n:0,m:0}),sq={ok:"🟩",in:"🟨",no:"⬛"},R=rows.filter(r=>r.s),dt=new Date(g.d*864e5+9*3600e3).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
-    const txt=`FİRİ GAMES Günün Kelimesi\n${dt} · ${g.ok?n:"X"}/6\n\n${R.map(r=>r.s.map(x=>sq[x]).join("")).join("\n")}\n\nSen kaçta bulursun? firigames.net`;
+    const txt=`FİRİ GAMES Günün Kelimesi\n${dt} · ${g.ok?n:"X"}/6\n\n${R.map(r=>r.s.map(x=>sq[x]).join("")).join("\n")}\n\nSen kaçta bulursun? https://firigames.net/k`;
     kb.hidden=true;box("#wEnter").hidden=true;gkR.hidden=false;gkR.innerHTML=`<div class="gkc"><b>${g.ok?["Vay, ilk denemede!","Müthiş!","Harika!","Güzel!","İyi kurtardın!","Kıl payı!"][n-1]:"Bu sefer olmadı"}</b><p>${g.ok?`${n}. denemede buldun.`:`Kelime: <strong>${ans}</strong>`} ${s.n>1?`${s.n} gündür üst üste biliyorsun!`:""}</p><button class="btn big" data-sh>Sonucu paylaş</button><small>Kelimeyi göstermez, sadece renkleri paylaşır.</small><p class="gkn">Yeni kelime saat 9’da: <span>${gkLeft()}</span></p></div><div class="gkl" id="gkL"></div>`;gkList(g);
     gkR.querySelector("[data-sh]").onclick=async()=>{SND.fx("tap");try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(txt);ui.msg("Kopyalandı! WhatsApp'a yapıştırabilirsin.")}catch{ui.msg("Paylaşılamadı, tekrar dene.")}};
     clearInterval(gkIv);const d0=gkDay();gkIv=setInterval(()=>{const e=gkR.querySelector(".gkn span");if(!alive||!e){clearInterval(gkIv);return}if(gkDay()!==d0){clearInterval(gkIv);if(day)mode2(true);return}e.textContent=gkLeft();if(++gkN%40===0&&!document.hidden)gkList(g)},1000)}
@@ -5794,7 +5816,7 @@ const A={
   mv(x){const g=curG();if(!g||!arr(g.pl).includes(me.pid))return;vote(String(x))},
   solo(){window.firiSolo&&firiSolo.open()},
   rename(){A.exitRoom()},
-  copyLink(){const u=location.origin+location.pathname+"?oda="+CODE;try{navigator.clipboard.writeText(u).then(()=>{errMsg="";flash("Link kopyalandı")},()=>flash("Kopyalanamadı, linki elle seç"))}catch{flash("Kopyalanamadı, linki elle seç")}},
+  copyLink(){const u=inviteUrl();try{navigator.clipboard.writeText(u).then(()=>{errMsg="";flash("Link kopyalandı")},()=>flash("Kopyalanamadı, linki elle seç"))}catch{flash("Kopyalanamadı, linki elle seç")}},
   exitRoom(){if(isOwner)ls.del("og-hub");ls.del("og-host");location.href=location.pathname}
 };
 // soru süresi: yönetici kendi başlangıç saatine, diğerleri soruyu ilk gördükleri ana göre sayar
@@ -6889,12 +6911,14 @@ addEventListener("popstate",()=>{
   if(g&&g.id!=="lobby"&&!peek){peek=true;render();scrollTo(0,0)}
 });
 function soloCard(){return `<button class="game" data-a="solo" style="margin:0 0 14px"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#ffd23f"/><circle cx="32" cy="24" r="9" fill="#1d3bb8"/><path d="M15 52c2-10 9-15 17-15s15 5 17 15z" fill="#1d3bb8"/></svg><div><b>Tek kişilik oyunlar</b><span>Başkan sensin! hikâyesi, satranç, kelime oyunları, renk sıralama, mayın tarlası, 2048, sudoku ve dahası. Bir de ilginç bilgiler.</span></div></button>`}
+// paylaşılan davet linki /d/KOD: WhatsApp'ta davet görseli çıkar, dokununca doğrudan odaya girer. QR kod doğrudan odayı açar.
+const inviteUrl=()=>/^(firigames\.net|localhost)$/.test(location.hostname)?location.origin+"/d/"+CODE:location.origin+location.pathname+"?oda="+CODE;
 function shareCard(){
-  const url=location.origin+location.pathname+"?oda="+CODE;
+  const url=inviteUrl(),qu=location.origin+location.pathname+"?oda="+CODE;
   let qr="";
-  try{const q=qrcode(0,"M");q.addData(url);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch{}
+  try{const q=qrcode(0,"M");q.addData(qu);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch{}
   const big=isOwner;
-  return `<div class="card"><h2>Arkadaşlarını davet et</h2><div class="share" style="${big&&qr?"":"grid-template-columns:minmax(0,1fr)"}"><div><div class="mute">Oda kodu</div><div class="code">${esc(CODE)}</div><div class="link">${esc(url)}</div><div class="row"><button class="btn mini" data-a="copyLink">Linki kopyala</button><a class="btn ghost mini" style="text-decoration:none;display:inline-flex;align-items:center" href="https://wa.me/?text=${encodeURIComponent("FİRİ GAMES oyununa gel: "+url)}" target="_blank" rel="noopener">WhatsApp'ta gönder</a></div></div>${big&&qr?`<div class="qr" aria-label="Davet QR kodu">${qr}</div>`:""}</div><p class="mute" style="margin:10px 0 0">${big?"Arkadaşların QR kodu telefon kamerasıyla okutsun ya da linke dokunsun. Hesap gerekmez.":"Yeni gelen biri bu linkle girebilir."}</p></div>`;
+  return `<div class="card"><h2>Arkadaşlarını davet et</h2><div class="share" style="${big&&qr?"":"grid-template-columns:minmax(0,1fr)"}"><div><div class="mute">Oda kodu</div><div class="code">${esc(CODE)}</div><div class="link">${esc(url)}</div><div class="row"><button class="btn mini" data-a="copyLink">Linki kopyala</button><a class="btn ghost mini" style="text-decoration:none;display:inline-flex;align-items:center" href="https://wa.me/?text=${encodeURIComponent("Bir kişi eksik, o da sensin! Dokun, odaya gir: "+url)}" target="_blank" rel="noopener">WhatsApp'ta gönder</a></div></div>${big&&qr?`<div class="qr" aria-label="Davet QR kodu">${qr}</div>`:""}</div><p class="mute" style="margin:10px 0 0">${big?"Arkadaşların QR kodu telefon kamerasıyla okutsun ya da linke dokunsun. Hesap gerekmez.":"Yeni gelen biri bu linkle girebilir."}</p></div>`;
 }
 function draw(){
   const named=!!me.name&&!!room;
@@ -7416,7 +7440,7 @@ window.FA=(()=>{
     const o = { ...a, ...b }, N = x => typeof x === "number" && isFinite(x) ? x : 0, isO = x => x && typeof x === "object" && !Array.isArray(x);
     for (const k of ["_t", "wc-lv", "wc-pts", "tube-lv", "tube-done", "mj2-lv", "mj2-pts", "mj2-done", "mj2-games", "mj2-seen", "hunt", "2048", "blk", "snake", "fly", "fly-cp", "fly-seen", "kosu", "kosu-seen", "tug-lv", "tug-seen", "hunt-best", "story-best", "pp-best", "w-best", "w-won", "w-fin"]) if (N(a[k]) > N(b[k])) o[k] = a[k];
     const least = (x, y) => N(x) > 0 && N(y) > 0 ? Math.min(x, y) : N(y) > 0 ? y : x;
-    if (N(a["cw-best"]) > 0) o["cw-best"] = least(a["cw-best"], b["cw-best"]);
+    for (const k of ["cw-best", "snk-inf-best"]) if (N(a[k]) > 0) o[k] = least(a[k], b[k]);
     for (const k of ["mine", "sud", "memr", "mj2-best"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) r[q] = least(a[k][q], r[q]); o[k] = r }
     for (const k of ["chess", "mj2-help"]) if (isO(a[k])) { const r = { ...a[k], ...(isO(b[k]) ? b[k] : {}) }; for (const q in a[k]) if (N(a[k][q]) > N(r[q])) r[q] = a[k][q]; o[k] = r }
     if (isO(a.gk) && (!isO(b.gk) || N(a.gk.d) > N(b.gk.d) || a.gk.d === b.gk.d && a.gk.done && !b.gk.done)) o.gk = a.gk;
@@ -7437,7 +7461,7 @@ window.FA=(()=>{
   function apply(d){if(!d||typeof d!=="object")return;
     for(let i=LS.length-1;i>=0;i--){const k=LS.key(i);if(k&&k.startsWith("firi-")&&syncKey(k.slice(5))&&!(k.slice(5) in d))LS.removeItem(k)}
     for(const[k,v]of Object.entries(d)){if(syncKey(k))try{LS.setItem("firi-"+k,JSON.stringify(v))}catch{}}}
-  function set(t,n){tok=t||"";nm=n||"";try{if(tok){LS.setItem(TK,tok);LS.setItem(NK,nm)}else{LS.removeItem(TK);LS.removeItem(NK)}}catch{}}
+  function set(t,n){tok=t||"";nm=n||"";if(tok&&window.firiSelam)setTimeout(firiSelam,900);try{if(tok){LS.setItem(TK,tok);LS.setItem(NK,nm)}else{LS.removeItem(TK);LS.removeItem(NK)}}catch{}}
   const own=v=>{try{v?LS.setItem("firi-acc-own","1"):LS.removeItem("firi-acc-own")}catch{}};
   function drop(){set("","");own(0);try{LS.removeItem(DK);LS.removeItem(RK)}catch{}}
   // her değişiklik bir sıra numarası alır; gönderim sırasında yeni değişiklik olursa işaret silinmez, tekrar gönderilir

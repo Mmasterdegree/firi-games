@@ -8,4 +8,4 @@ self.addEventListener("fetch",e=>{
 });
 // telefon bildirimi
 self.addEventListener("push",e=>{let m={};try{m=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(m.t||"FİRİ GAMES",{body:m.b||"Yeni bir mesajın var.",icon:"/icon-192.png",badge:"/icon-192.png",tag:m.g||"firi",lang:"tr"}))});
-self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{const w=l[0];return w?w.focus():self.clients.openWindow("/")}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{const w=l[0];return w?w.focus():self.clients.openWindow("/?k=bildirim")}))});
