@@ -257,6 +257,12 @@ export function checkName(n) {
   return "";
 }
 const pinOk = p => /^\d{4}$/.test(String(p || ""));
+// yeni PIN seçerken ilk denenecek olanlar kabul edilmez (eskiden seçilmiş olanlar çalışmaya devam eder)
+const EASY = new Set(["1234", "4321", "0123", "1212", "2121", "1122", "2345", "3456", "4567", "5678", "6789", "9876", "2020", "6969"]);
+const pinWhy = p => !pinOk(p) ? "PIN 4 rakam olmalı." : EASY.has(String(p)) || /^(\d)\1{3}$/.test(String(p)) ? "Bu PIN çok kolay tahmin edilir, başka bir tane seç." : "";
+// 5 yanlışta kilit; her kilitte süre uzar: 15 dk, 30 dk, 1 saat… en çok 6 saat. Doğru girince sıfırlanır.
+const lockMs = n => Math.min(6 * 3600e3, LOCKMS * 2 ** Math.min(9, n | 0));
+const waitTx = ms => { const m = Math.ceil(ms / 6e4); return m < 60 ? `${m} dakika` : `${Math.ceil(m / 60)} saat` };
 const hashPin = (pin, salt) => crypto.scryptSync(String(pin), salt, 32).toString("hex");
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const newToken = () => crypto.randomBytes(24).toString("base64url");
@@ -538,7 +544,7 @@ export function makeApi(db, adminKey, push, bk) {
     "POST register": async (req, url, body) => {
       const n = cleanName(body.n), why = checkName(n);
       if (why) return [400, { msg: why }];
-      if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
+      if (pinWhy(body.pin)) return [400, { msg: pinWhy(body.pin) }];
       const k = nameKey(n), salt = crypto.randomBytes(16).toString("hex");
       const code = newCode();
       const u = { k, n, salt, ph: hashPin(body.pin, salt), rh: hashCode(code, salt), toks: [], fails: 0, lock: 0, data: cleanData(body.data), c: Date.now(), inbox: [{ id: "hg" + crypto.randomBytes(5).toString("hex"), t: Date.now(), x: WELCOME(n) }] };
@@ -554,13 +560,13 @@ export function makeApi(db, adminKey, push, bk) {
       const u = await db.get("u/" + k);
       const bad = [401, { msg: "Kullanıcı adı ya da PIN yanlış." }];
       if (!u || !pinOk(body.pin)) return bad;
-      if (u.lock && u.lock > Date.now()) return [429, { msg: `Çok fazla yanlış deneme. ${Math.ceil((u.lock - Date.now()) / 60000)} dakika sonra tekrar dene.` }];
+      if (u.lock && u.lock > Date.now()) return [429, { msg: `Çok fazla yanlış deneme. ${waitTx(u.lock - Date.now())} sonra tekrar dene ya da "PIN'imi unuttum" ile kurtarma kodunu kullan.` }];
       if (!eq(hashPin(body.pin, u.salt), u.ph)) {
-        await updUser(k, x => { x.fails = (x.lock && x.lock < Date.now() ? 0 : (x.fails || 0)) + 1; if (x.fails >= MAXFAIL) { x.lock = Date.now() + LOCKMS; x.fails = 0 } return x });
+        await updUser(k, x => { x.fails = (x.fails || 0) + 1; if (x.fails >= MAXFAIL) { x.lock = Date.now() + lockMs(x.lkn); x.lkn = (x.lkn || 0) + 1; x.fails = 0 } return x });
         return bad;
       }
       const t = newToken(), h = sha(t);
-      const nu = await updUser(k, x => { x.fails = 0; x.lock = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
+      const nu = await updUser(k, x => { x.fails = 0; x.lock = 0; x.lkn = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
       await db.set("t/" + h, { k, c: Date.now() });
       return [200, { token: t, name: nu.n, data: (await healed(nu)).data || {}, own: await owner(nu), ren: nu.ren || 0 }];
     },
@@ -626,8 +632,8 @@ export function makeApi(db, adminKey, push, bk) {
     // açık telefondan (oturum varken) PIN değiştir: eski PIN gerekmez
     "POST pin": async (req, url, body) => {
       const a = await auth(req); if (!a) return [401, { msg: "Oturum bulunamadı." }];
-      if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
-      await updUser(a.u.k, x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; return x });
+      if (pinWhy(body.pin)) return [400, { msg: pinWhy(body.pin) }];
+      await updUser(a.u.k, x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; x.lkn = 0; return x });
       return [200, { ok: true }];
     },
     // yeni kurtarma kodu üret (eskisi geçersiz olur)
@@ -642,14 +648,14 @@ export function makeApi(db, adminKey, push, bk) {
       const n = cleanName(body.n), k = nameKey(n), u = await db.get("u/" + k);
       const bad = [401, { msg: "Kullanıcı adı ya da kurtarma kodu yanlış." }];
       if (!u || !u.rh) return bad;
-      if (!pinOk(body.pin)) return [400, { msg: "Yeni PIN 4 rakam olmalı." }];
-      if (u.lock && u.lock > Date.now()) return [429, { msg: `Çok fazla yanlış deneme. ${Math.ceil((u.lock - Date.now()) / 60000)} dakika sonra tekrar dene.` }];
+      if (pinWhy(body.pin)) return [400, { msg: pinWhy(body.pin) }];
+      if (u.rlock && u.rlock > Date.now()) return [429, { msg: `Çok fazla yanlış deneme. ${waitTx(u.rlock - Date.now())} sonra tekrar dene.` }]; // kodun kilidi PIN kilidinden ayrı
       if (!eq(hashCode(body.code, u.salt), u.rh)) {
-        await updUser(k, x => { x.fails = (x.lock && x.lock < Date.now() ? 0 : (x.fails || 0)) + 1; if (x.fails >= MAXFAIL) { x.lock = Date.now() + LOCKMS; x.fails = 0 } return x });
+        await updUser(k, x => { x.rf = (x.rf || 0) + 1; if (x.rf >= MAXFAIL) { x.rlock = Date.now() + LOCKMS; x.rf = 0 } return x });
         return bad;
       }
       const t = newToken(), h = sha(t);
-      const nu = await updUser(k, x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
+      const nu = await updUser(k, x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; x.lkn = 0; x.rf = 0; x.m = Date.now(); x.toks = [...(x.toks || []), h].slice(-MAXTOK); return x });
       await db.set("t/" + h, { k, c: Date.now() });
       return [200, { token: t, name: nu.n, data: nu.data || {}, ren: nu.ren || 0 }];
     },
@@ -675,8 +681,8 @@ export function makeApi(db, adminKey, push, bk) {
     "POST admin/pin": async (req, url, body) => {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       if (!pinOk(body.pin)) return [400, { msg: "PIN 4 rakam olmalı." }];
-      const salt = crypto.randomBytes(16).toString("hex");
-      const nu = await updUser(String(body.k || ""), x => { x.salt = salt; x.ph = hashPin(body.pin, salt); x.fails = 0; x.lock = 0; return x });
+      // tuz aynı kalır: oyuncunun kurtarma kodu PIN değişince de çalışsın
+      const nu = await updUser(String(body.k || ""), x => { x.ph = hashPin(body.pin, x.salt); x.fails = 0; x.lock = 0; x.lkn = 0; return x });
       return nu ? [200, { ok: true }] : [404, { msg: "Kullanıcı bulunamadı." }];
     },
     "POST admin/delete": async (req, url, body) => {
@@ -744,7 +750,7 @@ export function makeApi(db, adminKey, push, bk) {
       if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] }
       try { await weekCongrats() } catch {}
       const out = (await allMsgs()).map(m => ({ ...m, to: "*", n: "Herkes" }));
-      for (const key of (await db.list("u/")).slice(0, 2000)) { let u = await db.get(key); if (u) u = await seedDm(u); if (u && u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
+      for (let u of await allUsers()) { u = await seedDm(u); if (u.inbox) for (const m of u.inbox) out.push({ ...m, to: u.k, n: u.n, read: (u.mr || 0) >= m.t || (u.rd || []).includes(m.id) }) }
       out.sort((x, y) => y.t - x.t); return [200, { msgs: out.slice(0, 200) }];
     },
     "POST admin/msgdel": async (req, url, body) => {
