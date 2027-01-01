@@ -544,7 +544,9 @@ body.solo-on{overflow:hidden}body.solo-on #bar{display:none}
 .pad button{min-height:52px;font-size:22px;background:#fff;color:#1d3bb8}
 .pad button.x{font-size:15px;background:#ff4f81;color:#fff}
 /* yılan */
-#solo.snon:has(.snk){touch-action:none}#solo:has(.snk) .volhint,#solo:has(.snk) .ctl{display:none}#solo:has(.snk) .top{padding:8px 12px 4px;gap:6px;flex-wrap:nowrap}#solo:has(.snk) .top h2{font-size:19px;min-width:0}#solo:has(.snk) .sndrow .st1{width:44px;white-space:normal;text-align:left}#solo:has(.snk) .top .btn{white-space:nowrap;flex:none}#solo:has(.snk) .ldr{padding:4px 12px;margin-bottom:6px;font-size:14px}#solo:has(.snk) .stat{margin-bottom:6px}#solo:has(.snk) .stat div{padding:5px 4px}#solo:has(.snk) .sndrow{width:auto;flex:none;margin:0}#solo:has(.snk) .sndrow button{min-height:40px;padding:3px 9px;font-size:12px}#solo:has(.snk) .sndrow .sr{display:none}.snk{display:block;margin:0 auto;background:#0d1a52;border-radius:14px;touch-action:none;max-width:100%}
+#solo.snon:has(.snk){touch-action:none}#solo:has(.snk) .volhint,#solo:has(.snk) .ctl{display:none}#solo:has(.snk) .top{padding:8px 12px 4px;gap:6px;flex-wrap:nowrap}#solo:has(.snk) .top h2{font-size:19px;min-width:0}#solo:has(.snk) .sndrow .st1{width:44px;white-space:normal;text-align:left}#solo:has(.snk) .top .btn{white-space:nowrap;flex:none}#solo:has(.snk) .ldr{padding:4px 12px;margin-bottom:6px;font-size:14px}#solo:has(.snk) .stat{margin-bottom:6px}#solo:has(.snk) .stat div{padding:5px 4px}#solo:has(.snk) .sndrow{width:auto;flex:none;margin:0}#solo:has(.snk) .sndrow button{min-height:40px;padding:3px 9px;font-size:12px}#solo:has(.snk) .sndrow .sr{display:none}.snb{display:flex;align-items:center;gap:8px;min-height:40px;margin:0 auto 6px;max-width:520px}.snm{display:flex;align-items:center;gap:8px;border:0;border-radius:99px;min-height:40px;padding:0 14px;background:#ffffff22;color:#fff;font:inherit;font-weight:700;font-size:14px}.snm span{color:#ffd23f}.snc{display:flex;gap:6px;margin-left:auto}.snp{display:flex;align-items:center;gap:5px;border-radius:99px;padding:3px 11px 3px 3px;font-weight:900;font-size:15px;color:#14161f;white-space:nowrap}.snp svg{width:30px;height:30px}.snp.g{background:#ffe48a}.snp.b{background:#bfe6ff}.snw{position:relative}#solo.sninf .ldr,#solo.sninf .clk{display:none}
+.snmn{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px;background:rgba(10,18,62,.9);border-radius:14px;color:#fff;text-align:center}.snmn h3{margin:0;font-size:22px;color:#ffd23f}.snmn p{margin:0;font-size:17px}.snq{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:10px 12px;background:#fff;color:#14161f;box-shadow:0 4px 0 #2b3fa0;font-family:inherit}.snq:active{transform:translateY(3px);box-shadow:none}.snq svg{width:58px;height:58px}.snq b{display:block;font-size:20px;font-weight:900}.snq small{display:block;font-size:14px;line-height:1.3;color:#50567a}.snl{border:0;background:none;color:#fff;text-decoration:underline;font:inherit;font-weight:700;font-size:15px;min-height:40px}
+.snk{display:block;margin:0 auto;background:#0d1a52;border-radius:14px;touch-action:none;max-width:100%}
 .dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin-top:12px}
 .dpad button{background:#fff;color:#1d3bb8;font-size:22px;padding:0}
 /* oyun ayar ekranı */
@@ -1475,7 +1477,7 @@ const LIST=[
  {k:"g2048",t:"2048",d:"Kaydır, aynı sayıları birleştir, 2048'e ulaş.",b:()=>`Rekor: ${store.get("2048",0)}`,run:run2048},
  {k:"sud",t:"Sudoku",d:"Her satır, sütun ve kutuya 1-9 arası sayıları yerleştir.",b:()=>{const t=store.get("sud",{});return "En iyi: "+(["k","o","z"].map((d,i)=>t[d]?`${["Kolay","Orta","Zor"][i]} ${mmss(t[d])}`:"").filter(Boolean).join(" · ")||"henüz yok")},run:runSud},
  {k:"mem",t:"Hafıza kartları",d:"Kartları çevir, eşlerini bul. 4 seviye; ustada kartlar birbirine benziyor!",b:()=>{const m=store.get("memr",{});const t=MEMLV.map((l,i)=>m[i]?`${l.n} ${m[i]}`:"").filter(Boolean).join(" · ");return "En az hamle: "+(t||"henüz yok")},run:runMem},
- {k:"snake",t:"Yılan",d:"Kaydırarak yönet, yemleri ye, uza. Kenar yok: bir taraftan gir, öbür taraftan çık. Sadece kendine çarpma!",b:()=>`Rekor: ${store.get("snake",0)}`,run:runSnake}
+ {k:"snake",t:"Yılan",d:"Kaydırarak yönet, yemleri ye, uza. x3 ve saat yemlerini kap! Bir de sonsuz mod var: ölmek yok, bütün kareleri doldur.",b:()=>`Rekor: ${store.get("snake",0)}`,run:runSnake}
 ];
 // en çok oynanan oyun üstte: sayılar sunucudan gelir, son hali telefonda durur ki liste açılır açılmaz doğru sırada olsun
 {let O={};try{O=JSON.parse(localStorage.getItem("og-ord"))||{}}catch{}
@@ -2562,36 +2564,78 @@ function draw(){c.setTransform(S,0,0,S,0,0);if(shake&&!RM)c.translate(rnd(-6,6)*
 // ---------- Yılan ----------
 function runSnake(){
   const ui=screen("Yılan",[["Skor","s1",0],["Rekor","s2",store.get("snake",0)]]);
-  const N=18;let snake,dir,next,food,score,alive,loop,speed,q2=[],paused=false,offering=false,revived=false;
-  ui.area.innerHTML=`<canvas class="snk" id="sc"></canvas>`;
-  const cv=ui.area.querySelector("#sc"),cx=cv.getContext("2d");
+  const N=18,ALL=N*N,INF=125;let snake=null,dir,next,foods=[],score,eaten,alive=false,loop,q2=[],paused=false,offering=false,revived=false,inf=false,gt=0,
+    it={x:null,s:null},nx=0,ns=0,x3T=0,slT=0,pop=[];// it: sahadaki özel yemler, x3T/slT: etkinin bittiği oyun anı
+  ui.area.innerHTML=`<div class="snb"><button class="snm" type="button"></button><span class="snc"></span></div><div class="snw"><canvas class="snk" id="sc"></canvas></div>`;
+  const cv=ui.area.querySelector("#sc"),cx=cv.getContext("2d"),chips=ui.area.querySelector(".snc"),mb=ui.area.querySelector(".snm"),wr=ui.area.querySelector(".snw");
+  const X3I=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffb800"/><circle cx="20" cy="20" r="14" fill="#ffd23f"/><text x="20" y="26.500" text-anchor="middle" font-family="Rubik,Arial,sans-serif" font-weight="900" font-size="18" fill="#5a2b00">x3</text></svg>`,
+    SLI=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#37b6ff"/><circle cx="20" cy="20" r="13.500" fill="#fff"/><path d="M20 11v9l6 4" fill="none" stroke="#14161f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   let px=0;
   function size(){const w=Math.min((ui.area.clientWidth||392)-32,520,innerHeight-(cv.getBoundingClientRect().top+S.scrollTop)-14);px=Math.max(200,w);const d=devicePixelRatio||1;cv.width=px*d;cv.height=px*d;cv.style.width=px+"px";cv.style.height=px+"px";cx.setTransform(d,0,0,d,0,0);paint()}
+  const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1],key=a=>a[0]*N+a[1],full=()=>new Set(snake.map(key)).size;
+  function item(p,k){const c=px/N,x=p.c[0]*c+c/2,y=p.c[1]*c+c/2,lf=p.end-gt;if(lf<3000&&Math.floor(lf/250)%2)return;const r=c*.62;
+    cx.fillStyle=k==="x"?"rgba(255,210,63,.28)":"rgba(55,182,255,.3)";cx.beginPath();cx.arc(x,y,r*1.35,0,7);cx.fill();
+    cx.fillStyle=k==="x"?"#ffb800":"#37b6ff";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.fillStyle=k==="x"?"#ffd23f":"#fff";cx.beginPath();cx.arc(x,y,r*.76,0,7);cx.fill();
+    if(k==="x"){cx.fillStyle="#5a2b00";cx.font=`900 ${r*.98}px Rubik,Arial,sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("x3",x,y+r*.06)}
+    else{cx.strokeStyle="#14161f";cx.lineWidth=Math.max(1.5,r*.17);cx.lineCap="round";cx.beginPath();cx.moveTo(x,y-r*.5);cx.lineTo(x,y);cx.lineTo(x+r*.34,y+r*.22);cx.stroke()}}
   function paint(){
     const c=px/N;cx.fillStyle="#0d1a52";cx.fillRect(0,0,px,px);
     cx.fillStyle="#13226a";for(let i=0;i<N;i++)for(let j=(i%2);j<N;j+=2)cx.fillRect(i*c,j*c,c,c);
-    if(food){cx.fillStyle="#ff4f81";cx.beginPath();cx.arc(food[0]*c+c/2,food[1]*c+c/2,c*.38,0,7);cx.fill()}
-    (snake||[]).forEach((s,i)=>{cx.fillStyle=i===0?"#ffd23f":"#3ddc97";const m=c*.08;cx.beginPath();cx.roundRect?cx.roundRect(s[0]*c+m,s[1]*c+m,c-2*m,c-2*m,c*.25):cx.rect(s[0]*c+m,s[1]*c+m,c-2*m,c-2*m);cx.fill()});
+    const gold=x3T>gt&&!inf;for(const f of foods){const x=f[0]*c+c/2,y=f[1]*c+c/2;cx.fillStyle=gold?"#ffd23f":"#ff4f81";cx.beginPath();cx.arc(x,y,c*.4,0,7);cx.fill();cx.fillStyle="rgba(255,255,255,.55)";cx.beginPath();cx.arc(x-c*.13,y-c*.14,c*.1,0,7);cx.fill()}
+    const L=snake||[],n=L.length,sl=slT>gt&&!inf;
+    for(let i=n-1;i>=0;i--){const s=L[i],m=c*.08,q=i/Math.max(1,n-1);cx.fillStyle=i===0?"#ffd23f":sl?`hsl(203 ${90-q*20}% ${64-q*16}%)`:`hsl(156 ${68-q*8}% ${58-q*17}%)`;cx.beginPath();cx.roundRect?cx.roundRect(s[0]*c+m,s[1]*c+m,c-2*m,c-2*m,c*.25):cx.rect(s[0]*c+m,s[1]*c+m,c-2*m,c-2*m);cx.fill()}
+    if(n){const h=L[0],v=V[dir]||[1,0],x=h[0]*c+c/2,y=h[1]*c+c/2;cx.fillStyle="#14161f";for(const k of [-1,1]){cx.beginPath();cx.arc(x+v[0]*c*.16-v[1]*k*c*.19,y+v[1]*c*.16+v[0]*k*c*.19,c*.085,0,7);cx.fill()}}
+    if(it.s)item(it.s,"s");if(it.x)item(it.x,"x");
+    for(const p of pop){const a=Math.max(0,1-(gt-p.t)/700);cx.globalAlpha=a;cx.fillStyle="#fff";cx.font=`900 ${c*1.05}px Rubik,Arial,sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(p.x,Math.min(px-c,Math.max(c,p.c[0]*c+c/2)),Math.max(c,p.c[1]*c-c*(1-a)*1.2));cx.globalAlpha=1}
   }
+  const hud=()=>{const h=(i,t,c)=>`<span class="snp ${c}">${i}${Math.ceil(t/1000)} sn</span>`,z=inf?"":(x3T>gt?h(X3I,x3T-gt,"g"):"")+(slT>gt?h(SLI,slT-gt,"b"):"");if(chips.innerHTML!==z)chips.innerHTML=z};
   const V={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]},OPP={L:"R",R:"L",U:"D",D:"U"};
-  function turn(d){if(offering)return;
+  const spd=()=>{if(inf)return INF;const v=Math.max(70,150-4*eaten);return slT>gt?Math.max(165,v*1.7):v};
+  function turn(d){if(offering||!snake||wr.querySelector(".snmn"))return;
     if(paused){if(!d||(d===OPP[dir]&&snake.length>1))return;paused=false;alive=true;next=d;q2=[];ui.msg("");loop=setTimeout(tick,220);return}
     if(!alive){if(d)start();return}const l=q2.length?q2[q2.length-1]:dir;if(d&&d!==l&&d!==OPP[l]&&q2.length<2)q2.push(d)}
-  function finish(){ui.clk.stop();LB.submit("snake",score,`${fmtN(score)} puan`);if(score>store.get("snake",0)){store.set("snake",score);ui.set("s2",score);ui.msg(`Yeni rekor: ${score}! Tekrar oynamak için kaydır.`);setTimeout(()=>{SND.fx("win");confetti()},400);loseLater({title:"OYUN BİTTİ!",sub:`Skorun: ${score}`,rec:true},1200)}else{ui.msg(`Kendine çarptın! Skor: ${score}. Tekrar için kaydır.`);loseLater({sub:`Skorun: ${score}`},800)}}
-  function placeFood(){let f;do f=[rnd(N),rnd(N)];while(snake.some(s=>s[0]===f[0]&&s[1]===f[1]));food=f}
+  function finish(won){ui.clk.stop();LB.submit("snake",score,`${fmtN(score)} puan`);if(score>store.get("snake",0)){store.set("snake",score);ui.set("s2",score);ui.msg(`Yeni rekor: ${score}! Tekrar oynamak için kaydır.`);setTimeout(()=>{SND.fx("win");confetti()},400);loseLater({title:won?"TAHTA DOLDU!":"OYUN BİTTİ!",sub:`Skorun: ${score}`,rec:true},1200)}else{ui.msg(`${won?"Tahta doldu":"Kendine çarptın"}! Skor: ${score}. Tekrar için kaydır.`);loseLater({sub:`Skorun: ${score}`},800)}}
+  const free=()=>{const u=new Set([...snake,...foods].map(key));for(const k of "xs")if(it[k])u.add(key(it[k].c));const r=[];for(let x=0;x<N;x++)for(let y=0;y<N;y++)if(!u.has(x*N+y))r.push([x,y]);return r};
+  // hepsi bitmeden yenisi gelmez: klasikte 10 puandan sonra ikişer, sonsuz modda beşer
+  function placeFoods(){const F=free();foods=[];for(let n=inf?5:score>=10?2:1;n>0&&F.length;n--)foods.push(F.splice(rnd(F.length),1)[0])}
+  function items(){if(inf)return;
+    for(const k of "xs")if(it[k]&&it[k].end<=gt){it[k]=null;if(k==="x")nx=gt+12000+rnd(8000);else ns=gt+14000+rnd(8000)}
+    const add=k=>{const F=free().filter(c=>Math.abs(c[0]-snake[0][0])+Math.abs(c[1]-snake[0][1])>3);if(F.length)it[k]={c:F[rnd(F.length)],end:gt+10000}};
+    if(!it.x&&x3T<=gt&&gt>=nx)add("x");if(!it.s&&slT<=gt&&score>=10){if(!ns)ns=gt+5000+rnd(5000);else if(gt>=ns)add("s")}}
+  const fill=()=>{ui.set("s1",`${full()}/${ALL}`);ui.set("s2",mmss(Math.floor(gt/1000)))};
+  const keep=()=>{if(inf&&snake&&snake.length>3&&full()<ALL)store.set("snk-inf",{s:snake.map(key),f:foods.map(key),d:dir,g:gt})};
   function tick(){
-    if(q2.length)next=q2.shift();dir=next;const h=[(snake[0][0]+V[dir][0]+N)%N,(snake[0][1]+V[dir][1]+N)%N];
-    if(snake.some(s=>s[0]===h[0]&&s[1]===h[1])){alive=false;q2=[];clearTimeout(loop);SND.fx("crash");paint();
+    gt+=spd();if(q2.length)next=q2.shift();dir=next;const h=[(snake[0][0]+V[dir][0]+N)%N,(snake[0][1]+V[dir][1]+N)%N];
+    if(!inf&&snake.some(s=>eq(s,h))){alive=false;q2=[];clearTimeout(loop);SND.fx("crash");paint();
       if(!revived){offering=true;const sc0=score;adOffer({name:"yilan-devam",title:"Kendine çarptın! 💥",text:`Skor: ${score}. Kısa bir reklam izle, çarpmadan hemen önceki yerden devam et. Bu hak bir kez kullanılır.`,yes:"Reklam izle, devam et",
         onYes:()=>{if(!offering||score!==sc0)return;offering=false;revived=true;paused=true;paint();ui.msg("Kaldığın yerden devam! Yön vermek için kaydır.")},
         onNo:()=>{offering=false;finish()}});return}
       finish();return}
-    snake.unshift(h);
-    if(h[0]===food[0]&&h[1]===food[1]){score++;ui.set("s1",score);speed=Math.max(70,speed-4);placeFood();SND.fx("eat")}else snake.pop();
-    paint();loop=setTimeout(tick,speed);
+    snake.unshift(h);const fi=foods.findIndex(f=>eq(f,h));
+    if(fi>=0){foods.splice(fi,1);eaten++;SND.fx("eat");if(!inf){const p=x3T>gt?3:1;score+=p;ui.set("s1",score);if(p>1)pop.push({x:"+3",c:h,t:gt})}
+      if(!foods.length){placeFoods();if(!foods.length&&!free().length){alive=false;q2=[];paint();if(inf)done();else finish(true);return}}
+      if(inf)keep()}else snake.pop();
+    if(it.x&&eq(it.x.c,h)){it.x=null;x3T=gt+15000;nx=x3T+12000+rnd(8000);SND.fx("found")}
+    if(it.s&&eq(it.s.c,h)){it.s=null;slT=gt+8000;ns=slT+14000+rnd(8000);SND.fx("found")}
+    pop=pop.filter(p=>gt-p.t<700);items();if(inf)fill();hud();paint();loop=setTimeout(tick,spd());
   }
-  cheatH=all=>{if(offering||!snake)return;if(all){score+=10;ui.set("s1",score);SND.fx("win")}else SND.fx("found");snake=snake.slice(0,3);speed=150;paint()};// kuyruk kısalır, yavaşlar
-  function start(){ui.clk.reset();clearTimeout(loop);paused=false;offering=false;revived=false;snake=[[8,9],[7,9],[6,9]];q2=[];dir=next="R";score=0;speed=150;alive=true;ui.set("s1",0);placeFood();ui.msg("Kaydırarak yön ver. Bir kenardan çıkan öbür kenardan girer.");paint();loop=setTimeout(tick,400)}
+  cheatH=all=>{if(offering||!snake||inf||!alive)return;if(all){score+=10;ui.set("s1",score);SND.fx("win")}else SND.fx("found");snake=snake.slice(0,3);eaten=0;paint()};// kuyruk kısalır, yavaşlar
+  const lab=(a,b)=>{for(const[k,v]of[["s1",a],["s2",b]]){const e=S.querySelector("#"+k);if(e)e.previousElementSibling.textContent=v}};
+  function start(sv){wr.querySelector(".snmn")?.remove();clearTimeout(loop);S.classList.toggle("sninf",inf);ui.clk.reset();paused=false;offering=false;revived=false;q2=[];pop=[];it={x:null,s:null};x3T=slT=0;gt=0;nx=12000+rnd(6000);ns=0;score=eaten=0;
+    mb.style.visibility="";mb.innerHTML=`<b>${inf?"Sonsuz mod":"Klasik mod"}</b><span>Değiştir</span>`;
+    snake=[[8,9],[7,9],[6,9]];dir=next="R";
+    if(inf){lab("Dolan kare","Süre");
+      if(sv&&sv.s){const un=k=>[Math.floor(k/N),k%N];snake=sv.s.map(un);foods=(sv.f||[]).map(un);dir=next=V[sv.d]?sv.d:"R";gt=+sv.g||0;if(!foods.length)placeFoods();fill();hud();size();paused=true;alive=false;ui.msg("Kaldığın yerden devam! Yön vermek için kaydır.");return}
+      store.set("snk-inf",null);placeFoods();fill();ui.msg("Ölmek yok, içinden geçebilirsin. Bütün kareleri doldur!")}
+    else{lab("Skor","Rekor");ui.set("s1",0);ui.set("s2",store.get("snake",0));placeFoods();ui.msg("Kaydırarak yön ver. Bir kenardan çıkan öbür kenardan girer.")}
+    hud();size();alive=true;loop=setTimeout(tick,400)}
+  function halt(){if(alive){clearTimeout(loop);alive=false;paused=true;ui.msg("Durduruldu. Devam etmek için kaydır.")}keep()}
+  const PIC=i=>`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1a52"/>${i?`<path d="M20 22c-14 0-14 20 0 20 10 0 14-20 24-20 14 0 14 20 0 20-10 0-14-20-24-20z" fill="none" stroke="#3ddc97" stroke-width="8"/><circle cx="44" cy="22" r="6" fill="#ffd23f"/>`:`<path d="M14 46h22V30h14" fill="none" stroke="#3ddc97" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="30" r="6.500" fill="#ffd23f"/><circle cx="20" cy="20" r="6" fill="#ff4f81"/>`}</svg>`;
+  function pick(top){halt();wr.querySelector(".snmn")?.remove();const sv=store.get("snk-inf",null),bt=store.get("snk-inf-best",0),d=document.createElement("div");d.className="snmn";
+    d.innerHTML=`${top||"<h3>Nasıl oynayalım?</h3>"}<button class="snq" data-m="k">${PIC(0)}<span><b>Klasik</b><small>Puan topla, kendine çarpma. x3 ve saat yemlerini kaçırma!</small></span></button><button class="snq" data-m="i">${PIC(1)}<span><b>Sonsuz</b><small>${sv&&sv.s?`Devam et: ${new Set(sv.s).size}/${ALL} kare doldu`:bt?`Ölmek yok, tahtayı doldur. En iyi süren: ${mmss(bt)}`:"Puan yok, ölmek yok. Bütün kareleri doldur!"}</small></span></button>${sv&&sv.s?`<button class="snl" data-m="n">Sonsuz moda baştan başla</button>`:""}${snake&&paused?`<button class="snl" data-m="x">Oyunuma dön</button>`:""}`;
+    wr.appendChild(d);d.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;SND.init();SND.fx("tap");const m=b.dataset.m;if(m==="x"){d.remove();return}inf=m!=="k";start(m==="i"?store.get("snk-inf",null):null)}}
+  function done(){const t=Math.floor(gt/1000),o=store.get("snk-inf-best",0),rec=!o||t<o;if(rec)store.set("snk-inf-best",t);store.set("snk-inf",null);fill();ui.msg("");SND.fx("win");confetti();snake=snake.slice();setTimeout(()=>{if(cv.isConnected)pick(`<h3>Bütün kareler doldu!</h3><p>Süren: ${mmss(t)}${rec&&o?" · Yeni en iyi süre!":""}</p>`)},900)}
+  mb.onclick=()=>{if(offering)return;SND.fx("tap");pick()};
   // ekranın her yerinden kaydırılır; parmak kalkmadan art arda dönülebilir
   let sw=null;S.classList.add("snon");
   const pd=e=>{sw=!S.contains(cv)||e.target.closest("button,a,.lose,.adov,.ldr,.sndp")?null:{x:e.clientX,y:e.clientY,id:e.pointerId,d:""}};
@@ -2599,11 +2643,11 @@ function runSnake(){
   const pu=()=>{sw=null};S.addEventListener("pointerdown",pd);S.addEventListener("pointermove",pm);S.addEventListener("pointerup",pu);S.addEventListener("pointercancel",pu);
   ui.ctl.innerHTML=`<button class="btn">Yeni oyun</button>`;ui.ctl.firstChild.onclick=()=>{SND.fx("tap");start()};
   const off=onKey(e=>{if(KEYDIR[e.key]){e.preventDefault();turn(KEYDIR[e.key])}});
-  const vis=()=>{if(document.hidden&&alive){clearTimeout(loop);alive=false;paused=true;ui.msg("Durduruldu. Devam etmek için kaydır.")}};
+  const vis=()=>{if(document.hidden)halt()};
   document.addEventListener("visibilitychange",vis);addEventListener("resize",size);
-  stop=()=>{clearTimeout(loop);off();document.removeEventListener("visibilitychange",vis);removeEventListener("resize",size);S.classList.remove("snon");S.removeEventListener("pointerdown",pd);S.removeEventListener("pointermove",pm);S.removeEventListener("pointerup",pu);S.removeEventListener("pointercancel",pu)};
-  pauseH=()=>{if(alive){clearTimeout(loop);alive=false;paused=true;ui.msg("Durduruldu. Devam etmek için kaydır.")}};
-  size();start();
+  stop=()=>{keep();alive=false;clearTimeout(loop);S.classList.remove("sninf");off();document.removeEventListener("visibilitychange",vis);removeEventListener("resize",size);S.classList.remove("snon");S.removeEventListener("pointerdown",pd);S.removeEventListener("pointermove",pm);S.removeEventListener("pointerup",pu);S.removeEventListener("pointercancel",pu)};
+  pauseH=halt;resumeH=()=>{pauseH=halt};
+  size();mb.style.visibility="hidden";pick();
 }
 
 // ---------- Satranç ----------
@@ -7359,7 +7403,7 @@ render();
 // ---------- Hesap: kullanıcı adı + 4 haneli PIN, ilerleme kaydı ----------
 window.FA=(()=>{
   const LS=localStorage,TK="firi-acc-tok",NK="firi-acc-name",DK="firi-acc-dirty",RK="firi-acc-ren";
-  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","acc-own","acc-t","_t","name","pname","lb-pend","lb-sent","msg-push","msg-push-k","msg-push-l","np-ask"]);
+  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","acc-own","acc-t","_t","name","pname","lb-pend","lb-sent","msg-push","msg-push-k","msg-push-l","np-ask","snk-inf"]);
   const syncKey=k=>!SKIP.has(k)&&!/-used/.test(k)&&!/^(room|peer|party|host)/.test(k);
   let tok=LS.getItem(TK)||"",nm=LS.getItem(NK)||"",tmr=null,busy=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
