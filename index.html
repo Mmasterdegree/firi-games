@@ -7334,7 +7334,7 @@ render();
 @media (min-width:560px){.acov{align-items:center}}
 .acc{position:relative;width:100%;max-width:460px;max-height:94vh;max-height:94dvh;overflow:auto;color:#fff;border-radius:28px 28px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#8a4cff,#3b2bd0 40%,#1d3bb8 75%);box-shadow:0 -10px 40px #0008;animation:fbup .25s ease-out}
 @media (min-width:560px){.acc{border-radius:28px}}
-.gkpt{display:flex;justify-content:center;gap:8px;margin:18px 0 14px}.gkpt i{width:50px;height:56px;border-radius:14px;background:#ffd23f;color:#3b1d00;font:900 30px/56px Rubik,sans-serif;box-shadow:0 5px 0 #c98a00;animation:gkpj 1.4s ease-in-out infinite}@keyframes gkpj{0%,60%,100%{transform:none}30%{transform:translateY(-10px)}}@media (prefers-reduced-motion:reduce){.gkpt i{animation:none}}.gkpl{display:block;margin:12px auto 0;padding:10px 18px;background:none;border:0;color:#dfe3ff;font:700 16px Rubik,sans-serif}
+.gkpt{display:flex;justify-content:center;gap:8px;margin:18px 0 14px}.gkpt i{width:50px;height:56px;border-radius:14px;background:#ffd23f;color:#3b1d00;font:900 30px/56px Rubik,sans-serif;box-shadow:0 5px 0 #c98a00;animation:gkpj 1.4s ease-in-out infinite}@keyframes gkpj{0%,60%,100%{transform:none}30%{transform:translateY(-10px)}}@media (prefers-reduced-motion:reduce){.gkpt i{animation:none}}.npi{width:96px;height:96px;display:block;margin:4px auto 8px}.npr{transform-origin:48px 17px;animation:npr 1.6s ease-in-out infinite}@keyframes npr{0%,55%,100%{transform:rotate(0)}10%,30%{transform:rotate(13deg)}20%,40%{transform:rotate(-13deg)}}@media (prefers-reduced-motion:reduce){.npr{animation:none}}.gkpl{display:block;margin:12px auto 0;padding:10px 18px;background:none;border:0;color:#dfe3ff;font:700 16px Rubik,sans-serif}
 .acc h3{margin:0;text-align:center;font-size:25px;color:#ffd23f;text-shadow:0 3px 0 #b2186a}
 .acc .sub{text-align:center;margin:4px 0 16px;color:#dfe3ff;font-weight:600;line-height:1.35}
 .acc .ch{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:14px 16px;border-radius:18px;min-height:0;background:#ffffff1c;color:#fff;border:2px solid #ffffff2e;box-shadow:none}
@@ -7359,7 +7359,7 @@ render();
 // ---------- Hesap: kullanıcı adı + 4 haneli PIN, ilerleme kaydı ----------
 window.FA=(()=>{
   const LS=localStorage,TK="firi-acc-tok",NK="firi-acc-name",DK="firi-acc-dirty",RK="firi-acc-ren";
-  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","acc-own","acc-t","_t","name","pname","lb-pend","lb-sent"]);
+  const SKIP=new Set(["sfx","vol","mvol","mus","track","radio-st","acc-tok","acc-name","acc-dirty","acc-ren","acc-own","acc-t","_t","name","pname","lb-pend","lb-sent","msg-push","msg-push-k","msg-push-l","np-ask"]);
   const syncKey=k=>!SKIP.has(k)&&!/-used/.test(k)&&!/^(room|peer|party|host)/.test(k);
   let tok=LS.getItem(TK)||"",nm=LS.getItem(NK)||"",tmr=null,busy=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7558,16 +7558,38 @@ window.FA=(()=>{
   function markRead(m){if(isRead(m))return;MB.rd.add(m.id);try{LS.setItem("firi-msg-rd",JSON.stringify([...MB.rd].slice(-200)))}catch{}badge();api("POST","inbox/read",{id:m.id}).catch(()=>{})}
   // --- telefon bildirimi: yalnız oyuncu kendisi açarsa gelir ---
   const NP="firi-msg-push",npOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  const npOn=()=>npOk()&&Notification.permission==="granted"&&LS.getItem(NP)===nm;
+  const npWho=()=>tok?nm:"*";// misafirler de bildirim alabilir
+  const npOn=()=>npOk()&&Notification.permission==="granted"&&LS.getItem(NP)===npWho();
   const npKey=k=>{const b=atob(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-  async function npSet(on){const rg=await navigator.serviceWorker.ready;
+  async function npSet(on,q){const rg=await navigator.serviceWorker.ready;
     if(!on){const s=await rg.pushManager.getSubscription();LS.removeItem(NP);if(s){await api("POST","push/off",{e:s.endpoint}).catch(()=>{});await s.unsubscribe().catch(()=>{})}return "Bildirimler kapatıldı."}
     const p=await Notification.requestPermission();if(p!=="granted")throw new Error(p==="denied"?"Bildirim izni kapalı. Telefonunun ayarlarından bu site için bildirimlere izin verebilirsin.":"İzin verilmedi.");
     const {key}=await api("GET","push/key");let s=await rg.pushManager.getSubscription();if(s&&LS.getItem(NP+"-k")!==key){await s.unsubscribe().catch(()=>{});s=null}
-    if(!s)s=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:npKey(key)});await api("POST","push/on",{s:s.toJSON()});LS.setItem(NP,nm);LS.setItem(NP+"-k",key);return "Bildirimler açıldı! 🎉"}
+    if(!s)s=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:npKey(key)});await api("POST","push/on",{s:s.toJSON(),q:q?1:0});LS.setItem(NP,npWho());LS.setItem(NP+"-k",key);return "Bildirimler açıldı! 🎉"}
   const npBox=()=>npOk()?`<div class="npb"><span>🔔 <b>${npOn()?"Bildirimler açık":"Telefonuna bildirim gelsin mi?"}</b><small>${npOn()?"Yeni oyunlar ve mesajlar telefonuna düşer.":"Yeni oyun gelince ilk senin haberin olsun."}</small></span><button class="btn mini" data-np="${npOn()?0:1}">${npOn()?"Kapat":"Aç"}</button></div>`:ios?`<div class="npb"><span>🔔 <b>iPhone'da bildirim almak için</b><small>Safari'de Paylaş → Ana Ekrana Ekle de, siteyi oradan aç.</small></span></div>`:"";
   async function npTap(b,box){const on=b.dataset.np==="1",sm=box.querySelector("small");b.disabled=true;b.textContent="Bekle…";try{sm.textContent=await npSet(on)}catch(e){sm.textContent=e.message||"Olmadı, tekrar dene.";b.disabled=false;b.textContent=on?"Aç":"Kapat";return}const n=document.createElement("div");n.innerHTML=npBox();const x=n.firstChild;x.querySelector("small").textContent=sm.textContent;box.replaceWith(x)}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-np]");if(b)npTap(b,b.closest(".npb"));else if(e.target.closest&&e.target.closest("[data-npl]")){LS.setItem(NP+"-l","1");e.target.closest(".npb").remove()}});
+  // siteye girene bir kez sorulur; "Şimdi değil" diyene 7 gün sonra, en çok 3 kez. Asıl izni telefon kendisi sorar.
+  const npApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;let npT0=0,npRe=0;
+  function npAsk(){
+    if(document.hidden)return;
+    if(npOk()&&Notification.permission==="granted"){if(!npOn()&&npRe!==npWho()){npRe=npWho();navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&npSet(true,1)).catch(()=>{})}return}// bu telefonda abonelik varsa giriş yapılan hesaba geçer; kapatan kişide abonelik kalmaz
+    const can=npOk()&&Notification.permission==="default",ip=!npOk()&&ios&&!npApp;if(!can&&!ip)return;
+    let a={};try{a=JSON.parse(LS.getItem("firi-np-ask")||"{}")}catch{}if((a.n|0)>=3||a.n&&Date.now()-a.t<7*864e5)return;
+    const w=document.getElementById("welcome"),home=w&&w.offsetParent&&!(window.firiSolo&&firiSolo.isOpen()),menu=!ip&&document.querySelector("#solo .sndrow");
+    if(!home&&!menu||document.querySelector(".acov,.adov,#dance,.lbm,.instsh:not([hidden])")){npT0=0;return}
+    if(!npT0){npT0=Date.now();return}if(Date.now()-npT0<1600)return;// başka pencere kapandıktan biraz sonra
+    LS.setItem("firi-np-ask",JSON.stringify({n:(a.n|0)+1,t:Date.now()}));
+    const bell=`<svg class="npi" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#fff3c4"/><g class="npr"><path d="M48 18c-14 0-22 10-22 24v12l-7 11h58l-7-11V42c0-14-8-24-22-24z" fill="#ffb800"/><path d="M48 18c-14 0-22 10-22 24v12l-7 11h14c-2-20 2-38 15-47z" fill="#ffd23f"/><circle cx="48" cy="17" r="5" fill="#c98a00"/><path d="M39 69a9 9 0 0 0 18 0z" fill="#c98a00"/></g><circle cx="70" cy="28" r="11" fill="#ff4f81"/><path d="M70 22v7M70 33.500v.2" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/></svg>`;
+    const d=document.createElement("div");d.className="acov";d.innerHTML=`<div class="acc" role="dialog" aria-modal="true" aria-label="Bildirim izni" style="text-align:center"><button class="x" data-x aria-label="Kapat">✕</button>${bell}<h3>Bildirimler açılsın mı?</h3><p class="sub">${ip?"iPhone'da bildirim almak için önce FİRİ GAMES'i <b>ana ekrana ekle</b>, sonra oradan aç.":"Yeni oyunlar ve günün kelimesi gelince ilk senin haberin olsun. İstediğin zaman kapatabilirsin."}</p><p class="err" hidden></p><button class="btn" data-y style="width:100%">${ip?"Nasıl eklenir?":"Evet, aç"}</button><button class="gkpl" data-x>Şimdi değil</button></div>`;
+    document.body.appendChild(d);
+    d.addEventListener("click",async e=>{
+      if(e.target===d||e.target.closest("[data-x]")){d.remove();return}
+      const y=e.target.closest("[data-y]");if(!y)return;if(ip){d.remove();const b=document.getElementById("instBtn");b&&b.click();return}
+      y.disabled=true;y.textContent="Bekle…";const E=d.querySelector(".err");
+      try{await npSet(true);d.querySelector("h3").textContent="Bildirimler açıldı!";d.querySelector(".sub").textContent="Yeni bir şey olunca telefonuna düşecek.";y.remove();d.querySelector(".gkpl").textContent="Tamam";E.hidden=true;document.querySelectorAll("#solo .npb").forEach(x=>x.remove())}
+      catch(x){E.textContent=x.message||"Olmadı, tekrar dene.";E.hidden=false;if(Notification.permission==="denied"){y.remove();d.querySelector(".gkpl").textContent="Tamam"}else{y.disabled=false;y.textContent="Tekrar dene"}}})}
+  setInterval(npAsk,1000);
   function msgs(){const S=document.getElementById("solo")||document.body,d=document.createElement("div");d.className="lbm";
     const dt=t=>new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
     const tag=m=>`<span class="mbt ${m.all?"a":"p"}">${m.all?"📢 Duyuru":"✉️ Sana özel"}</span>`;
@@ -7577,7 +7599,7 @@ window.FA=(()=>{
     list();S.appendChild(d);
     d.onclick=e=>{if(e.target===d||e.target.closest("[data-x]")){d.remove();return}if(e.target.closest("[data-b]")){list();return}const it=e.target.closest("[data-i]");if(it){const m=MB.msgs[+it.dataset.i];if(m){if(window.SND)SND.fx("tap");open(m)}}}}
   function bar(){return tok?`<div class="ubar"><button class="uc" data-acc="menu" title="Hesabım">👤 ${esc(nm)} <span class="ued">⚙️</span></button><button class="btn ghost" data-acc="out">Çıkış</button></div><button class="mbar" data-acc="msg"><span class="mic">📩</span><span class="mtt"><b>Mesajlar</b><span class="mtx">Yükleniyor…</span></span><span class="bd"></span><span class="mar">›</span></button>${npOk()&&!npOn()&&Notification.permission==="default"&&!LS.getItem(NP+"-l")?npBox().replace("</button></div>",`</button><button class="npx" data-npl aria-label="Kapat">✕</button></div>`):""}`
-    :`<div class="ubar"><span class="uc">👤 Misafir</span><button class="btn adyes" data-acc="reg">Kullanıcı adı al</button><button class="btn ghost" data-acc="login">Giriş yap</button></div>`}
+    :`<div class="ubar"><span class="uc">👤 Misafir</span><button class="btn adyes" data-acc="reg">Kullanıcı adı al</button><button class="btn ghost" data-acc="login">Giriş yap</button></div>${npOn()?npBox():""}`}
   return {api,ask,needAsk,dirty,logout,bar,rename,menu,inbox,msgs,logged:()=>!!tok,own:()=>!!tok&&LS.getItem("firi-acc-own")==="1",name:()=>nm};
 })();
 </script>

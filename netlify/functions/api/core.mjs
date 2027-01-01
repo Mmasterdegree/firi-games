@@ -309,6 +309,7 @@ export function makeApi(db, adminKey, push) {
     if (!push) return 0;
     try {
       const keys = (await db.list(to === "*" ? "ps/" : `ps/${sha(to)}/`)).slice(0, 5000); if (!keys.length) return 0;
+      const sn = new Set(); for (let i = keys.length - 1; i >= 0; i--) { const e = keys[i].split("/")[2]; if (sn.has(e)) keys.splice(i, 1); else sn.add(e) } // aynı telefon hem misafir hem üye kayıtlıysa bir kez
       const k = await pushKeys(), msg = card(m.x, m.id); let ok = 0;
       for (let i = 0; i < keys.length; i += 50) await Promise.all(keys.slice(i, i + 50).map(async q => { const r = await db.get(q); if (!r) return; const s = await push.send(r.s, msg, k); if (s) ok++; else if (s === null) await db.del(q) }));
       return ok;
@@ -598,7 +599,7 @@ export function makeApi(db, adminKey, push) {
       for (const q of await db.list("ps/")) { const h = q.split("/")[1]; pn[h] = (pn[h] || 0) + 1 } // bildirim açık cihaz sayısı
       for (const key of keys) { const u = await db.get(key); if (u) out.push({ np: pn[sha(u.k)] || 0, k: u.k, n: u.n, c: u.c || 0, m: u.m || 0, ren: u.ren || 0, code: !!u.rh, old: u.old || [], lock: u.lock && u.lock > Date.now() ? u.lock : 0, dev: (u.toks || []).length }) }
       out.sort((x, y) => (y.c || 0) - (x.c || 0));
-      return [200, { users: out }];
+      return [200, { users: out, gp: pn.misafir || 0 }];
     },
     "POST admin/rename": async (req, url, body) => { if (!isAdmin(req)) { await slow(); return [401, { msg: "Şifre yanlış." }] } return renameUser(String(body.k || ""), body.n, false, !!body.force) },
     "POST admin/pin": async (req, url, body) => {
@@ -630,15 +631,18 @@ export function makeApi(db, adminKey, push) {
     // --- telefon bildirimi aboneliği ---
     "GET push/key": async () => push ? [200, { key: (await pushKeys()).pub }] : [503, { msg: "Bildirimler şu an kapalı." }],
     "POST push/on": async (req, url, body) => {
-      const a = await auth(req); if (!a) return [401, { msg: "Bildirim için giriş yapmalısın." }];
-      const s = push && push.okSub(body.s); if (!s) return [400, { msg: "Bu tarayıcıda bildirim açılamadı." }];
+      const a = await auth(req), s = push && push.okSub(body.s); if (!s) return [400, { msg: "Bu tarayıcıda bildirim açılamadı." }];
+      const hi = async () => { if (!body.q) await push.send(s, { t: "🔔 Bildirimler açıldı!", b: Date.now() < 1800000000000 ? "Yeni oyunlar geldi: 🐿️ Sincap Koşusu ve ♟️ iki kişilik Satranç. Hemen dene!" : "Yeni oyunlar ve mesajlar artık telefonuna gelecek.", g: "hg" }, await pushKeys()) };
+      const gq = "ps/misafir/" + sha(s.endpoint).slice(0, 32); // üye olmayanlar yalnız herkese giden bildirimleri alır
+      if (!a) { if ((await db.list("ps/misafir/")).length >= 5000) return [503, { msg: "Şu an açılamadı, kullanıcı adı alıp tekrar dene." }]; await db.set(gq, { s, t: Date.now() }); await hi(); return [200, { ok: true }] }
+      await db.del(gq);
       const old = await db.list(`ps/${sha(a.u.k)}/`), q = psKey(a.u.k, s.endpoint); for (const o of old.filter(o => o !== q).slice(0, Math.max(0, old.length - 5))) await db.del(o); // en çok 6 cihaz
       await db.set(q, { s, t: Date.now() });
-      await push.send(s, { t: "🔔 Bildirimler açıldı!", b: Date.now() < 1800000000000 ? "Yeni oyunlar geldi: 🧱 Tuğla Kırma, 🤐 Yasak Kelime ve ✍️ Bunu kim yazdı? Hemen dene!" : "Yeni oyunlar ve mesajlar artık telefonuna gelecek.", g: "hg" }, await pushKeys());
+      await hi();
       return [200, { ok: true }];
     },
     "POST push/off": async (req, url, body) => {
-      const a = await auth(req); if (!a) return [401, { msg: "Giriş yapmalısın." }];
+      const a = await auth(req); if (!a) { await db.del("ps/misafir/" + sha(String(body.e || "")).slice(0, 32)); return [200, { ok: true }] }
       await db.del(psKey(a.u.k, String(body.e || ""))); return [200, { ok: true }];
     },
     // düşüş bildirimi görüldü: o ana kadarki kayıtlar silinir
